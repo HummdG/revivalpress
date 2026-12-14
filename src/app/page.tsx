@@ -40,16 +40,6 @@ export default async function HomePage() {
       {/* ---------- HERO ---------- */}
       <section className="border-b border-border">
         <div className="container-wide pt-16 pb-20 md:pt-24 md:pb-28">
-          <div className="mb-12 flex items-baseline justify-between gap-6 md:mb-16">
-            <p className="eyebrow">Independent academic publisher</p>
-            <p
-              className="eyebrow hidden sm:block"
-              aria-hidden
-            >
-              London · Est. 2023
-            </p>
-          </div>
-
           <h1
             className="heading-display max-w-[24ch] text-balance text-[clamp(2.5rem,6vw,4.5rem)]"
             style={{ fontFamily: "var(--font-display)" }}
