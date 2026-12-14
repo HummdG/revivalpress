@@ -30,7 +30,7 @@ const footerColumns = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-border bg-surface-muted">
+    <footer className="bg-surface-muted">
       <div className="container-wide py-16 grid gap-12 md:grid-cols-[1.6fr_repeat(3,1fr)]">
         <div className="space-y-4">
           <Link

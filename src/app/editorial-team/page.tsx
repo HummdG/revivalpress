@@ -36,14 +36,14 @@ export default async function EditorialTeamPage() {
             </p>
           </div>
           <div className="md:col-span-5 hidden md:block">
-            <div className="overflow-hidden rounded-2xl border border-border">
+            <div className="relative aspect-square overflow-hidden rounded-2xl border border-border">
               <Image
                 src="/images/community-watercolor.png"
                 alt="Watercolour of scholars in conversation near a mosque"
-                width={760}
-                height={1024}
+                fill
+                sizes="40vw"
                 priority
-                className="h-auto w-full"
+                className="object-cover object-top"
               />
             </div>
           </div>
@@ -52,7 +52,7 @@ export default async function EditorialTeamPage() {
 
       <section className="border-b border-border">
         <div className="container-wide py-20">
-          <ul className="max-w-3xl divide-y divide-border border-t border-border">
+          <ul className="divide-y divide-border border-t border-border">
             {editorialTeam.map((e) => (
               <li
                 key={e.name}

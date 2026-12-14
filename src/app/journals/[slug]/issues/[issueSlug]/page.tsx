@@ -155,7 +155,7 @@ export default async function IssuePage({
                   height={COVER_HEIGHT}
                   preload
                   fetchPriority="high"
-                  className="h-auto w-full max-w-[320px] rounded-sm bg-white shadow-sm"
+                  className="h-auto w-full max-w-[220px] rounded-sm md:ml-auto md:max-w-[320px] bg-white shadow-sm"
                 />
               </div>
             )}

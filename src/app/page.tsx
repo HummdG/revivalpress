@@ -54,13 +54,13 @@ export default async function HomePage() {
             and critical insight.
           </h1>
 
-          <div className="mt-12 grid gap-12 md:mt-14 md:grid-cols-12 md:items-end md:gap-14">
+          <div className="mt-12 grid gap-12 md:mt-14 md:grid-cols-12 md:items-center md:gap-14">
             <div className="md:col-span-7 flex flex-col">
               <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
                 {site.mission[0]}
               </p>
               <div
-                className="mt-10 flex flex-col items-start gap-3"
+                className="mt-10 flex flex-wrap items-center gap-3"
                 style={{ fontFamily: "var(--font-sans)" }}
               >
                 <Link
@@ -72,7 +72,7 @@ export default async function HomePage() {
                 </Link>
                 <Link
                   href="/journals"
-                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-border-strong px-6 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
                 >
                   Browse the journals
                   <ArrowUpRight className="h-4 w-4" />
@@ -161,17 +161,20 @@ export default async function HomePage() {
       {/* ---------- EDITORIAL ---------- */}
       <section className="border-b border-border">
         <div className="container-wide py-20">
-          <div className="grid gap-14 md:grid-cols-12 md:items-start">
+          <div className="grid gap-14 md:grid-cols-12">
             <div className="md:col-span-5">
-              <div className="mb-8 overflow-hidden rounded-xl border border-border">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border md:aspect-auto md:h-full">
                 <Image
                   src="/images/library-study.jpeg"
                   alt="A quiet study with bookshelves — watercolour by Frederic Schuler Briggs"
-                  width={690}
-                  height={1024}
-                  className="h-auto w-full"
+                  fill
+                  sizes="(min-width: 768px) 40vw, 100vw"
+                  className="object-cover object-bottom"
                 />
               </div>
+            </div>
+
+            <div className="md:col-span-7">
               <p className="eyebrow mb-3">The editorial board</p>
               <h2
                 className="heading-display text-4xl md:text-5xl"
@@ -192,9 +195,7 @@ export default async function HomePage() {
                 Meet the team
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
-            </div>
-
-            <ul className="md:col-span-7 divide-y divide-border border-t border-border">
+            <ul className="mt-10 divide-y divide-border border-y border-border">
               {editorialTeam.map((e) => (
                 <li
                   key={e.name}
@@ -220,6 +221,7 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
+            </div>
           </div>
         </div>
       </section>
@@ -255,7 +257,7 @@ export default async function HomePage() {
                 className="group flex flex-col rounded-xl border border-border bg-surface p-8 transition-colors hover:border-border-strong"
               >
                 <div
-                  className="mb-5 flex items-center justify-between text-xs uppercase tracking-[0.16em] text-muted-foreground"
+                  className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs uppercase tracking-[0.16em] text-muted-foreground"
                   style={{ fontFamily: "var(--font-sans)" }}
                 >
                   <span>{j.shortCode} · {j.frequency}</span>
@@ -319,8 +321,8 @@ export default async function HomePage() {
                         Edited by {featuredBook.editors.join(" and ")}
                       </p>
                     )}
-                    <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                      {featuredBook.overview.slice(0, 200)}…
+                    <p className="mt-4 line-clamp-4 text-sm leading-relaxed text-muted-foreground">
+                      {featuredBook.overview}
                     </p>
                     <Link
                       href={`/books/${featuredBook.slug}`}

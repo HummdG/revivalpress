@@ -501,7 +501,7 @@ export default async function JournalPage({
                             </p>
                           </div>
                           <div
-                            className="col-span-12 flex items-center gap-3 text-[11px] uppercase tracking-[0.16em] md:col-span-2 md:justify-end"
+                            className="col-span-11 col-start-2 flex items-center gap-3 text-[11px] uppercase tracking-[0.16em] md:col-span-2 md:col-start-auto md:justify-end"
                             style={{ fontFamily: "var(--font-sans)" }}
                           >
                             {a.type !== "article" && (

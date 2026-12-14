@@ -42,19 +42,19 @@ export default async function AuthorInfoPage() {
                 href="mailto:a.a.ghouri@outlook.com?subject=Manuscript%20submission"
                 className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90"
               >
-                Email submissions to a.a.ghouri@outlook.com
+                Email your submission
               </a>
             </div>
           </div>
           <div className="md:col-span-5 hidden md:block">
-            <div className="overflow-hidden rounded-2xl border border-border">
+            <div className="relative aspect-square overflow-hidden rounded-2xl border border-border">
               <Image
                 src="/images/mosque-pink-flowers.jpeg"
                 alt="Watercolour of a mosque dome with cascading flowers"
-                width={760}
-                height={1500}
+                fill
+                sizes="40vw"
                 priority
-                className="h-auto w-full"
+                className="object-cover object-[50%_75%]"
               />
             </div>
           </div>
