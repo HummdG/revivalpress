@@ -25,8 +25,8 @@ const raw: Array<Omit<Article, "slug">> = [
     title:
       "A Shari'ah Appraisal of Virtual Currencies Based on Historical Perspective, Recent Legal Development and Financial Trends",
     authors: [
-      "Badreddine Berrahli",
-      "F. B. Lalayami",
+      "Badreddine Berrahlia",
+      "F. B. Lalaymia",
       "M. Kabir Hassan",
       "Aishath Muneeza",
       "Ismail Mohamed",
