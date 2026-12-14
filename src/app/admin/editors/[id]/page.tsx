@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getEditorRow } from "@/lib/admin/queries";
+import { getEditorRow, getJournalRow } from "@/lib/admin/queries";
 import {
   updateEditor,
   attachEditorPhoto,
@@ -25,6 +25,7 @@ export default async function EditEditorPage({
   const { id } = await params;
   const editor = await getEditorRow(decodeURIComponent(id));
   if (!editor) notFound();
+  const journal = await getJournalRow(editor.journalSlug);
 
   const save = updateEditor.bind(null, editor.id);
   const attachPhoto = attachEditorPhoto.bind(null, editor.id);
@@ -34,7 +35,7 @@ export default async function EditEditorPage({
     <>
       <PageHeader
         title={[editor.honorific, editor.name].filter(Boolean).join(" ")}
-        description={editor.journalSlug}
+        description={journal && `${journal.shortCode} — ${journal.title}`}
         action={
           <LinkButton href={`/admin/editors?journal=${editor.journalSlug}`}>
             Back to editors

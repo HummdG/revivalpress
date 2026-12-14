@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { listIssues, listJournals } from "@/lib/admin/queries";
-import { cn } from "@/lib/utils";
+import { JournalFilter, pickJournal } from "@/components/admin/journal-filter";
 import {
   PageHeader,
   DataTable,
@@ -18,21 +18,10 @@ export default async function AdminIssuesPage({
     listJournals(),
     listIssues(),
   ]);
-  // ?journal=ltims. Anything unrecognised shows every issue.
-  const selected = journals.find((j) => j.shortCode.toLowerCase() === journal);
+  const selected = pickJournal(journals, journal);
   const rows = selected
     ? all.filter(({ issue }) => issue.journalSlug === selected.slug)
     : all;
-  const filters = [
-    { label: "All", title: "All journals", href: "/admin/issues", count: all.length, active: !selected },
-    ...journals.map((j) => ({
-      label: j.shortCode,
-      title: j.title,
-      href: `/admin/issues?journal=${j.shortCode.toLowerCase()}`,
-      count: all.filter(({ issue }) => issue.journalSlug === j.slug).length,
-      active: j === selected,
-    })),
-  ];
 
   return (
     <>
@@ -49,29 +38,14 @@ export default async function AdminIssuesPage({
         }
       />
 
-      <nav
-        aria-label="Filter by journal"
-        className="mb-4 inline-flex flex-wrap gap-1 rounded-lg border border-border bg-background p-1"
-      >
-        {filters.map((f) => (
-          <Link
-            key={f.href}
-            href={f.href}
-            title={f.title}
-            scroll={false}
-            aria-current={f.active ? "page" : undefined}
-            className={cn(
-              "rounded-md px-3 py-1.5 text-sm transition-colors",
-              f.active
-                ? "bg-foreground text-background"
-                : "text-muted-foreground hover:bg-surface-muted hover:text-foreground",
-            )}
-          >
-            {f.label}{" "}
-            <span className="tabular-nums opacity-70">{f.count}</span>
-          </Link>
-        ))}
-      </nav>
+      <div className="mb-4">
+        <JournalFilter
+        basePath="/admin/issues"
+        journals={journals}
+        selected={selected}
+        rowSlugs={all.map(({ issue }) => issue.journalSlug)}
+      />
+      </div>
 
       <DataTable head={["Issue", "Journal", "Year", "PDF", "Status", ""]}>
         {rows.map(({ issue, journalShortCode, pdfStatus }) => (

@@ -9,7 +9,7 @@ import {
   updateFeaturedEditor,
   deleteFeaturedEditor,
 } from "@/lib/admin/actions/editors";
-import { EDITOR_ROLE_LABEL } from "@/lib/content-types";
+import { EDITOR_ROLE_LABEL, EDITOR_ROLE_ORDER } from "@/lib/content-types";
 import {
   PageHeader,
   Card,
@@ -19,6 +19,12 @@ import {
   LinkButton,
   Badge,
 } from "@/components/admin/ui";
+import {
+  FilterBar,
+  JournalFilter,
+  filterHref,
+  pickJournal,
+} from "@/components/admin/journal-filter";
 
 export const metadata = { title: "Editors" };
 
@@ -26,13 +32,22 @@ export default async function AdminEditorsPage({
   searchParams,
 }: PageProps<"/admin/editors">) {
   const sp = await searchParams;
-  const journalFilter = typeof sp.journal === "string" ? sp.journal : undefined;
-
-  const [journals, editors, featured] = await Promise.all([
+  const [journals, allEditors, featured] = await Promise.all([
     listJournals(),
-    listEditors(journalFilter),
+    listEditors(),
     listFeaturedEditors(),
   ]);
+  const selected = pickJournal(journals, sp.journal);
+  const role = EDITOR_ROLE_ORDER.find((r) => r === sp.role);
+  // Each filter's counts allow for the other one, so a number always says how
+  // many rows that button would show.
+  const inJournal = allEditors.filter(
+    (e) => !selected || e.journalSlug === selected.slug,
+  );
+  const inRole = allEditors.filter((e) => !role || e.role === role);
+  const editors = inJournal.filter((e) => !role || e.role === role);
+  const journalParam = selected?.shortCode.toLowerCase();
+  const acronym = new Map(journals.map((j) => [j.slug, j.shortCode]));
 
   return (
     <>
@@ -41,37 +56,41 @@ export default async function AdminEditorsPage({
         description="Journal editorial boards, plus the small featured list shown on /editorial-team."
         action={
           <LinkButton
-            href={`/admin/editors/new${journalFilter ? `?journal=${journalFilter}` : ""}`}
+            href={`/admin/editors/new${selected ? `?journal=${selected.slug}` : ""}`}
           >
             Add editor
           </LinkButton>
         }
       />
 
-      <div className="mb-6 flex flex-wrap gap-2 text-sm">
-        <Link
-          href="/admin/editors"
-          className={`rounded-full border px-3 py-1 ${
-            !journalFilter
-              ? "border-foreground bg-foreground text-background"
-              : "border-border"
-          }`}
-        >
-          All ({journalFilter ? "" : editors.length})
-        </Link>
-        {journals.map((j) => (
-          <Link
-            key={j.slug}
-            href={`/admin/editors?journal=${j.slug}`}
-            className={`rounded-full border px-3 py-1 ${
-              journalFilter === j.slug
-                ? "border-foreground bg-foreground text-background"
-                : "border-border"
-            }`}
-          >
-            {j.shortCode}
-          </Link>
-        ))}
+      <div className="mb-4 flex flex-wrap gap-3">
+        <JournalFilter
+          basePath="/admin/editors"
+          journals={journals}
+          selected={selected}
+          rowSlugs={inRole.map((e) => e.journalSlug)}
+          keep={{ role }}
+        />
+        <FilterBar
+          label="Filter by role"
+          options={[
+            {
+              label: "All roles",
+              href: filterHref("/admin/editors", { journal: journalParam }),
+              count: inJournal.length,
+              active: !role,
+            },
+            ...EDITOR_ROLE_ORDER.map((r) => ({
+              label: EDITOR_ROLE_LABEL[r],
+              href: filterHref("/admin/editors", {
+                journal: journalParam,
+                role: r,
+              }),
+              count: inJournal.filter((e) => e.role === r).length,
+              active: r === role,
+            })),
+          ]}
+        />
       </div>
 
       <DataTable head={["Name", "Role", "Affiliation", "Journal"]}>
@@ -90,7 +109,7 @@ export default async function AdminEditorsPage({
             </td>
             <td className="px-4 py-3 text-muted-foreground">{e.affiliation}</td>
             <td className="px-4 py-3">
-              <Badge>{e.journalSlug.split("-")[0]}</Badge>
+              <Badge>{acronym.get(e.journalSlug)}</Badge>
             </td>
           </tr>
         ))}
@@ -100,7 +119,7 @@ export default async function AdminEditorsPage({
               colSpan={4}
               className="px-4 py-8 text-center text-sm text-muted-foreground"
             >
-              No editors listed.
+              No editors match.
             </td>
           </tr>
         )}
