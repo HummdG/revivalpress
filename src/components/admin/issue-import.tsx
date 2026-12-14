@@ -226,7 +226,10 @@ export function IssueImport({
         <p className="mt-2 text-sm text-muted-foreground">
           The issue is live with {done.articleCount}{" "}
           {done.articleCount === 1 ? "article" : "articles"}, each with its own
-          PDF.
+          PDF.{" "}
+          {done.hasCover
+            ? "Its cover was taken from page 1 of the PDF."
+            : "The cover could not be made from the PDF, so please add one."}
         </p>
         <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
           <Link href={done.url} className="underline underline-offset-4">
@@ -236,7 +239,7 @@ export function IssueImport({
             href={`/admin/issues/${done.issueId}`}
             className="underline underline-offset-4"
           >
-            Edit issue or add a cover
+            Edit issue or change the cover
           </Link>
         </div>
       </Card>
@@ -613,7 +616,8 @@ export function IssueImport({
           </button>
           <p className="text-xs text-muted-foreground">
             This puts the issue on the public website straight away, with a
-            separate PDF for each article.
+            separate PDF for each article. Page 1 of the PDF becomes the cover
+            image.
           </p>
         </Card>
       </fieldset>

@@ -20,6 +20,7 @@ import {
   type ParsedIssue,
 } from "@/lib/pdf/issue-parser";
 import { countPages, splitIssuePdf } from "@/lib/pdf/split-issue";
+import { renderCover } from "@/lib/pdf/cover";
 
 /**
  * Turns one complete issue PDF into a published issue.
@@ -28,7 +29,8 @@ import { countPages, splitIssuePdf } from "@/lib/pdf/split-issue";
  *   2. readIssuePdf()     reads it and proposes the issue and its articles.
  *                         Saves nothing.
  *   3. publishIssue()     takes the version a person has checked, cuts the
- *                         article PDFs and creates everything together.
+ *                         article PDFs, draws the cover from page 1 and
+ *                         creates everything together.
  *
  * Both start with requireAdmin(): they are POST endpoints in their own right.
  */
@@ -144,7 +146,7 @@ const FIELD_NAMES: Record<string, string> = {
 
 export type PublishIssueInput = z.infer<typeof publishInput>;
 export type PublishIssueResult =
-  | { ok: true; issueId: string; url: string; articleCount: number }
+  | { ok: true; issueId: string; url: string; articleCount: number; hasCover: boolean }
   | { ok: false; error: string };
 
 export async function publishIssue(
@@ -219,6 +221,7 @@ export async function publishIssue(
   });
 
   let files: Uint8Array[];
+  let cover: Uint8Array | null = null;
   try {
     const source = await getObjectBytes("private", asset.key);
     const total = await countPages(source);
@@ -238,6 +241,12 @@ export async function publishIssue(
       };
     }
     files = await splitIssuePdf(source, data.frontPages, rows);
+    // A copy, because PDF.js takes ownership of the buffer it is given. A
+    // cover can be added by hand, so failing to draw one is not fatal.
+    cover = await renderCover(source.slice()).catch((err) => {
+      console.error("[issue-import] could not draw the cover:", err);
+      return null;
+    });
   } catch (err) {
     console.error("[issue-import] could not split PDF:", err);
     return { ok: false, error: "The PDF could not be split into articles." };
@@ -251,17 +260,37 @@ export async function publishIssue(
     size: files[i].length,
   }));
 
+  const coverKey = `covers/issues/${issueId}-${contentHash(attempt)}.webp`;
+
   try {
     // Files first: a row must never point at a PDF that isn't there.
     const results = await Promise.allSettled(
-      uploads.map((u, i) =>
-        putObject("private", u.key, files[i], "application/pdf"),
-      ),
+      [
+        ...uploads.map((u, i) =>
+          putObject("private", u.key, files[i], "application/pdf"),
+        ),
+        cover && putObject("public", coverKey, cover, "image/webp"),
+      ],
     );
     const failed = results.find((r) => r.status === "rejected");
     if (failed) throw failed.reason;
 
     await db.transaction(async (tx) => {
+      const [coverAsset] = cover
+        ? await tx
+            .insert(schema.assets)
+            .values({
+              visibility: "public",
+              bucket: R2_BUCKETS.public!,
+              key: coverKey,
+              contentType: "image/webp",
+              sizeBytes: cover.length,
+              originalFilename: `${issueId}-cover.webp`,
+              status: "ready",
+              uploadedByUserId: session.userId,
+            })
+            .returning({ id: schema.assets.id })
+        : [];
       await tx.insert(schema.issues).values({
         id: issueId,
         journalSlug: data.journalSlug,
@@ -275,6 +304,7 @@ export async function publishIssue(
         available: true,
         pdfAssetId: asset.id,
         pdfSizeKb: asset.sizeBytes ? Math.round(asset.sizeBytes / 1024) : null,
+        coverImageAssetId: coverAsset?.id ?? null,
         position: 0,
         updatedAt: new Date(),
       });
@@ -313,9 +343,10 @@ export async function publishIssue(
     });
   } catch (err) {
     console.error("[issue-import] publish failed:", err);
-    await Promise.allSettled(
-      uploads.map((u) => deleteObject("private", u.key)),
-    );
+    await Promise.allSettled([
+      ...uploads.map((u) => deleteObject("private", u.key)),
+      cover && deleteObject("public", coverKey),
+    ]);
     if (await alreadyThere().catch(() => false)) return duplicate;
     return {
       ok: false,
@@ -332,5 +363,6 @@ export async function publishIssue(
     issueId,
     url: `/journals/${data.journalSlug}/issues/${issueSlug}`,
     articleCount: rows.length,
+    hasCover: cover !== null,
   };
 }

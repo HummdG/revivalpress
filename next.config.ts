@@ -29,6 +29,8 @@ function r2RemotePatterns(): NonNullable<
 
 const nextConfig: NextConfig = {
   redirects: async () => legacyRedirects,
+  // Native binary, used to draw issue covers. Can't be bundled.
+  serverExternalPackages: ["@napi-rs/canvas"],
   images: {
     remotePatterns: r2RemotePatterns(),
   },
