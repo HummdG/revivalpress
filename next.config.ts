@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { legacyRedirects } from "./src/lib/legacy-redirects";
 
 /**
  * Allow next/image to optimise assets served from the public R2 bucket.
@@ -27,6 +28,7 @@ function r2RemotePatterns(): NonNullable<
 }
 
 const nextConfig: NextConfig = {
+  redirects: async () => legacyRedirects,
   images: {
     remotePatterns: r2RemotePatterns(),
   },
