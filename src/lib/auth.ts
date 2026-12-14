@@ -53,10 +53,12 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
     }),
   ],
   trustHost: true,
-  callbacks: {
+  events: {
+    // An event, not the signIn callback: the callback runs BEFORE a new user is
+    // inserted, so on a first sign-in there would be no row to promote.
     async signIn({ user }) {
       const email = user.email?.toLowerCase();
-      if (!user.id || !email) return true;
+      if (!user.id || !email) return;
 
       if (ADMIN_EMAILS.includes(email)) {
         await db
@@ -74,8 +76,9 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
             and(eq(schema.users.id, user.id), eq(schema.users.role, "user")),
           );
       }
-      return true;
     },
+  },
+  callbacks: {
     session({ session, user }) {
       // Database sessions: the adapter has already loaded the full user row,
       // so `role` is fresh on every request at no extra query cost.
