@@ -5,6 +5,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/dal";
 import { afterIssueChange } from "@/lib/admin/revalidate";
+import { warmCover } from "@/lib/admin/warm-cover";
 import { slugifyTitle, uniqueSlug } from "@/lib/admin/form";
 import {
   contentHash,
@@ -358,6 +359,7 @@ export async function publishIssue(
   // Hard: this address may already be cached as "not found", and the
   // homepage should show the new issue to the very next visitor.
   afterIssueChange(data.journalSlug, issueId, "hard");
+  if (cover) warmCover(coverKey);
   return {
     ok: true,
     issueId,

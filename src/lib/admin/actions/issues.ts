@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/dal";
 import { afterIssueChange } from "@/lib/admin/revalidate";
+import { warmCover } from "@/lib/admin/warm-cover";
 import { str, num, bool } from "@/lib/admin/form";
 
 /**
@@ -149,6 +150,13 @@ export async function attachIssueCover(issueId: string, assetId: string) {
     .update(schema.issues)
     .set({ coverImageAssetId: assetId, updatedAt: new Date() })
     .where(eq(schema.issues.id, issueId));
+
+  const [cover] = await db
+    .select({ key: schema.assets.key, visibility: schema.assets.visibility })
+    .from(schema.assets)
+    .where(eq(schema.assets.id, assetId))
+    .limit(1);
+  if (cover?.visibility === "public") warmCover(cover.key);
 
   afterIssueChange(current.journalSlug, issueId);
 }

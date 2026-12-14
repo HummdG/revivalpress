@@ -33,6 +33,10 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@napi-rs/canvas"],
   images: {
     remotePatterns: r2RemotePatterns(),
+    // 31 days rather than 4 hours, so visitors rarely wait for a resize.
+    // Uploads get a new address when they change; give a replaced file in
+    // public/images a new name.
+    minimumCacheTTL: 2678400,
   },
 };
 

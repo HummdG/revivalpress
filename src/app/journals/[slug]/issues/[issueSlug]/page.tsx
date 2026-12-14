@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { COVER_HEIGHT, COVER_WIDTH } from "@/lib/cover-size";
 import { notFound } from "next/navigation";
 import { Lock, FileText } from "lucide-react";
 import {
@@ -150,10 +151,11 @@ export default async function IssuePage({
                 <Image
                   src={issue.coverImagePath}
                   alt={`Cover of ${journal.shortCode} ${issueLabel(issue)}`}
-                  width={420}
-                  height={560}
-                  priority
-                  className="h-auto w-full max-w-[320px] rounded-sm shadow-sm"
+                  width={COVER_WIDTH}
+                  height={COVER_HEIGHT}
+                  preload
+                  fetchPriority="high"
+                  className="h-auto w-full max-w-[320px] rounded-sm bg-white shadow-sm"
                 />
               </div>
             )}
