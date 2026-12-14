@@ -15,8 +15,6 @@ export const metadata = {
     "Revival Press publishes two peer-reviewed journals on Islamic law and global affairs: LTIMS and IILGA.",
 };
 
-const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
-
 export default async function JournalsPage() {
   const journals = await getJournals();
   // Resolved up front: the JSX below maps synchronously and cannot await.
@@ -40,7 +38,7 @@ export default async function JournalsPage() {
             opacity: 0.5,
           }}
         />
-        <div className="container-wide pt-24 pb-20 md:pt-32 md:pb-24">
+        <div className="container-wide pt-16 pb-14 md:pt-24 md:pb-16">
           <div className="flex items-center gap-3">
             <span
               aria-hidden
@@ -82,9 +80,9 @@ export default async function JournalsPage() {
             style={{ fontFamily: "var(--font-sans)" }}
           >
             <span>{journals.length} active titles</span>
-            <span aria-hidden className="h-px w-6 bg-border-strong" />
+            <span aria-hidden className="hidden h-px w-6 bg-border-strong sm:block" />
             <span>Peer reviewed</span>
-            <span aria-hidden className="h-px w-6 bg-border-strong" />
+            <span aria-hidden className="hidden h-px w-6 bg-border-strong sm:block" />
             <span>Open submissions</span>
           </div>
         </div>
@@ -92,180 +90,104 @@ export default async function JournalsPage() {
 
       {/* ---------- Journals ---------- */}
       <section>
-        <div className="container-wide pb-24">
-          {journals.map((j, idx) => {
+        <div className="container-wide pb-8">
+          {journals.map((j) => {
             const latest = latestByJournal.get(j.slug);
-            const reverse = idx % 2 === 1;
             return (
               <article
                 key={j.slug}
-                className="relative grid gap-12 border-b border-border py-20 last:border-0 md:grid-cols-12 md:gap-x-14"
+                className="grid gap-10 border-b border-border py-16 last:border-0 md:grid-cols-12 md:gap-x-14 md:py-20"
               >
-                {/* Roman numeral marker */}
-                <div
-                  aria-hidden
-                  className="absolute left-0 top-20 hidden select-none text-[10rem] leading-none text-foreground/[0.04] md:block"
-                  style={{
-                    fontFamily: "var(--font-display)",
-                    fontVariationSettings: '"opsz" 144',
-                  }}
-                >
-                  {ROMAN[idx]}
-                </div>
+                {j.heroImagePath && (
+                  <Link
+                    href={`/journals/${j.slug}`}
+                    aria-hidden
+                    tabIndex={-1}
+                    className="relative block aspect-[4/3] overflow-hidden rounded-sm bg-[var(--surface-muted)] md:col-span-5 md:aspect-auto"
+                  >
+                    <Image
+                      src={j.heroImagePath}
+                      alt=""
+                      fill
+                      sizes="(min-width: 768px) 40vw, 100vw"
+                      className="scale-[1.04] object-cover"
+                    />
+                  </Link>
+                )}
 
                 <div
-                  className={`relative md:col-span-5 ${reverse ? "md:order-2" : ""}`}
+                  className={
+                    j.heroImagePath ? "md:col-span-7" : "md:col-span-12"
+                  }
                 >
-                  <div
-                    className="flex items-center gap-3"
+                  <p
+                    className="text-xs uppercase tracking-[0.18em] text-muted-foreground"
                     style={{ fontFamily: "var(--font-sans)" }}
                   >
-                    <span
-                      className="text-xs font-medium uppercase tracking-[0.22em]"
-                      style={{ color: "var(--accent)" }}
-                    >
-                      № {ROMAN[idx]}
-                    </span>
-                    <span aria-hidden className="h-px w-6 bg-border-strong" />
-                    <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                      {j.shortCode} · {j.frequency} · Est. {j.established}
-                    </span>
-                  </div>
+                    {[j.shortCode, j.frequency, j.established && `Est. ${j.established}`]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
 
                   <h2
-                    className="mt-6 text-[2rem] leading-[1.08] tracking-tight md:text-[2.5rem]"
+                    className="mt-4 text-balance text-[2rem] leading-[1.08] tracking-tight md:text-[2.5rem]"
                     style={{ fontFamily: "var(--font-display)" }}
                   >
-                    {j.title}
+                    <Link href={`/journals/${j.slug}`}>{j.title}</Link>
                   </h2>
 
                   <p
-                    className="mt-6 text-base italic leading-[1.7] text-muted-foreground"
+                    className="mt-4 text-lg italic leading-relaxed text-muted-foreground"
                     style={{ fontFamily: "var(--font-serif)" }}
                   >
                     {italicizeArabic(j.tagline)}
                   </p>
 
-                  <dl
-                    className="mt-10 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-border py-5 text-[11px]"
-                    style={{ fontFamily: "var(--font-sans)" }}
-                  >
-                    {j.printIssn && (
-                      <div>
-                        <dt className="uppercase tracking-[0.18em] text-muted-foreground">
-                          Print ISSN
-                        </dt>
-                        <dd className="mt-1 tabular-nums text-foreground">
-                          {j.printIssn}
-                        </dd>
-                      </div>
-                    )}
-                    {j.onlineIssn && (
-                      <div>
-                        <dt className="uppercase tracking-[0.18em] text-muted-foreground">
-                          Online ISSN
-                        </dt>
-                        <dd className="mt-1 tabular-nums text-foreground">
-                          {j.onlineIssn}
-                        </dd>
-                      </div>
-                    )}
-                  </dl>
-
-                  <div
-                    className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3"
-                    style={{ fontFamily: "var(--font-sans)" }}
-                  >
-                    <Link
-                      href={`/journals/${j.slug}`}
-                      className="group inline-flex items-center gap-2 text-sm font-medium text-foreground"
-                    >
-                      <span className="border-b border-foreground pb-0.5 transition-colors group-hover:border-[var(--accent)] group-hover:text-[var(--primary)]">
-                        Visit the journal
-                      </span>
-                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                    </Link>
-                    {latest && (
-                      <>
-                        <span
-                          aria-hidden
-                          className="h-px w-4 bg-border-strong"
-                        />
-                        <Link
-                          href={`/journals/${j.slug}/issues/${issueSlug(latest)}`}
-                          className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                        >
-                          Latest · {issueLabel(latest)}
-                        </Link>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                <div
-                  className={`md:col-span-6 ${reverse ? "md:col-start-1 md:order-1" : "md:col-start-7"}`}
-                >
-                  {j.heroImagePath && (
-                    <div className="relative mb-10">
-                      <div
-                        aria-hidden
-                        className="absolute -inset-x-3 -inset-y-3 -z-10 rounded-sm bg-[var(--surface-muted)]"
-                      />
-                      <Image
-                        src={j.heroImagePath}
-                        alt={`Watercolour artwork associated with ${j.title}`}
-                        width={760}
-                        height={500}
-                        className="h-auto w-full rounded-sm shadow-[0_24px_60px_-30px_rgba(26,24,20,0.45)]"
-                      />
-                    </div>
-                  )}
-
                   <p
-                    className="text-[1.0625rem] leading-[1.75] text-foreground/90"
+                    className="mt-6 text-[1.0625rem] leading-[1.7] text-foreground/90"
                     style={{ fontFamily: "var(--font-serif)" }}
                   >
                     {italicizeArabic(j.about[0])}
                   </p>
 
-                  <div className="mt-10">
-                    <div className="flex items-center gap-3">
-                      <span
-                        aria-hidden
-                        className="block h-px w-6 bg-[var(--accent)]"
-                      />
-                      <p
-                        className="text-[10px] font-medium uppercase tracking-[0.22em]"
-                        style={{
-                          fontFamily: "var(--font-sans)",
-                          color: "var(--accent)",
-                        }}
-                      >
-                        Scope
-                      </p>
-                    </div>
-                    <ul
-                      className="mt-5 space-y-3 text-sm leading-relaxed text-foreground/90"
-                      style={{ fontFamily: "var(--font-sans)" }}
-                    >
-                      {j.scope.map((s, i) => (
-                        <li key={s} className="flex gap-4">
+                  <div style={{ fontFamily: "var(--font-sans)" }}>
+                    <h3 className="eyebrow mt-8">Scope</h3>
+                    <ul className="mt-3 grid gap-x-8 gap-y-2 text-sm leading-relaxed text-foreground/90 sm:grid-cols-2">
+                      {j.scope.map((s) => (
+                        <li key={s} className="flex gap-3">
                           <span
                             aria-hidden
-                            className="mt-[0.45rem] block h-px w-3 shrink-0 bg-foreground/35"
+                            className="mt-[0.7rem] block h-px w-3 shrink-0 bg-foreground/35"
                           />
-                          <span>
-                            <span
-                              className="mr-2 text-[10px] tabular-nums uppercase tracking-[0.18em] text-muted-foreground"
-                              style={{ fontFamily: "var(--font-sans)" }}
-                            >
-                              {String(i + 1).padStart(2, "0")}
-                            </span>
-                            {italicizeArabic(s)}
-                          </span>
+                          <span>{italicizeArabic(s)}</span>
                         </li>
                       ))}
                     </ul>
+
+                    <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-border pt-6 text-sm">
+                      <Link
+                        href={`/journals/${j.slug}`}
+                        className="inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground px-5 font-medium text-background transition-opacity hover:opacity-90"
+                      >
+                        Visit the journal
+                        <ArrowUpRight className="h-4 w-4" />
+                      </Link>
+                      {latest && (
+                        <Link
+                          href={`/journals/${j.slug}/issues/${issueSlug(latest)}`}
+                          className="underline-offset-4 hover:underline"
+                        >
+                          Latest: {issueLabel(latest)}
+                        </Link>
+                      )}
+                    </div>
+
+                    {(j.printIssn || j.onlineIssn) && (
+                      <p className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-xs tabular-nums text-muted-foreground">
+                        {j.printIssn && <span>Print ISSN {j.printIssn}</span>}
+                        {j.onlineIssn && <span>Online ISSN {j.onlineIssn}</span>}
+                      </p>
+                    )}
                   </div>
                 </div>
               </article>
