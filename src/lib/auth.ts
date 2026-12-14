@@ -5,6 +5,7 @@ import Resend from "next-auth/providers/resend";
 import { and, eq, ne } from "drizzle-orm";
 import { allowAttempt } from "./auth-attempts";
 import { db } from "./db/client";
+import { authLinkEmail } from "./email/auth-link";
 import * as schema from "./db/schema";
 import type { UserRole } from "./db/schema";
 
@@ -90,6 +91,23 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
     Resend({
       apiKey: process.env.RESEND_API_KEY,
       from: RESEND_FROM,
+      async sendVerificationRequest({ identifier, provider, url }) {
+        const res = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${provider.apiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: provider.from,
+            to: identifier,
+            ...authLinkEmail(url),
+          }),
+        });
+        if (!res.ok) {
+          throw new Error(`Resend error ${res.status}: ${await res.text()}`);
+        }
+      },
     }),
   ],
   trustHost: true,
