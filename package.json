@@ -15,7 +15,8 @@
     "pdfs:fetch": "tsx scripts/fetch-legacy-pdfs.ts",
     "pdfs:upload": "tsx scripts/upload-pdfs.ts",
     "db:verify-urls": "tsx scripts/verify-urls.ts",
-    "admin:grant": "tsx scripts/grant-admin.ts"
+    "admin:grant": "tsx scripts/grant-admin.ts",
+    "deploy": "node scripts/deploy-vercel.mjs"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.2",
