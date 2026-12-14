@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { unstable_isUnrecognizedActionError } from "next/navigation";
 import { useEffect } from "react";
 
 export default function GlobalError({
@@ -10,9 +11,28 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  // The tab was open while a new version of the site was deployed, so the
+  // button pressed no longer exists on the server. A fresh copy fixes it, and
+  // cannot loop: this only ever follows a press.
+  const outOfDate = unstable_isUnrecognizedActionError(error);
+
   useEffect(() => {
-    console.error(error);
-  }, [error]);
+    if (outOfDate) window.location.reload();
+    else console.error(error);
+  }, [error, outOfDate]);
+
+  if (outOfDate) {
+    return (
+      <section className="flex-1 flex items-center" role="status">
+        <p
+          className="container-prose py-32 text-center text-base text-muted-foreground"
+          style={{ fontFamily: "var(--font-serif)" }}
+        >
+          The site was just updated. Refreshing…
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section className="flex-1 flex items-center">

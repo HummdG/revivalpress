@@ -103,17 +103,10 @@ export function authLinkEmail(url: string) {
   ].join("\n\n");
 
   // Gmail groups emails that share a subject and hides the repeated text behind
-  // "...", so a second link can look like an empty message. The time makes each
-  // subject distinct (and shows which link is newest); the header covers two
-  // requests in the same minute.
-  const time = new Date().toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/London",
-  });
-
+  // "...", so a second link can look like an empty message. A unique
+  // X-Entity-Ref-ID keeps each one separate.
   return {
-    subject: `${copy.subject} (${time})`,
+    subject: copy.subject,
     html,
     text,
     headers: { "X-Entity-Ref-ID": crypto.randomUUID() },
