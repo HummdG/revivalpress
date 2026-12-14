@@ -17,7 +17,14 @@ export default async function AdminIssuesPage() {
       <PageHeader
         title="Issues"
         description="Journal issues and their PDFs. Uploading a PDF here is what makes the subscriber download work."
-        action={<LinkButton href="/admin/issues/new">New issue</LinkButton>}
+        action={
+          <div className="flex flex-wrap gap-2">
+            <LinkButton href="/admin/issues/import">
+              Import issue from PDF
+            </LinkButton>
+            <LinkButton href="/admin/issues/new">New empty issue</LinkButton>
+          </div>
+        }
       />
 
       <DataTable head={["Issue", "Journal", "Year", "PDF", "Status", ""]}>

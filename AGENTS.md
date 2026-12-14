@@ -23,7 +23,8 @@ removes proxy coverage. The check inside the function is the thing that holds.
 `article.slug` and `editor.id` were derived once from titles and names at
 import time and are now persisted columns. Never recompute them from the
 current title. `npm run db:verify-urls` diffs the URL set produced by
-`src/content/` against the database and must report an exact match.
+`src/content/` against the database and must pass. Issues added later through
+`/admin` are listed but are not a failure.
 
 ## Ordering is load-bearing
 
@@ -83,6 +84,12 @@ articles; buying an article does **not** include the issue.
 Action bodies are capped at 1MB and issue PDFs are larger. Uploads are
 presign → browser PUT direct to R2 → confirm. See
 `src/lib/admin/actions/assets.ts`.
+
+A complete issue can be imported at `/admin/issues/import`
+(`src/lib/admin/actions/issue-import.ts`): `src/lib/pdf/` reads the PDF and
+proposes the articles, a person checks them, and nothing is public until they
+publish. Keep that review step: the parser follows the house Word template and
+will misread a PDF that departs from it.
 
 Issue PDFs must stay in the **private** bucket. Anything in the public bucket
 is readable by anyone with the URL, no subscription required.

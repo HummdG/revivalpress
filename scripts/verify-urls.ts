@@ -15,7 +15,8 @@ import { books } from "../src/content/books";
  * This is the gate on Stage 5 (switching the pages to read from the DB). Article
  * slugs are derived from titles at import time and are live URLs; if the seed
  * drifted by even one character this catches it before anything ships.
- * Exits non-zero on any difference.
+ * Exits non-zero on any difference, except for issues and books added later
+ * through /admin, which src/content never knew about. Those are only listed.
  */
 
 function urlsFromContent(): string[] {
@@ -89,12 +90,21 @@ async function main() {
   const dbSet = new Set(fromDb);
 
   const missingInDb = fromContent.filter((u) => !dbSet.has(u));
-  const extraInDb = fromDb.filter((u) => !contentSet.has(u));
+  // An extra article inside an imported issue is drift; a whole issue (or
+  // book) unknown to src/content was added by an admin.
+  const issueOf = (u: string) => u.split("/articles/")[0];
+  const extra = fromDb.filter((u) => !contentSet.has(u));
+  const addedInAdmin = extra.filter((u) => !contentSet.has(issueOf(u)));
+  const extraInDb = extra.filter((u) => contentSet.has(issueOf(u)));
   const prizeProblems = await verifyPrizeLink();
 
   console.log(`URLs from src/content: ${fromContent.length}`);
   console.log(`URLs from database:    ${fromDb.length}`);
 
+  if (addedInAdmin.length) {
+    console.log(`\nAdded through /admin since the import (${addedInAdmin.length}):`);
+    for (const u of addedInAdmin) console.log(`    ${u}`);
+  }
   if (missingInDb.length) {
     console.error(`\nMissing in database (${missingInDb.length}):`);
     for (const u of missingInDb) console.error(`  - ${u}`);
@@ -114,7 +124,7 @@ async function main() {
     return;
   }
 
-  console.log("\nURL sets match exactly. Safe to read content from the database.");
+  console.log("\nEvery imported URL matches. Safe to read content from the database.");
 }
 
 main()

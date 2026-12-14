@@ -156,6 +156,35 @@ export async function presignUpload(opts: {
   });
 }
 
+/** Whole object into memory. For admin processing only, never for downloads. */
+export async function getObjectBytes(
+  bucket: Bucket,
+  key: string,
+): Promise<Uint8Array> {
+  const res = await client().send(
+    new GetObjectCommand({ Bucket: bucketName(bucket), Key: key }),
+  );
+  if (!res.Body) throw new Error(`Empty object: ${key}`);
+  return res.Body.transformToByteArray();
+}
+
+/** Server-side write, for files we generate ourselves. */
+export async function putObject(
+  bucket: Bucket,
+  key: string,
+  body: Uint8Array,
+  contentType: string,
+): Promise<void> {
+  await client().send(
+    new PutObjectCommand({
+      Bucket: bucketName(bucket),
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+    }),
+  );
+}
+
 /** Confirms an uploaded object really landed, and how big it actually is. */
 export async function headObject(bucket: Bucket, key: string) {
   return client().send(

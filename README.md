@@ -199,6 +199,9 @@ Two things behave deliberately and are worth knowing:
 - **Article slugs do not follow the title.** They are live URLs, generated once
   on creation. Fixing a typo in a title leaves the URL alone; changing the URL
   is a separate, explicit field.
+- **New issues are imported from one PDF** at `/admin/issues/import`. It finds
+  the articles, you check them, and publishing creates the issue, its articles
+  and a separate PDF for each.
 - **Issue PDFs are the paywalled download.** Upload one on the issue screen and
   the "Download full issue" button appears on the public page. The file goes to
   the private bucket, and each download is a fresh signed URL valid for sixty
