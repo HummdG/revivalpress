@@ -51,7 +51,7 @@ export default async function HomePage() {
           </div>
 
           <h1
-            className="heading-display max-w-[18ch] text-[clamp(2.75rem,9vw,7rem)]"
+            className="heading-display max-w-[24ch] text-balance text-[clamp(2.5rem,6vw,4.5rem)]"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Shaping the future of Islamic research through{" "}
@@ -64,7 +64,7 @@ export default async function HomePage() {
             and critical insight.
           </h1>
 
-          <div className="mt-14 grid gap-12 md:mt-20 md:grid-cols-12 md:items-end md:gap-14">
+          <div className="mt-12 grid gap-12 md:mt-14 md:grid-cols-12 md:items-end md:gap-14">
             <div className="md:col-span-7 flex flex-col">
               <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
                 {site.mission[0]}
