@@ -1,13 +1,17 @@
 import Link from "next/link";
 import Image from "next/image";
-import { prizeMeta, prizeWinners } from "@/lib/content";
+import { getPrize } from "@/lib/content";
 
-export const metadata = {
-  title: "Imran Ahsan Khan Nyazee Prize",
-  description: prizeMeta.description[0],
-};
+export async function generateMetadata() {
+  const { meta } = await getPrize();
+  return {
+    title: meta.name,
+    description: meta.description[0],
+  };
+}
 
-export default function PrizePage() {
+export default async function PrizePage() {
+  const { meta, winners } = await getPrize();
   return (
     <>
       <section className="border-b border-border">
@@ -17,7 +21,7 @@ export default function PrizePage() {
               className="eyebrow mb-6"
               style={{ color: "var(--accent)", fontFamily: "var(--font-sans)" }}
             >
-              Annual prize · awarded by {prizeMeta.awardedBy}
+              Annual prize · awarded by {meta.awardedBy}
             </p>
             <h1
               className="heading-display text-[clamp(2.5rem,6vw,4.5rem)]"
@@ -51,7 +55,7 @@ export default function PrizePage() {
 
       <section className="border-b border-border">
         <div className="container-prose py-16 prose-rp">
-          {prizeMeta.description.map((p, i) => (
+          {meta.description.map((p, i) => (
             <p key={i}>{p}</p>
           ))}
         </div>
@@ -73,7 +77,7 @@ export default function PrizePage() {
           </h2>
 
           <ol className="mt-12 space-y-10">
-            {prizeWinners.map((w) => (
+            {winners.map((w) => (
               <li
                 key={w.year}
                 className="grid gap-6 md:grid-cols-12 border-b border-border pb-10 last:border-0"
@@ -105,9 +109,9 @@ export default function PrizePage() {
                   >
                     Citation: {w.citation}
                   </p>
-                  {w.articleSlug && (
+                  {w.articleHref && (
                     <Link
-                      href={`/journals/legal-transformation-in-muslim-societies/issues/v2-i1/articles/${w.articleSlug}`}
+                      href={w.articleHref}
                       className="mt-4 inline-block text-sm text-foreground underline underline-offset-4 hover:text-primary"
                       style={{ fontFamily: "var(--font-sans)" }}
                     >

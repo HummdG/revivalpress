@@ -47,7 +47,7 @@ export default async function SignInPage({
             className="mt-6 text-center text-base text-muted-foreground"
             style={{ fontFamily: "var(--font-serif)" }}
           >
-            Enter your email and we'll send you a one-time link to sign in.
+            Enter your email and we&apos;ll send you a one-time link to sign in.
           </p>
 
           <form
@@ -85,7 +85,7 @@ export default async function SignInPage({
               className="mt-6 rounded-lg border border-red-300/40 bg-red-50/50 dark:bg-red-950/20 p-4 text-sm text-red-700 dark:text-red-300"
               style={{ fontFamily: "var(--font-sans)" }}
             >
-              We couldn't sign you in. Please try again.
+              We couldn&apos;t sign you in. Please try again.
             </p>
           )}
 

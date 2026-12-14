@@ -3,19 +3,22 @@ import type Stripe from "stripe";
 import { eq } from "drizzle-orm";
 import { stripe } from "@/lib/stripe";
 import { db, schema } from "@/lib/db/client";
-import { PRICE_TO_TIER } from "@/lib/stripe";
-import type { SubscriptionStatus } from "@/lib/db/schema";
+import type { SubscriptionStatus, SubscriptionTier } from "@/lib/db/schema";
 
 export const runtime = "nodejs";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
+const TIERS: readonly SubscriptionTier[] = ["ltims", "iilga", "all"];
+
 async function upsertSubscription(sub: Stripe.Subscription) {
-  const priceId = sub.items.data[0]?.price.id;
-  if (!priceId) return;
-  const tier = PRICE_TO_TIER[priceId];
+  const item = sub.items.data[0];
+  if (!item) return;
+  const priceId = item.price.id;
+  // Written by our own checkout route, never by the browser.
+  const tier = TIERS.find((t) => t === sub.metadata?.tier);
   if (!tier) {
-    console.warn("Stripe webhook: unknown priceId", priceId);
+    console.warn("Stripe webhook: subscription has no known tier", sub.id);
     return;
   }
 
@@ -41,8 +44,8 @@ async function upsertSubscription(sub: Stripe.Subscription) {
     return;
   }
 
-  const currentPeriodEnd = (sub as unknown as { current_period_end?: number })
-    .current_period_end;
+  // Lives on the item, not the subscription, in current Stripe API versions.
+  const currentPeriodEnd = item.current_period_end;
 
   const values = {
     userId,
@@ -58,21 +61,87 @@ async function upsertSubscription(sub: Stripe.Subscription) {
     updatedAt: new Date(),
   };
 
-  // Insert or update by stripeSubscriptionId
-  const [existing] = await db
-    .select()
-    .from(schema.subscriptions)
-    .where(eq(schema.subscriptions.stripeSubscriptionId, sub.id))
-    .limit(1);
+  // Single atomic upsert on the stripeSubscriptionId unique constraint.
+  // Stripe retries webhooks, and a select-then-insert would race two
+  // concurrent deliveries into duplicate rows.
+  await db
+    .insert(schema.subscriptions)
+    .values(values)
+    .onConflictDoUpdate({
+      target: schema.subscriptions.stripeSubscriptionId,
+      set: values,
+    });
+}
 
-  if (existing) {
-    await db
-      .update(schema.subscriptions)
-      .set(values)
-      .where(eq(schema.subscriptions.stripeSubscriptionId, sub.id));
-  } else {
-    await db.insert(schema.subscriptions).values(values);
+/**
+ * Grants a one-off purchase. This is the ONLY place access is granted — the
+ * checkout route just starts the payment, and the browser returning to a
+ * success URL proves nothing.
+ *
+ * `mode: "subscription"` sessions also fire this event; those are ignored here
+ * and handled by the subscription branch instead.
+ */
+async function recordPurchase(session: Stripe.Checkout.Session) {
+  if (session.mode !== "payment") return;
+  if (session.payment_status !== "paid") return;
+
+  const userId = session.metadata?.userId;
+  const itemType = session.metadata?.itemType as
+    | "article"
+    | "issue"
+    | undefined;
+  const itemId = session.metadata?.itemId;
+
+  if (!userId || !itemId || (itemType !== "article" && itemType !== "issue")) {
+    console.warn("Stripe webhook: purchase session missing metadata", session.id);
+    return;
   }
+
+  const paymentIntentId =
+    typeof session.payment_intent === "string"
+      ? session.payment_intent
+      : (session.payment_intent?.id ?? null);
+
+  const values = {
+    userId,
+    itemType,
+    itemId,
+    stripeCheckoutSessionId: session.id,
+    stripePaymentIntentId: paymentIntentId,
+    amountPence: session.amount_total ?? 0,
+    currency: session.currency ?? "gbp",
+    status: "paid" as const,
+    updatedAt: new Date(),
+  };
+
+  // Idempotent on the session id: Stripe retries webhooks, and a replay must
+  // not create a second purchase row.
+  await db
+    .insert(schema.purchases)
+    .values(values)
+    .onConflictDoUpdate({
+      target: schema.purchases.stripeCheckoutSessionId,
+      set: values,
+    });
+}
+
+/**
+ * Revokes access when a purchase is refunded. Without this a refunded reader
+ * keeps the article forever.
+ */
+async function revokeRefundedPurchase(charge: Stripe.Charge) {
+  const paymentIntentId =
+    typeof charge.payment_intent === "string"
+      ? charge.payment_intent
+      : (charge.payment_intent?.id ?? null);
+  if (!paymentIntentId) return;
+  // Partial refunds leave the purchase intact; only a full refund revokes.
+  if (charge.amount_refunded < charge.amount) return;
+
+  await db
+    .update(schema.purchases)
+    .set({ status: "refunded", updatedAt: new Date() })
+    .where(eq(schema.purchases.stripePaymentIntentId, paymentIntentId));
 }
 
 export async function POST(req: Request) {
@@ -109,6 +178,12 @@ export async function POST(req: Request) {
     case "customer.subscription.paused":
     case "customer.subscription.resumed":
       await upsertSubscription(event.data.object as Stripe.Subscription);
+      break;
+    case "checkout.session.completed":
+      await recordPurchase(event.data.object as Stripe.Checkout.Session);
+      break;
+    case "charge.refunded":
+      await revokeRefundedPurchase(event.data.object as Stripe.Charge);
       break;
     default:
       // No-op for events we don't care about

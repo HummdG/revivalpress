@@ -1,87 +1,33 @@
 import "server-only";
-import Database from "better-sqlite3";
-import { drizzle } from "drizzle-orm/better-sqlite3";
+import { Pool, neonConfig } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/neon-serverless";
+import ws from "ws";
 import * as schema from "./schema";
 
-const dbPath = process.env.DATABASE_URL ?? "./data/revivalpress.db";
+// The Neon serverless driver talks WebSocket. Node 22+ ships a global
+// WebSocket; older runtimes need the `ws` polyfill.
+if (typeof globalThis.WebSocket === "undefined") {
+  neonConfig.webSocketConstructor = ws;
+}
+
+const connectionString = process.env.DATABASE_URL;
+
+if (!connectionString) {
+  throw new Error(
+    "DATABASE_URL is not set. This app needs a Postgres connection string " +
+      "(Neon). Copy .env.local.example to .env.local and fill it in. On " +
+      "Vercel, set it for Production, Preview and Development — the build " +
+      "itself queries the database via generateStaticParams.",
+  );
+}
 
 declare global {
-  // eslint-disable-next-line no-var
-  var __rp_sqlite: Database.Database | undefined;
+  var __rp_pool: Pool | undefined;
 }
 
-const sqlite =
-  global.__rp_sqlite ??
-  new Database(dbPath.replace(/^file:/, ""));
-if (process.env.NODE_ENV !== "production") global.__rp_sqlite = sqlite;
+// Reuse the pool across hot reloads in dev so we don't leak connections.
+const pool = global.__rp_pool ?? new Pool({ connectionString });
+if (process.env.NODE_ENV !== "production") global.__rp_pool = pool;
 
-sqlite.pragma("journal_mode = WAL");
-sqlite.pragma("foreign_keys = ON");
-
-export const db = drizzle(sqlite, { schema });
+export const db = drizzle(pool, { schema });
 export { schema };
-
-// Idempotent: creates tables if not present. Runs once per process.
-let migrated = false;
-function ensureSchema() {
-  if (migrated) return;
-  try {
-    // Inline the table-creation DDL — avoids depending on drizzle-kit at
-    // runtime and works equally well at first boot.
-    sqlite.exec(`
-      CREATE TABLE IF NOT EXISTS user (
-        id TEXT PRIMARY KEY NOT NULL,
-        name TEXT,
-        email TEXT UNIQUE,
-        emailVerified INTEGER,
-        image TEXT,
-        stripeCustomerId TEXT
-      );
-      CREATE TABLE IF NOT EXISTS account (
-        userId TEXT NOT NULL,
-        type TEXT NOT NULL,
-        provider TEXT NOT NULL,
-        providerAccountId TEXT NOT NULL,
-        refresh_token TEXT,
-        access_token TEXT,
-        expires_at INTEGER,
-        token_type TEXT,
-        scope TEXT,
-        id_token TEXT,
-        session_state TEXT,
-        PRIMARY KEY (provider, providerAccountId),
-        FOREIGN KEY (userId) REFERENCES user(id) ON DELETE CASCADE
-      );
-      CREATE TABLE IF NOT EXISTS session (
-        sessionToken TEXT PRIMARY KEY NOT NULL,
-        userId TEXT NOT NULL,
-        expires INTEGER NOT NULL,
-        FOREIGN KEY (userId) REFERENCES user(id) ON DELETE CASCADE
-      );
-      CREATE TABLE IF NOT EXISTS verificationToken (
-        identifier TEXT NOT NULL,
-        token TEXT NOT NULL,
-        expires INTEGER NOT NULL,
-        PRIMARY KEY (identifier, token)
-      );
-      CREATE TABLE IF NOT EXISTS subscription (
-        id TEXT PRIMARY KEY NOT NULL,
-        userId TEXT NOT NULL,
-        stripeCustomerId TEXT NOT NULL,
-        stripeSubscriptionId TEXT NOT NULL UNIQUE,
-        stripePriceId TEXT NOT NULL,
-        status TEXT NOT NULL,
-        tier TEXT NOT NULL,
-        currentPeriodEnd INTEGER,
-        cancelAtPeriodEnd INTEGER NOT NULL DEFAULT 0,
-        createdAt INTEGER NOT NULL,
-        updatedAt INTEGER NOT NULL,
-        FOREIGN KEY (userId) REFERENCES user(id) ON DELETE CASCADE
-      );
-    `);
-    migrated = true;
-  } catch (err) {
-    console.warn("[db] schema setup failed:", (err as Error).message);
-  }
-}
-ensureSchema();

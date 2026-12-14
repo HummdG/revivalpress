@@ -1,7 +1,16 @@
 import Link from "next/link";
 import { CheckCircle2, AlertCircle } from "lucide-react";
 import { auth, signOut } from "@/lib/auth";
-import { journals } from "@/lib/content";
+import { getJournals, findIssueById } from "@/lib/content";
+import {
+  hasPurchased,
+  listOwnedItems,
+  PRICES,
+  SUBSCRIPTION_PRICE,
+  formatPrice,
+} from "@/lib/purchases";
+import { BuyButton } from "@/components/billing/buy-button";
+import { isStaffRole } from "@/lib/roles";
 import { getActiveSubscriptionsForUser } from "@/lib/subscriptions";
 import { isStripeConfigured } from "@/lib/stripe";
 import { SubscribeButton } from "@/components/billing/subscribe-button";
@@ -25,17 +34,34 @@ async function signOutAction() {
 export default async function AccountPage({
   searchParams,
 }: {
-  searchParams: Promise<{ subscribe?: string; checkout?: string }>;
+  searchParams: Promise<{
+    subscribe?: string;
+    checkout?: string;
+    purchase?: string;
+    issue?: string;
+  }>;
 }) {
   const session = await auth();
   const sp = await searchParams;
   const user = session?.user ?? null;
   const stripeReady = isStripeConfigured();
+  const journals = await getJournals();
 
   let subscriptions: Subscription[] = [];
   if (user?.id) {
     subscriptions = await getActiveSubscriptionsForUser(user.id);
   }
+
+  // Arriving from a locked issue download: offer that single issue outright as
+  // well as the subscription plans below.
+  const wantedIssue =
+    user?.id && sp.issue ? await findIssueById(sp.issue) : undefined;
+  const alreadyOwnsIssue =
+    user?.id && wantedIssue
+      ? await hasPurchased(user.id, "issue", wantedIssue.id)
+      : false;
+
+  const owned = user?.id ? await listOwnedItems(user.id) : [];
 
   const hasAll = subscriptions.some((s) => s.tier === "all");
   const hasTier = (t: SubscriptionTier) =>
@@ -169,6 +195,116 @@ export default async function AccountPage({
               </div>
             )}
 
+            {/* Editorial staff already have everything */}
+            {isStaffRole(user?.role) && (
+              <div className="mt-12 rounded-2xl border-2 border-accent/30 bg-surface p-8">
+                <p
+                  className="eyebrow mb-2"
+                  style={{
+                    fontFamily: "var(--font-sans)",
+                    color: "var(--accent)",
+                  }}
+                >
+                  Editorial access
+                </p>
+                <h2
+                  className="text-2xl leading-tight tracking-tight"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  You can read everything.
+                </h2>
+                <p
+                  className="mt-3 max-w-xl text-base text-muted-foreground"
+                  style={{ fontFamily: "var(--font-serif)" }}
+                >
+                  As {user?.role === "admin" ? "an admin" : "an editor"} you
+                  have full access to every article and issue PDF across both
+                  journals — no subscription needed. The plans below are what
+                  readers see.
+                </p>
+              </div>
+            )}
+
+            {/* Things bought outright */}
+            {owned.length > 0 && (
+              <div className="mt-12">
+                <p
+                  className="eyebrow mb-4"
+                  style={{ fontFamily: "var(--font-sans)" }}
+                >
+                  Your purchases
+                </p>
+                <ul className="divide-y divide-border border-t border-b border-border">
+                  {owned.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex flex-wrap items-center justify-between gap-4 py-4"
+                    >
+                      <div className="min-w-0">
+                        <Link
+                          href={item.href}
+                          className="text-base underline-offset-4 hover:underline"
+                          style={{ fontFamily: "var(--font-serif)" }}
+                        >
+                          {item.title}
+                        </Link>
+                        <span
+                          className="mt-0.5 block text-xs text-muted-foreground"
+                          style={{ fontFamily: "var(--font-sans)" }}
+                        >
+                          {item.context}
+                        </span>
+                      </div>
+                      {item.downloadHref && (
+                        <a
+                          href={item.downloadHref}
+                          className="inline-flex h-9 shrink-0 items-center rounded-full border border-border-strong px-4 text-sm transition-colors hover:bg-surface-muted"
+                          style={{ fontFamily: "var(--font-sans)" }}
+                        >
+                          Download PDF
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* One-off purchase of the issue they were trying to download */}
+            {wantedIssue && stripeReady && !alreadyOwnsIssue && (
+              <div className="mt-12 rounded-2xl border-2 border-accent/30 bg-surface p-8">
+                <p
+                  className="eyebrow mb-2"
+                  style={{ fontFamily: "var(--font-sans)" }}
+                >
+                  Buy this issue
+                </p>
+                <h2
+                  className="text-2xl leading-tight tracking-tight"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  Vol. {wantedIssue.volume}, Issue {wantedIssue.issue} (
+                  {wantedIssue.year})
+                </h2>
+                <p
+                  className="mt-3 max-w-xl text-base text-muted-foreground"
+                  style={{ fontFamily: "var(--font-serif)" }}
+                >
+                  A one-off payment for the complete issue PDF, yours
+                  permanently — no subscription needed.
+                </p>
+                <div className="mt-6">
+                  <BuyButton
+                    itemType="issue"
+                    itemId={wantedIssue.id}
+                    label={`Buy Full Issue (${formatPrice(PRICES.issue)})`}
+                    returnTo={`/journals/${wantedIssue.journalSlug}/issues/${wantedIssue.slug}`}
+                    signedIn={Boolean(user)}
+                  />
+                </div>
+              </div>
+            )}
+
             {/* Available plans */}
             <div className="mt-12 rounded-2xl border border-border bg-surface p-8">
               <p
@@ -186,9 +322,11 @@ export default async function AccountPage({
 
               <ul className="mt-6 space-y-6 divide-y divide-border">
                 {journals.map((j) => {
-                  const tier = (j.shortCode === "LTIMS"
-                    ? "ltims"
-                    : "iilga") as SubscriptionTier;
+                  // Reads the journal's own tier now, rather than inferring it
+                  // from the short code, so a journal added in the admin UI
+                  // gets the right plan.
+                  const tier = j.subscriptionTier;
+                  if (!tier) return null;
                   const owned = hasTier(tier);
                   return (
                     <li
@@ -206,8 +344,8 @@ export default async function AccountPage({
                           className="mt-1 text-sm text-muted-foreground"
                           style={{ fontFamily: "var(--font-sans)" }}
                         >
-                          Full access to all {j.shortCode} issues, articles,
-                          and PDFs.
+                          {formatPrice(SUBSCRIPTION_PRICE)} a year. Full access
+                          to all {j.shortCode} issues, articles, and PDFs.
                         </p>
                       </div>
                       {owned ? (
@@ -232,42 +370,6 @@ export default async function AccountPage({
                     </li>
                   );
                 })}
-
-                <li className="grid items-center gap-4 pt-6 sm:grid-cols-[1fr_auto]">
-                  <div>
-                    <p
-                      className="text-xl tracking-tight"
-                      style={{ fontFamily: "var(--font-display)" }}
-                    >
-                      Both journals
-                    </p>
-                    <p
-                      className="mt-1 text-sm text-muted-foreground"
-                      style={{ fontFamily: "var(--font-sans)" }}
-                    >
-                      Combined subscription with a reduced rate.
-                    </p>
-                  </div>
-                  {hasAll ? (
-                    <span
-                      className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-xs text-primary"
-                      style={{ fontFamily: "var(--font-sans)" }}
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      Active
-                    </span>
-                  ) : (
-                    <SubscribeButton
-                      tier="all"
-                      label="Subscribe"
-                      disabledReason={
-                        stripeReady
-                          ? undefined
-                          : "Stripe is not yet configured on this environment"
-                      }
-                    />
-                  )}
-                </li>
               </ul>
 
               {!stripeReady && (

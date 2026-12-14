@@ -1,0 +1,555 @@
+<title>Revival Press Go-Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+  /* Light palette — neutrals biased green, toward the publisher's emerald. */
+  :root {
+    --ground:      #F7F8F7;
+    --surface:     #FFFFFF;
+    --ink:         #14201B;
+    --muted:       #5C6B64;
+    --rule:        #DDE3DF;
+    --emerald:     #0F4C3A;
+    --gold:        #8A6A24;
+    --gold-wash:   #F6EFDD;
+    --code-bg:     #12191600;
+    --code-ground: #EFF2F0;
+    --shadow:      0 1px 2px rgba(20,32,27,.05), 0 8px 24px rgba(20,32,27,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #0E1412;
+      --surface:     #151D1A;
+      --ink:         #E7EDEA;
+      --muted:       #93A69D;
+      --rule:        #26312C;
+      --emerald:     #6FBE9C;
+      --gold:        #D9B268;
+      --gold-wash:   #241E10;
+      --code-ground: #101815;
+      --shadow:      0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:      #0E1412;
+    --surface:     #151D1A;
+    --ink:         #E7EDEA;
+    --muted:       #93A69D;
+    --rule:        #26312C;
+    --emerald:     #6FBE9C;
+    --gold:        #D9B268;
+    --gold-wash:   #241E10;
+    --code-ground: #101815;
+    --shadow:      0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.25);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    margin: 0;
+    padding: 0 1.25rem 6rem;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 50rem; margin: 0 auto; }
+
+  /* ---- masthead ---- */
+  .masthead { padding: 4rem 0 2.5rem; border-bottom: 1px solid var(--rule); }
+  .eyebrow {
+    font-size: .7rem; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--muted); font-weight: 500; margin: 0 0 1rem;
+  }
+  h1 {
+    font-family: Fraunces, Georgia, "Times New Roman", serif;
+    font-weight: 600; font-size: clamp(2rem, 5vw, 2.9rem);
+    line-height: 1.1; letter-spacing: -.02em; text-wrap: balance;
+    margin: 0 0 1rem;
+  }
+  .standfirst {
+    font-size: 1.075rem; color: var(--muted); max-width: 34em;
+    margin: 0; text-wrap: pretty;
+  }
+
+  .facts {
+    display: flex; flex-wrap: wrap; gap: 2.5rem;
+    margin-top: 2.25rem; padding-top: 1.75rem; border-top: 1px solid var(--rule);
+  }
+  .fact-k {
+    display: block; font-size: .68rem; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: .3rem;
+  }
+  .fact-v {
+    font-family: Fraunces, Georgia, serif; font-size: 1.35rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- steps ---- */
+  section { margin-top: 3.5rem; }
+  .step-head { display: flex; gap: 1.1rem; align-items: baseline; }
+  .num {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: .8rem; color: var(--emerald); font-weight: 500;
+    padding-top: .35rem; min-width: 1.6rem; font-variant-numeric: tabular-nums;
+  }
+  h2 {
+    font-family: Fraunces, Georgia, serif; font-weight: 600;
+    font-size: 1.45rem; letter-spacing: -.01em; line-height: 1.25;
+    margin: 0; text-wrap: balance;
+  }
+  .step-body { padding-left: 2.7rem; }
+  @media (max-width: 34rem) { .step-body { padding-left: 0; } }
+
+  .meta {
+    display: flex; flex-wrap: wrap; gap: .5rem; margin: .7rem 0 1.1rem;
+  }
+  .tag {
+    font-size: .7rem; letter-spacing: .08em; text-transform: uppercase;
+    padding: .2rem .55rem; border-radius: 3px; border: 1px solid var(--rule);
+    color: var(--muted); font-weight: 500;
+  }
+  /* Gold marks the things only you can do. */
+  .tag.you { background: var(--gold-wash); border-color: transparent; color: var(--gold); }
+
+  p { margin: 0 0 1rem; max-width: 62ch; }
+  ul, ol { margin: 0 0 1rem; padding-left: 1.15rem; max-width: 62ch; }
+  li { margin-bottom: .45rem; }
+  li::marker { color: var(--muted); }
+  a { color: var(--emerald); text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 2px;
+  }
+  strong { font-weight: 600; }
+
+  code {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: .85em; background: var(--code-ground);
+    padding: .12em .4em; border-radius: 3px; word-break: break-word;
+  }
+  pre {
+    background: var(--code-ground); border: 1px solid var(--rule);
+    border-radius: 6px; padding: 1rem 1.1rem; overflow-x: auto;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: .82rem; line-height: 1.7; margin: 0 0 1.1rem;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  .cmt { color: var(--muted); }
+
+  .note {
+    border-left: 2px solid var(--gold); padding: .1rem 0 .1rem 1rem;
+    margin: 1.25rem 0; color: var(--muted); font-size: .95rem; max-width: 60ch;
+  }
+  .note strong { color: var(--ink); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--rule);
+    border-radius: 8px; padding: 1.4rem 1.5rem; box-shadow: var(--shadow);
+    margin-bottom: 1.1rem;
+  }
+
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  .scroll { overflow-x: auto; margin-bottom: 1.1rem; }
+  th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th {
+    font-size: .68rem; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); font-weight: 500;
+  }
+  td code { white-space: nowrap; }
+
+  .check { list-style: none; padding-left: 0; }
+  .check li {
+    padding-left: 1.7rem; position: relative; margin-bottom: .6rem;
+  }
+  .check li::before {
+    content: ""; position: absolute; left: 0; top: .48em;
+    width: .78rem; height: .78rem; border: 1.5px solid var(--muted);
+    border-radius: 2px;
+  }
+
+  .divider { border: 0; border-top: 1px solid var(--rule); margin: 3.5rem 0 0; }
+
+  footer {
+    margin-top: 3rem; padding-top: 1.75rem; border-top: 1px solid var(--rule);
+    color: var(--muted); font-size: .875rem;
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Revival Press · migration handover</p>
+    <h1>What's needed from you</h1>
+    <p class="standfirst">
+      The site is built and the content is imported. Everything below is
+      account setup that needs your credentials — I can't create these on your
+      behalf.
+    </p>
+
+    <div class="facts">
+      <div>
+        <span class="fact-k">Your time</span>
+        <span class="fact-v">~35 min</span>
+      </div>
+      <div>
+        <span class="fact-k">Running cost</span>
+        <span class="fact-v">£0</span>
+      </div>
+      <div>
+        <span class="fact-k">Steps needing you</span>
+        <span class="fact-v">5 of 8</span>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="step-head">
+      <span class="num">01</span>
+      <h2>Create the Neon database</h2>
+    </div>
+    <div class="step-body">
+      <div class="meta">
+        <span class="tag you">You</span>
+        <span class="tag">5 min</span>
+        <span class="tag">Blocks everything</span>
+      </div>
+      <p>
+        Sign up at <a href="https://neon.tech">neon.tech</a> and create a
+        project called <code>revivalpress</code>. Choose the
+        <strong>AWS eu-west-2 (London)</strong> region — the site and its
+        readers are UK-based, and this is set once at creation.
+      </p>
+      <p>
+        On the dashboard, copy <strong>two</strong> connection strings. They
+        look nearly identical; the difference matters:
+      </p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Which</th><th>Host contains</th><th>Goes into</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Pooled</td>
+              <td><code>-pooler</code></td>
+              <td><code>DATABASE_URL</code></td>
+            </tr>
+            <tr>
+              <td>Direct</td>
+              <td>no <code>-pooler</code></td>
+              <td><code>DATABASE_URL_UNPOOLED</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        The app uses the pooled one; migrations and the seed use the direct
+        one. Swapping them won't fail loudly — it just gets slow and flaky
+        under load, which is a miserable thing to debug later.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="step-head">
+      <span class="num">02</span>
+      <h2>Create two R2 buckets</h2>
+    </div>
+    <div class="step-body">
+      <div class="meta">
+        <span class="tag you">You</span>
+        <span class="tag">10 min</span>
+        <span class="tag">Needs a card on file</span>
+      </div>
+      <p>
+        In <a href="https://dash.cloudflare.com">dash.cloudflare.com</a> → R2.
+        Cloudflare requires a payment method before R2 can be enabled, even on
+        the free tier. You won't be charged — 95 MB of PDFs against a 10 GB
+        monthly allowance.
+      </p>
+      <p>Create two buckets. The difference between them <em>is</em> the paywall:</p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Bucket</th><th>Public access</th><th>Holds</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>revivalpress-public</code></td>
+              <td><strong>On</strong></td>
+              <td>Cover images, editor photos</td>
+            </tr>
+            <tr>
+              <td><code>revivalpress-private</code></td>
+              <td><strong>Off</strong></td>
+              <td>All 107 journal PDFs</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        On the public bucket only, enable public access and copy its
+        <code>r2.dev</code> URL (or attach
+        <code>assets.revivalpress.co.uk</code>). That becomes
+        <code>R2_PUBLIC_BASE_URL</code>. <strong>Never attach a domain to the
+        private bucket.</strong>
+      </p>
+      <p>
+        Then <em>R2 → Manage API tokens → Create Account API token</em>, with
+        <strong>Object Read &amp; Write</strong> on both buckets. Copy the
+        Access Key ID and Secret — the secret is shown once.
+      </p>
+      <p>Finally, add this CORS rule to <strong>both</strong> buckets:</p>
+      <pre><code>[{
+  "AllowedOrigins": ["https://revivalpress.co.uk", "http://localhost:3000"],
+  "AllowedMethods": ["PUT", "GET", "HEAD"],
+  "AllowedHeaders": ["content-type"],
+  "ExposeHeaders": ["etag"],
+  "MaxAgeSeconds": 3600
+}]</code></pre>
+      <div class="note">
+        Skip the CORS rule and admin uploads fail with a browser network error
+        that names no cause. It's the single most common way this integration
+        wastes an afternoon.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="step-head">
+      <span class="num">03</span>
+      <h2>Point Stripe at the new site</h2>
+    </div>
+    <div class="step-body">
+      <div class="meta">
+        <span class="tag you">You</span>
+        <span class="tag">10 min</span>
+        <span class="tag">Check this one carefully</span>
+      </div>
+      <p>
+        Nothing needs creating in Stripe's product list. The site charges £150
+        a year per journal, £100 per issue and £20 per article using its own
+        settings, and each receipt names the actual item. Book Buy buttons use
+        your existing Stripe payment links, so keep those two links active.
+      </p>
+      <p>
+        Copy your secret key into <code>STRIPE_SECRET_KEY</code>, and switch on
+        the customer portal in Stripe's settings so subscribers can cancel.
+      </p>
+      <p>
+        Add a webhook endpoint at
+        <code>https://revivalpress.co.uk/api/stripe/webhook</code> listening
+        for these seven events, and copy the signing secret into
+        <code>STRIPE_WEBHOOK_SECRET</code>:
+      </p>
+      <pre><code>customer.subscription.created
+customer.subscription.updated
+customer.subscription.deleted
+customer.subscription.paused
+customer.subscription.resumed
+checkout.session.completed   <span class="cmt"># grants one-off purchases</span>
+charge.refunded              <span class="cmt"># revokes them on refund</span></code></pre>
+      <p>
+        For local testing use the Stripe CLI instead, which prints its own
+        signing secret:
+      </p>
+      <pre><code>stripe listen --forward-to localhost:3000/api/stripe/webhook</code></pre>
+      <div class="note">
+        Nothing unlocks until the webhook fires. Without it running, a test
+        purchase completes in Stripe and the reader still sees the paywall —
+        by design, since a browser reaching a success page proves nothing about
+        whether money moved.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="step-head">
+      <span class="num">04</span>
+      <h2>Confirm Resend can send</h2>
+    </div>
+    <div class="step-body">
+      <div class="meta">
+        <span class="tag you">You</span>
+        <span class="tag">5 min</span>
+        <span class="tag">Only if not already done</span>
+      </div>
+      <p>
+        Sign-in is a magic link, so a broken sender means nobody can log in —
+        including you. Verify <code>revivalpress.co.uk</code> in
+        <a href="https://resend.com">Resend</a> and set
+        <code>RESEND_API_KEY</code> and <code>RESEND_FROM</code>.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="step-head">
+      <span class="num">05</span>
+      <h2>Write <code>.env.local</code></h2>
+    </div>
+    <div class="step-body">
+      <div class="meta">
+        <span class="tag you">You</span>
+        <span class="tag">5 min</span>
+      </div>
+      <p>
+        Copy the template and fill in what you gathered above. Generate the
+        auth secret with <code>openssl rand -base64 32</code>.
+      </p>
+      <pre><code>cp .env.local.example .env.local</code></pre>
+      <p>Put your own email in <code>ADMIN_EMAILS</code> — that's how the first admin is created. There is no other way in.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Variable</th><th>From</th></tr></thead>
+          <tbody>
+            <tr><td><code>DATABASE_URL</code></td><td>Step 1, pooled</td></tr>
+            <tr><td><code>DATABASE_URL_UNPOOLED</code></td><td>Step 1, direct</td></tr>
+            <tr><td><code>R2_ACCOUNT_ID</code></td><td>Step 2, R2 sidebar</td></tr>
+            <tr><td><code>R2_ACCESS_KEY_ID</code></td><td>Step 2, API token</td></tr>
+            <tr><td><code>R2_SECRET_ACCESS_KEY</code></td><td>Step 2, API token</td></tr>
+            <tr><td><code>R2_PUBLIC_BASE_URL</code></td><td>Step 2, public bucket</td></tr>
+            <tr><td><code>STRIPE_SECRET_KEY</code></td><td>Step 3</td></tr>
+            <tr><td><code>STRIPE_WEBHOOK_SECRET</code></td><td>Step 3</td></tr>
+            <tr><td><code>RESEND_API_KEY</code> · <code>RESEND_FROM</code></td><td>Step 4</td></tr>
+            <tr><td><code>AUTH_SECRET</code></td><td><code>openssl rand -base64 32</code></td></tr>
+            <tr><td><code>ADMIN_EMAILS</code></td><td>Your email</td></tr>
+            <tr><td><code>EDITOR_EMAILS</code></td><td>Optional, comma-separated</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <code>ARTICLE_PRICE_PENCE</code> and <code>ISSUE_PRICE_PENCE</code>
+        already default to 2000 and 10000. Leave them unless the prices change.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="step-head">
+      <span class="num">06</span>
+      <h2>Run four commands</h2>
+    </div>
+    <div class="step-body">
+      <div class="meta">
+        <span class="tag">Automated</span>
+        <span class="tag">~5 min, mostly the upload</span>
+      </div>
+      <pre><code>npm run db:migrate       <span class="cmt"># create 18 tables</span>
+npm run db:seed          <span class="cmt"># 2 journals · 11 issues · 96 articles · 69 editors</span>
+npm run db:verify-urls   <span class="cmt"># prove no article URL moved</span>
+npm run pdfs:upload      <span class="cmt"># 107 PDFs → private bucket, 95 MB</span></code></pre>
+      <p>
+        The PDFs are already downloaded to <code>content-pdfs/</code>, so
+        nothing needs fetching again. Then <code>npm run dev</code>.
+      </p>
+      <div class="note">
+        <strong><code>db:verify-urls</code> is the one that matters.</strong>
+        It rebuilds every public URL from both the old content files and the
+        new database and diffs them. Article URLs were generated from titles
+        and are live links — this proves the import moved none of them. It must
+        say <em>“URL sets match exactly.”</em>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="step-head">
+      <span class="num">07</span>
+      <h2>Check it end to end</h2>
+    </div>
+    <div class="step-body">
+      <div class="meta">
+        <span class="tag you">You</span>
+        <span class="tag">10 min</span>
+      </div>
+      <p>In order — each depends on the one before:</p>
+      <ul class="check">
+        <li>Sign in with a magic link; the email arrives</li>
+        <li><code>/admin</code> loads for you and 404s for a signed-out browser</li>
+        <li>An issue page shows “Download full issue”</li>
+        <li>Signed out, that download bounces you to sign-in</li>
+        <li>Signed in without a subscription, it offers the £100 issue</li>
+        <li>Buy an article with test card <code>4242 4242 4242 4242</code></li>
+        <li>The article unlocks and appears under “Your purchases”</li>
+        <li><code>/admin/sales</code> shows the £20</li>
+        <li>Refund it in Stripe; access disappears</li>
+        <li>Set someone to Editor; they read everything without paying</li>
+      </ul>
+      <div class="note">
+        One check worth doing deliberately: take a signed R2 download URL, wait
+        a minute, and open it again. It should fail. That expiry is the whole
+        paywall — on the old site the PDFs sit at permanent public URLs that
+        work for anyone.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="step-head">
+      <span class="num">08</span>
+      <h2>Deploy to Vercel</h2>
+    </div>
+    <div class="step-body">
+      <div class="meta">
+        <span class="tag you">You</span>
+        <span class="tag">10 min</span>
+      </div>
+      <p>
+        Import the repo, then add every variable from Step 5 to
+        <strong>Production, Preview and Development</strong>. Set
+        <code>NEXT_PUBLIC_SITE_URL</code> to the real domain.
+      </p>
+      <div class="note">
+        <code>DATABASE_URL</code> must be present at <strong>build</strong>
+        time, not just runtime — pages are prerendered from the database. A
+        missing value fails the build rather than degrading quietly.
+      </div>
+      <p>
+        Then repoint the Stripe webhook at the deployed URL, and run the Step 7
+        checks again against production.
+      </p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section>
+    <div class="step-head">
+      <h2>Two things still open</h2>
+    </div>
+    <div class="step-body" style="padding-left:0">
+      <div class="card">
+        <p style="margin-bottom:.4rem"><strong>Issue publication dates</strong></p>
+        <p style="margin:0;color:var(--muted)">
+          The old site shows only years, so the five imported issues have no
+          month. Nothing displays a date for issues today, so this is cosmetic
+          — set real dates in the admin whenever you have them.
+        </p>
+      </div>
+      <div class="card">
+        <p style="margin-bottom:.4rem"><strong>Old PDF links stay live</strong></p>
+        <p style="margin:0;color:var(--muted)">
+          Every one of the 107 PDFs currently sits at a public
+          <code>framerusercontent.com</code> URL that needs no login. Migrating
+          doesn't close them. Once the new site is serving, delete those assets
+          in Framer — otherwise the paywall is decorative for anyone holding an
+          old link.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Everything else is done: 11 issues, 96 articles and 107 PDFs imported and
+    verified against the live site; database, storage, admin, purchases and
+    roles built and typechecking clean. None of it has run against real
+    credentials yet — Step 1 is what unblocks that.
+  </footer>
+
+</div>

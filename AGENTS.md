@@ -3,3 +3,75 @@
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
+
+# Project rules
+
+Things that are easy to get wrong here and expensive to notice later.
+
+## Authorization
+
+**Every admin Server Action and admin route handler must start with
+`await requireAdmin()`** (from `src/lib/dal.ts`), before touching its input.
+
+`src/proxy.ts` and `src/app/admin/layout.tsx` also check, but neither is the
+boundary. Server Functions are POST requests to whatever route they are used
+from, so a matcher change — or moving an action to a different file — silently
+removes proxy coverage. The check inside the function is the thing that holds.
+
+## Slugs are live URLs
+
+`article.slug` and `editor.id` were derived once from titles and names at
+import time and are now persisted columns. Never recompute them from the
+current title. `npm run db:verify-urls` diffs the URL set produced by
+`src/content/` against the database and must report an exact match.
+
+## Ordering is load-bearing
+
+Every content table has a `position` column and every read orders by it. The
+featured book, the numbered article table of contents, prev/next article links
+and editor order within a role all came from array position originally. A
+`SELECT` without `ORDER BY` looks fine in development and goes wrong in
+production after the first `UPDATE`.
+
+## Two read paths
+
+- Public pages read `src/lib/content.ts` — cached, tagged.
+- Admin screens read `src/lib/admin/queries.ts` — uncached, so editors see
+  their own writes.
+
+After a mutation, call the matching function in `src/lib/admin/revalidate.ts`.
+Use the `"hard"` mode whenever serving stale content would be *wrong* rather
+than merely out of date: deletions, unpublishing, tightening `accessLevel`.
+
+## Roles
+
+`user` < `editor` < `admin` (`src/lib/roles.ts`). Editors and admins are
+"staff": they read every article and PDF without paying, which is what replaced
+the old site's separate Editor Login and its duplicated page tree.
+
+Staff status is a **read** bypass only. Anything that writes still calls
+`requireAdmin()` — `requireStaff()` must never guard a mutation.
+
+## Payment: access is granted by the webhook, never the browser
+
+`/api/stripe/purchase` only *starts* a Checkout session. Nothing is unlocked
+until `checkout.session.completed` arrives at `/api/stripe/webhook` and passes
+signature verification. Never grant access from a success URL, a client
+callback, or the response of the checkout route — the browser reaching a
+success page proves nothing about whether money moved.
+
+Prices are read server-side from `ARTICLE_PRICE_PENCE` / `ISSUE_PRICE_PENCE`.
+The client sends only which item it wants, never an amount.
+
+Two independent grants exist and either is sufficient: an active subscription
+covering the journal, or a paid `purchase` row. Buying an issue includes its
+articles; buying an article does **not** include the issue.
+
+## Uploads never go through a Server Action
+
+Action bodies are capped at 1MB and issue PDFs are larger. Uploads are
+presign → browser PUT direct to R2 → confirm. See
+`src/lib/admin/actions/assets.ts`.
+
+Issue PDFs must stay in the **private** bucket. Anything in the public bucket
+is readable by anyone with the URL, no subscription required.

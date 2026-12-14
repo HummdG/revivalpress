@@ -3,24 +3,28 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Lock } from "lucide-react";
 import {
-  journals,
+  getJournals,
   getJournal,
   getIssuesForJournal,
-  issueSlug,
   editorsForJournalByRole,
   getArticlesForIssue,
-} from "@/lib/content";
-import { issueLabel } from "@/content/issues";
-import {
+  issueLabel,
   EDITOR_ROLE_LABEL_PLURAL,
   EDITOR_ROLE_ORDER,
-} from "@/content/schemas";
+} from "@/lib/content";
 import { italicizeArabic } from "@/lib/italicize-arabic";
+import { PRICES, SUBSCRIPTION_PRICE, formatPrice } from "@/lib/purchases";
 
 const GUIDELINES_PDF = "/guidelines/journal-author-guidelines.pdf";
 
-export function generateStaticParams() {
-  return journals.map((j) => ({ slug: j.slug }));
+export async function generateStaticParams() {
+  try {
+    const journals = await getJournals();
+    return journals.map((j) => ({ slug: j.slug }));
+  } catch (err) {
+    console.warn("[build] journals generateStaticParams fell back:", err);
+    return [];
+  }
 }
 
 export async function generateMetadata({
@@ -29,7 +33,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const journal = getJournal(slug);
+  const journal = await getJournal(slug);
   if (!journal) return {};
   return {
     title: journal.title,
@@ -39,6 +43,7 @@ export async function generateMetadata({
 
 const SECTIONS = [
   { id: "about", label: "About" },
+  { id: "access", label: "Access" },
   { id: "editorial", label: "Editorial team" },
   { id: "current-issue", label: "Current issue" },
   { id: "archive", label: "Archive" },
@@ -86,13 +91,15 @@ export default async function JournalPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const journal = getJournal(slug);
+  const journal = await getJournal(slug);
   if (!journal) notFound();
 
-  const issuesList = getIssuesForJournal(slug);
+  const issuesList = await getIssuesForJournal(slug);
   const [latest, ...rest] = issuesList;
-  const latestArticles = latest ? getArticlesForIssue(latest.id) : [];
-  const teamByRole = editorsForJournalByRole(journal.slug);
+  const [latestArticles, teamByRole] = await Promise.all([
+    latest ? getArticlesForIssue(latest.id) : Promise.resolve([]),
+    editorsForJournalByRole(journal.slug),
+  ]);
   const wordRange = journal.submissionWordRange;
 
   return (
@@ -261,6 +268,72 @@ export default async function JournalPage({
         </div>
       </section>
 
+      {/* ---------- Access ---------- */}
+      <section id="access" className="scroll-mt-32 border-b border-border">
+        <div className="container-wide py-20">
+          <SectionHeader eyebrow="Ways to read" title="Access the journal" />
+          <ul className="mt-12 grid gap-10 md:grid-cols-3">
+            {[
+              ...(journal.subscriptionTier
+                ? [
+                    {
+                      title: "Subscribe",
+                      price: `${formatPrice(SUBSCRIPTION_PRICE)} a year`,
+                      body: `Every issue and article of ${journal.title}.`,
+                      href: `/account?subscribe=${journal.slug}`,
+                      cta: "Subscribe",
+                    },
+                  ]
+                : []),
+              {
+                title: "Buy an issue",
+                price: formatPrice(PRICES.issue),
+                body: "A one-time purchase of any issue of your choice.",
+                href: "#archive",
+                cta: "Choose an issue",
+              },
+              {
+                title: "Buy an article",
+                price: formatPrice(PRICES.article),
+                body: "A one-time purchase of a single article PDF.",
+                href: latest
+                  ? `/journals/${journal.slug}/issues/${latest.slug}`
+                  : "#archive",
+                cta: "Browse articles",
+              },
+            ].map((o) => (
+              <li key={o.title} className="border-t border-border-strong pt-6">
+                <h3
+                  className="text-xl tracking-tight"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  {o.title}
+                </h3>
+                <p
+                  className="mt-2 text-lg tabular-nums"
+                  style={{ fontFamily: "var(--font-sans)" }}
+                >
+                  {o.price}
+                </p>
+                <p
+                  className="mt-3 text-base leading-relaxed text-muted-foreground"
+                  style={{ fontFamily: "var(--font-serif)" }}
+                >
+                  {o.body}
+                </p>
+                <Link
+                  href={o.href}
+                  className="mt-5 inline-flex h-10 items-center rounded-full border border-border-strong px-5 text-sm font-medium transition-colors hover:bg-surface-muted"
+                  style={{ fontFamily: "var(--font-sans)" }}
+                >
+                  {o.cta}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* ---------- Editorial team ---------- */}
       <section
         id="editorial"
@@ -346,7 +419,7 @@ export default async function JournalPage({
               >
                 {latest.coverImagePath && (
                   <Link
-                    href={`/journals/${journal.slug}/issues/${issueSlug(latest)}`}
+                    href={`/journals/${journal.slug}/issues/${latest.slug}`}
                     className="relative block transition-transform duration-500 hover:-translate-y-0.5"
                   >
                     <div
@@ -390,7 +463,7 @@ export default async function JournalPage({
                       : "Contents forthcoming"}
                   </p>
                   <Link
-                    href={`/journals/${journal.slug}/issues/${issueSlug(latest)}`}
+                    href={`/journals/${journal.slug}/issues/${latest.slug}`}
                     className="group inline-flex items-center gap-2 text-sm"
                     style={{ fontFamily: "var(--font-sans)" }}
                   >
@@ -430,9 +503,11 @@ export default async function JournalPage({
                             className="col-span-12 flex items-center gap-3 text-[11px] uppercase tracking-[0.16em] md:col-span-2 md:justify-end"
                             style={{ fontFamily: "var(--font-sans)" }}
                           >
-                            {a.type === "book-review" && (
+                            {a.type !== "article" && (
                               <span className="text-muted-foreground">
-                                Review
+                                {a.type === "book-review"
+                                  ? "Review"
+                                  : "Editorial"}
                               </span>
                             )}
                             {a.accessLevel === "subscriber" && (
@@ -470,7 +545,7 @@ export default async function JournalPage({
               {rest.map((issue) => (
                 <li key={issue.id} className="bg-background">
                   <Link
-                    href={`/journals/${journal.slug}/issues/${issueSlug(issue)}`}
+                    href={`/journals/${journal.slug}/issues/${issue.slug}`}
                     className="group relative flex h-full flex-col p-7 transition-colors hover:bg-[var(--surface-muted)]"
                   >
                     <div className="flex items-baseline justify-between">

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import {
-  journals,
-  books,
+  getJournals,
+  getBooks,
   getIssuesForJournal,
   issueSlug,
 } from "@/lib/content";
@@ -9,8 +9,11 @@ import {
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://revivalpress.co.uk";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
+  const [journals, books] = await Promise.all([getJournals(), getBooks()]);
   const entries: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, lastModified: now, changeFrequency: "monthly", priority: 1 },
     { url: `${SITE_URL}/journals`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
@@ -27,7 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.85,
     });
-    for (const i of getIssuesForJournal(j.slug)) {
+    for (const i of await getIssuesForJournal(j.slug)) {
       entries.push({
         url: `${SITE_URL}/journals/${j.slug}/issues/${issueSlug(i)}`,
         lastModified: i.publishedAt ? new Date(i.publishedAt) : now,

@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { authorInfo } from "@/content/pages/author-info";
+import { notFound } from "next/navigation";
+import { getPage } from "@/lib/content";
 
 export const metadata = {
   title: "Author Information",
@@ -7,7 +8,9 @@ export const metadata = {
     "How to prepare and submit a manuscript to Revival Press: preparing your manuscript, peer review, exclusive submission, and response times.",
 };
 
-export default function AuthorInfoPage() {
+export default async function AuthorInfoPage() {
+  const authorInfo = await getPage("author-info");
+  if (!authorInfo) notFound();
   return (
     <article className="border-b border-border">
       <section className="border-b border-border">

@@ -2,29 +2,38 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import {
-  site,
-  journals,
-  books,
-  prizeWinners,
+  getSite,
+  getJournals,
+  getFeaturedBook,
+  getFeaturedEditors,
+  getPrize,
   getLatestIssue,
   issueSlug,
+  issueLabel,
+  type Issue,
 } from "@/lib/content";
-import { issueLabel } from "@/content/issues";
-import { editorialTeam } from "@/content/editorial-team-featured";
 
-export default function HomePage() {
-  const ltimsLatest = getLatestIssue(
-    "legal-transformation-in-muslim-societies",
-  );
-  const iilgaLatest = getLatestIssue(
-    "islamic-international-law-and-global-affairs",
-  );
-  const featuredBook = books[0];
-  const latestPrize = prizeWinners[0];
+export default async function HomePage() {
+  const [
+    site,
+    journals,
+    featuredBook,
+    editorialTeam,
+    prize,
+    ltimsLatest,
+    iilgaLatest,
+  ] = await Promise.all([
+    getSite(),
+    getJournals(),
+    getFeaturedBook(),
+    getFeaturedEditors(),
+    getPrize(),
+    getLatestIssue("legal-transformation-in-muslim-societies"),
+    getLatestIssue("islamic-international-law-and-global-affairs"),
+  ]);
 
-  const latestIssues = [ltimsLatest, iilgaLatest].filter(Boolean) as NonNullable<
-    ReturnType<typeof getLatestIssue>
-  >[];
+  const latestPrize = prize.winners[0];
+  const latestIssues = [ltimsLatest, iilgaLatest].filter(Boolean) as Issue[];
 
   return (
     <>

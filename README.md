@@ -1,16 +1,17 @@
 # Revival Press
 
-The new revivalpress.co.uk — built with Next.js 16, Tailwind CSS v4, TypeScript, NextAuth.js v5, Stripe Checkout, and Drizzle + SQLite (Postgres-ready).
+The new revivalpress.co.uk — built with Next.js 16, Tailwind CSS v4, TypeScript, NextAuth.js v5, Stripe Checkout, Drizzle + Neon Postgres, and Cloudflare R2 for file storage.
 
 The site replaces the Framer-hosted version. It carries two flagship journals (**LTIMS** — Legal Transformation in Muslim Societies; **IILGA** — Islamic International Law and Global Affairs), a books programme, the editorial team page, the annual Imran Ahsan Khan Nyazee Prize, and an integrated subscription paywall for journal articles and issue PDFs.
 
 ## What's in the box
 
 - **App Router** under `src/app` — fully typed pages, dynamic `params: Promise<…>` per Next.js 16 conventions.
-- **Real content** in `src/content/` as typed TS modules, validated with Zod schemas at import time. Everything is launch-ready text (no Lorem Ipsum).
-- **Auth** via NextAuth.js v5 with Resend magic-link emails, database sessions backed by SQLite/Postgres.
+- **Content in Postgres**, edited through a private `/admin` dashboard. The original typed TS modules in `src/content/` are kept only as the source for the one-time seed.
+- **Auth** via NextAuth.js v5 with Resend magic-link emails and database sessions in Postgres. Users carry a `role` of `user` or `admin`.
 - **Stripe subscriptions** with three tiers (LTIMS, IILGA, both) via hosted Checkout + Customer Portal + a webhook handler that keeps the `subscription` table in sync.
-- **Paywall** centralised in `src/lib/access.ts` — every gated server component calls `canAccessArticle()` and renders `<AccessGate />` when the user lacks the right subscription.
+- **Paywall** centralised in `src/lib/access.ts` — gated server components call `canAccessArticle()` and render `<AccessGate />`. Issue PDFs go through `canAccessIssuePdf()` and are served as short-lived signed R2 URLs.
+- **File storage** on Cloudflare R2 — two buckets, public for images and private for issue PDFs. Uploads go from the browser straight to R2, never through a Server Action.
 - **Refreshed design** — Fraunces (display) + Newsreader (body) + Inter (UI); a warm paper-and-ink palette in light, ink-and-vellum in dark.
 
 ## Quick start
@@ -19,17 +20,39 @@ The site replaces the Framer-hosted version. It carries two flagship journals (*
 # 1. Install dependencies
 npm install
 
-# 2. Copy env vars and fill in what you have
+# 2. Copy env vars and fill them in
 cp .env.local.example .env.local
-# Minimum to boot dev: AUTH_SECRET (run `openssl rand -base64 32`).
-# Stripe + Resend can be left blank — Subscribe buttons will be disabled
-# and magic-link emails won't send, but every other page will work.
+# REQUIRED to boot: DATABASE_URL (a Neon Postgres connection string) and
+# AUTH_SECRET (run `openssl rand -base64 32`). Put your own address in
+# ADMIN_EMAILS to get access to /admin on first sign-in.
+# Stripe, Resend and R2 can be left blank — Subscribe buttons will be
+# disabled, magic-link emails won't send and uploads will be off, but every
+# other page works.
 
-# 3. Run
+# 3. Create the schema and import the content
+npm run db:migrate
+npm run db:seed
+
+# 4. Run
 npm run dev
 ```
 
-The database file is created automatically at `./data/revivalpress.db` on first boot. All tables are created idempotently by `src/lib/db/client.ts`, so you don't need to run a migration step.
+### About the database
+
+There is no automatic table creation any more. `npm run db:migrate` applies the
+generated SQL in `drizzle/`, and `npm run db:seed` imports the journals,
+issues, articles, books and editors from `src/content/` into Postgres. The seed
+is idempotent and refuses to run against `NODE_ENV=production` without
+`SEED_FORCE=1`, because it would overwrite anything edited in the admin.
+
+`DATABASE_URL` must also be set for the **build**, not just at runtime —
+`generateStaticParams` queries Postgres while prerendering. On Vercel, set it
+for Production, Preview and Development.
+
+After seeding, `npm run db:verify-urls` rebuilds the full public URL set from
+both `src/content/` and the database and diffs them. It should report an exact
+match; article slugs are live URLs and this is what proves the import did not
+move any of them.
 
 ## Project structure
 
@@ -62,7 +85,7 @@ src/
     pages/author-info.ts          # Long-form author info copy
   lib/
     auth.ts                       # NextAuth v5 config (Drizzle adapter, Resend)
-    stripe.ts                     # Stripe client + price ↔ tier mappings
+    stripe.ts                     # Stripe client + customer helper
     access.ts                     # canAccessArticle() — paywall logic
     subscriptions.ts              # DB lookups for current user's subs
     content.ts                    # Typed getters: getJournal, findIssue, etc.
@@ -74,15 +97,11 @@ drizzle/                          # Generated migrations (optional — runtime s
 
 ## Configuring Stripe
 
-In the Stripe Dashboard, create three Products (each with a recurring Price) — one per tier:
-
-| Tier   | Price env var          | What it grants                                        |
-| ------ | ---------------------- | ----------------------------------------------------- |
-| LTIMS  | `STRIPE_PRICE_LTIMS`   | Access to all LTIMS issues & articles                 |
-| IILGA  | `STRIPE_PRICE_IILGA`   | Access to all IILGA issues & articles                 |
-| All    | `STRIPE_PRICE_ALL`     | Access to both journals (combined plan, reduced rate) |
-
-Paste the **price** IDs (not product IDs) into `.env.local`.
+No products or prices need creating in Stripe. Checkout uses the amounts in
+`SUBSCRIPTION_PRICE_PENCE` (£150 a year, per journal), `ISSUE_PRICE_PENCE`
+(£100) and `ARTICLE_PRICE_PENCE` (£20), so the price shown and the price
+charged are always the same number. Books use a Stripe payment link stored on
+the book (`/admin/books`) and are fulfilled by hand.
 
 Then point a Stripe webhook at `https://YOUR_HOST/api/stripe/webhook` and listen for:
 
@@ -91,6 +110,35 @@ Then point a Stripe webhook at `https://YOUR_HOST/api/stripe/webhook` and listen
 - `customer.subscription.deleted`
 - `customer.subscription.paused`
 - `customer.subscription.resumed`
+- `checkout.session.completed` — grants one-off article/issue purchases
+- `charge.refunded` — revokes them again on a full refund
+
+### Roles
+
+| Role | Reads paywalled content | Edits content | `/admin` |
+|---|---|---|---|
+| `user` | only what they subscribe to or buy | no | no |
+| `editor` | **everything, free** | no | no |
+| `admin` | everything, free | yes | yes |
+
+`editor` replaces the old site's separate "Editor Login" and its parallel
+`ed-journal-access-*` page tree — one set of pages now, with the role deciding
+what opens. Bootstrap with `EDITOR_EMAILS` / `ADMIN_EMAILS`, or set roles at
+`/admin/users`. The last admin cannot be demoted through the UI;
+`npm run admin:grant -- <email> <role>` is the escape hatch.
+
+### Two ways to pay
+
+Subscriptions (recurring, per journal) and one-off purchases (£20 an article,
+£100 an issue) run side by side; either unlocks content, and the access check
+tries both. One-off prices are set in pence via `ARTICLE_PRICE_PENCE` /
+`ISSUE_PRICE_PENCE` rather than as Stripe Price objects, so Checkout can name
+the actual article on the receipt.
+
+**Access is granted only by the webhook.** The browser landing on a success URL
+proves nothing, so nothing is unlocked until `checkout.session.completed`
+arrives and is signature-verified. Without the webhook running locally
+(`stripe listen`), a test purchase will complete in Stripe and never unlock.
 
 Set `STRIPE_WEBHOOK_SECRET` to the signing secret Stripe shows you when you create the endpoint.
 
@@ -106,25 +154,76 @@ stripe listen --forward-to http://localhost:3000/api/stripe/webhook
 2. Set `RESEND_API_KEY` and `RESEND_FROM` (e.g. `Revival Press <noreply@revivalpress.co.uk>`).
 3. Until both are set, the sign-in form will appear but no email will be sent. The site otherwise works fine without auth — the paywall just stays closed for everyone.
 
-## Adding content
+## Configuring Cloudflare R2 (file storage)
 
-Everything is typed TS — there is no CMS. To add an article, edit `src/content/articles.ts`. To add an issue, edit `src/content/issues.ts`. To add an editor or prize winner, edit `editorial-team.ts` or `prize.ts`. The Zod schemas in `schemas.ts` will reject invalid records at import time.
+Two buckets, because R2 public access is a per-bucket setting and a paywalled
+PDF must never be publicly reachable:
 
-The article URL slug is generated automatically from the title (first 80 lowercase, alphanumeric-or-hyphen characters). Subsequent references (e.g. in `prize.ts` → `articleSlug`) must match.
+| Bucket | Public access | Holds |
+|---|---|---|
+| `revivalpress-public` | **On** — custom domain or the `r2.dev` URL | book covers, journal heroes, issue covers, editor photos |
+| `revivalpress-private` | **Off** — no custom domain, no r2.dev | issue PDFs only |
+
+Create an API token with read/write on both, then fill in the `R2_*` variables.
+`R2_PUBLIC_BASE_URL` points at the public bucket and is what `next.config.ts`
+registers with `next/image`.
+
+Both buckets need a CORS rule, or browser uploads fail with an untraceable
+network error:
+
+```json
+[{
+  "AllowedOrigins": ["https://revivalpress.co.uk", "http://localhost:3000"],
+  "AllowedMethods": ["PUT", "GET", "HEAD"],
+  "AllowedHeaders": ["content-type"],
+  "ExposeHeaders": ["etag"],
+  "MaxAgeSeconds": 3600
+}]
+```
+
+Verify the private bucket really is private:
+
+```bash
+curl -I https://<your-public-base>/issues/<some-key>.pdf   # must NOT be 200
+```
+
+## Editing content
+
+Content lives in Postgres and is edited at **`/admin`**. Sign in with a magic
+link from an address listed in `ADMIN_EMAILS`; after the first admin exists,
+`/admin/users` can promote others, as can
+`npm run admin:grant -- someone@example.com`.
+
+Two things behave deliberately and are worth knowing:
+
+- **Article slugs do not follow the title.** They are live URLs, generated once
+  on creation. Fixing a typo in a title leaves the URL alone; changing the URL
+  is a separate, explicit field.
+- **Issue PDFs are the paywalled download.** Upload one on the issue screen and
+  the "Download full issue" button appears on the public page. The file goes to
+  the private bucket, and each download is a fresh signed URL valid for sixty
+  seconds.
 
 ## Known TODOs before production
 
-- **PDFs** — Place issue PDFs at `public/pdfs/ltims-v1-i1.pdf` etc. (paths already wired in `issues.ts`). The site links to them once present.
-- **Editor photos** — Drop into `public/images/editors/` and add `photoPath` in `editorial-team.ts`.
+- **PDFs** — Upload each issue's PDF at `/admin/issues/<id>`. Until one is uploaded, no download button is shown.
+- **Editor photos** — Upload on each editor's screen under `/admin/editors`.
 - **Subscription pricing** — Pricing isn't displayed yet; the existing Framer site doesn't show it either. Once tiers are priced, surface them on `/account` and the AccessGate.
-- **IILGA + LTIMS Vol 1 Issues 2 & 3 article TOCs** — These were behind the paywall on the old site, so couldn't be scraped. Add to `articles.ts` when the editors supply them.
+- **Issue publication dates** — The issues imported from the live site carry a year but no `publishedAt`, because the live site only shows the year. Set real dates in the admin if you have them.
 
 ## Useful commands
 
 ```bash
 npm run dev            # next dev
-npm run build          # next build
+npm run build          # next build (needs DATABASE_URL — it prerenders from the DB)
 npm run start          # next start
+npm run typecheck      # tsc --noEmit
+npm run db:generate    # regenerate SQL migrations after a schema change
+npm run db:migrate     # apply migrations
+npm run db:seed        # import src/content/* into Postgres (one-time)
+npm run db:verify-urls # prove the DB produces the same URLs as src/content
+npm run db:studio      # drizzle-kit studio
+npm run admin:grant -- you@example.com   # make someone an admin
 npx tsc --noEmit       # type-check
 npx drizzle-kit generate  # regenerate SQL migration after schema change
 ```

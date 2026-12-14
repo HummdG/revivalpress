@@ -3,23 +3,34 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Lock, FileText } from "lucide-react";
 import {
-  journals,
+  getJournals,
   getJournal,
   getIssuesForJournal,
   getArticlesForIssue,
   findIssueBySlug,
-  issueSlug,
+  issueLabel,
 } from "@/lib/content";
-import { issueLabel } from "@/content/issues";
 import { italicizeArabic } from "@/lib/italicize-arabic";
+import { isStripeConfigured } from "@/lib/stripe";
+import { PRICES, formatPrice } from "@/lib/purchases";
+import { BuyButton } from "@/components/billing/buy-button";
 
-export function generateStaticParams() {
-  return journals.flatMap((j) =>
-    getIssuesForJournal(j.slug).map((i) => ({
-      slug: j.slug,
-      issueSlug: issueSlug(i),
-    })),
-  );
+export async function generateStaticParams() {
+  try {
+    const journals = await getJournals();
+    const perJournal = await Promise.all(
+      journals.map(async (j) =>
+        (await getIssuesForJournal(j.slug)).map((i) => ({
+          slug: j.slug,
+          issueSlug: i.slug,
+        })),
+      ),
+    );
+    return perJournal.flat();
+  } catch (err) {
+    console.warn("[build] issues generateStaticParams fell back:", err);
+    return [];
+  }
 }
 
 export async function generateMetadata({
@@ -28,8 +39,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string; issueSlug: string }>;
 }) {
   const { slug, issueSlug: iSlug } = await params;
-  const journal = getJournal(slug);
-  const issue = journal ? findIssueBySlug(slug, iSlug) : undefined;
+  const journal = await getJournal(slug);
+  const issue = journal ? await findIssueBySlug(slug, iSlug) : undefined;
   if (!journal || !issue) return {};
   return {
     title: `${journal.shortCode} ${issueLabel(issue)} (${issue.year})`,
@@ -43,12 +54,14 @@ export default async function IssuePage({
   params: Promise<{ slug: string; issueSlug: string }>;
 }) {
   const { slug, issueSlug: iSlug } = await params;
-  const journal = getJournal(slug);
+  const journal = await getJournal(slug);
   if (!journal) notFound();
-  const issue = findIssueBySlug(slug, iSlug);
+  const issue = await findIssueBySlug(slug, iSlug);
   if (!issue) notFound();
 
-  const articles = getArticlesForIssue(issue.id);
+  const articles = await getArticlesForIssue(issue.id);
+  const stripeReady = isStripeConfigured();
+  const issueHref = `/journals/${journal.slug}/issues/${iSlug}`;
 
   return (
     <>
@@ -98,13 +111,18 @@ export default async function IssuePage({
                 </p>
               )}
 
-              {issue.pdfPath && (
+              {issue.hasPdf && (
                 <div
                   className="mt-10 flex flex-wrap items-center gap-4"
                   style={{ fontFamily: "var(--font-sans)" }}
                 >
+                  {/* Always links to the download route, for everyone. The
+                      route checks the subscription and either redirects to a
+                      signed URL or sends the visitor to subscribe. Deciding
+                      here instead would make this page dynamic for every
+                      visitor just to change one button. */}
                   <Link
-                    href={`/account?subscribe=${journal.slug}`}
+                    href={`/journals/${journal.slug}/issues/${iSlug}/download`}
                     className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border-strong px-5 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
                   >
                     <FileText className="h-4 w-4" />
@@ -113,8 +131,16 @@ export default async function IssuePage({
                       ` (${(issue.pdfSizeKb / 1024).toFixed(1)} MB)`}
                   </Link>
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Lock className="h-3 w-3" /> subscribers only
+                    <Lock className="h-3 w-3" /> subscribers and buyers
                   </span>
+                  {stripeReady && (
+                    <BuyButton
+                      itemType="issue"
+                      itemId={issue.id}
+                      label={`Buy Full Issue (${formatPrice(PRICES.issue)})`}
+                      returnTo={issueHref}
+                    />
+                  )}
                 </div>
               )}
             </div>
@@ -184,9 +210,9 @@ export default async function IssuePage({
                       className="col-span-12 md:col-span-3 flex items-start justify-end gap-3 text-xs"
                       style={{ fontFamily: "var(--font-sans)" }}
                     >
-                      {a.type === "book-review" && (
+                      {a.type !== "article" && (
                         <span className="rounded-full border border-border px-2 py-0.5 text-muted-foreground">
-                          Book review
+                          {a.type === "book-review" ? "Book review" : "Editorial"}
                         </span>
                       )}
                       {a.accessLevel === "subscriber" && (
@@ -197,6 +223,20 @@ export default async function IssuePage({
                       )}
                     </div>
                   </Link>
+                  {/* Outside the link: a button cannot nest inside an anchor. */}
+                  {stripeReady && a.hasPdf && a.accessLevel === "subscriber" && (
+                    <div className="grid grid-cols-12 gap-6 pb-6">
+                      <div className="col-span-11 col-start-2">
+                        <BuyButton
+                          itemType="article"
+                          itemId={a.id}
+                          label={`Buy Article PDF (${formatPrice(PRICES.article)})`}
+                          returnTo={`${issueHref}/articles/${a.slug}`}
+                          variant="secondary"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </li>
               ))}
             </ol>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { books } from "@/lib/content";
+import { getBooks } from "@/lib/content";
 
 export const metadata = {
   title: "Books",
@@ -9,7 +9,8 @@ export const metadata = {
     "Books published by Revival Press on Islamic legal scholarship, constitutional questions, and contemporary legal reform.",
 };
 
-export default function BooksPage() {
+export default async function BooksPage() {
+  const books = await getBooks();
   return (
     <>
       <section className="border-b border-border">
@@ -25,7 +26,7 @@ export default function BooksPage() {
               className="heading-display text-[clamp(2.5rem,6vw,4.5rem)]"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Books on Islamic law, reform, and the constitutional imagination.
+              Books on Islamic Law, Reform, and Contemporary Legal Inquiry.
             </h1>
             <p
               className="mt-8 max-w-2xl text-lg leading-relaxed text-muted-foreground"

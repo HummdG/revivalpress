@@ -32,6 +32,14 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# ...but the template carries no secrets and a fresh clone needs it.
+!.env.local.example
+
+# local sqlite artifacts — the app now uses Neon Postgres
+/data
+
+# journal PDFs pulled from the old site; upload to R2, don't commit 95MB
+/content-pdfs
 
 # vercel
 .vercel

@@ -2,10 +2,19 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { books, getBook } from "@/lib/content";
+import { getBooks, getBook } from "@/lib/content";
 
-export function generateStaticParams() {
-  return books.map((b) => ({ slug: b.slug }));
+export async function generateStaticParams() {
+  try {
+    const books = await getBooks();
+    return books.map((b) => ({ slug: b.slug }));
+  } catch (err) {
+    // A transient database problem at build time degrades this route to
+    // on-demand rendering (dynamicParams defaults to true) instead of
+    // failing the whole build.
+    console.warn("[build] books generateStaticParams fell back:", err);
+    return [];
+  }
 }
 
 export async function generateMetadata({
@@ -14,7 +23,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const book = getBook(slug);
+  const book = await getBook(slug);
   if (!book) return {};
   return {
     title: book.title,
@@ -28,7 +37,7 @@ export default async function BookPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const book = getBook(slug);
+  const book = await getBook(slug);
   if (!book) notFound();
 
   return (
@@ -188,11 +197,21 @@ export default async function BookPage({
               className="mt-10 flex flex-wrap gap-3"
               style={{ fontFamily: "var(--font-sans)" }}
             >
+              {book.buyUrl && book.status === "available" && (
+                <a
+                  href={book.buyUrl}
+                  className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                >
+                  {book.pricePounds !== undefined
+                    ? `Buy (£${book.pricePounds.toFixed(2)})`
+                    : "Buy"}
+                </a>
+              )}
               <a
                 href="mailto:a.a.ghouri@outlook.com?subject=Book%20enquiry"
-                className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
               >
-                Order or enquire
+                Enquire
               </a>
               <Link
                 href="/books"

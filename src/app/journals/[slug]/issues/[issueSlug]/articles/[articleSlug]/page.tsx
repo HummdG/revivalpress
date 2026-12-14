@@ -6,9 +6,12 @@ import {
   findIssueBySlug,
   findArticleBySlug,
   getArticlesForIssue,
+  issueLabel,
 } from "@/lib/content";
-import { issueLabel } from "@/content/issues";
-import { canAccessArticle } from "@/lib/access";
+import { checkArticleAccess } from "@/lib/access";
+import { verifySession } from "@/lib/dal";
+import { isStripeConfigured } from "@/lib/stripe";
+import { PRICES, SUBSCRIPTION_PRICE, formatPrice } from "@/lib/purchases";
 import { AccessGate } from "@/components/journal/access-gate";
 
 export const dynamic = "force-dynamic";
@@ -23,10 +26,12 @@ export async function generateMetadata({
   }>;
 }) {
   const { slug, issueSlug: iSlug, articleSlug } = await params;
-  const journal = getJournal(slug);
-  const issue = journal ? findIssueBySlug(slug, iSlug) : undefined;
+  const journal = await getJournal(slug);
+  const issue = journal ? await findIssueBySlug(slug, iSlug) : undefined;
   const article =
-    journal && issue ? findArticleBySlug(issue.id, articleSlug) : undefined;
+    journal && issue
+      ? await findArticleBySlug(issue.id, articleSlug)
+      : undefined;
   if (!article) return {};
   return {
     title: article.title,
@@ -44,22 +49,29 @@ export default async function ArticlePage({
   }>;
 }) {
   const { slug, issueSlug: iSlug, articleSlug } = await params;
-  const journal = getJournal(slug);
+  const journal = await getJournal(slug);
   if (!journal) notFound();
-  const issue = findIssueBySlug(slug, iSlug);
+  const issue = await findIssueBySlug(slug, iSlug);
   if (!issue) notFound();
-  const article = findArticleBySlug(issue.id, articleSlug);
+  const article = await findArticleBySlug(issue.id, articleSlug);
   if (!article) notFound();
 
-  const allInIssue = getArticlesForIssue(issue.id);
+  const allInIssue = await getArticlesForIssue(issue.id);
   const idx = allInIssue.findIndex((a) => a.id === article.id);
   const prev = idx > 0 ? allInIssue[idx - 1] : null;
   const next = idx >= 0 && idx < allInIssue.length - 1 ? allInIssue[idx + 1] : null;
 
-  const access = await canAccessArticle({
-    journalSlug: journal.slug,
-    accessLevel: article.accessLevel,
-  });
+  const [access, session] = await Promise.all([
+    checkArticleAccess({
+      journalSlug: journal.slug,
+      accessLevel: article.accessLevel,
+      articleId: article.id,
+      issueId: issue.id,
+    }),
+    verifySession(),
+  ]);
+  const stripeReady = isStripeConfigured();
+  const returnTo = `/journals/${journal.slug}/issues/${iSlug}/articles/${articleSlug}`;
 
   return (
     <article className="border-b border-border">
@@ -113,30 +125,72 @@ export default async function ArticlePage({
             </section>
           ) : null}
 
-          {access ? (
+          {access.allowed ? (
             <div className="rounded-2xl border border-border bg-surface p-8 text-center">
+              {access.via === "staff" && (
+                <p
+                  className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-3 py-1 text-xs"
+                  style={{
+                    fontFamily: "var(--font-sans)",
+                    color: "var(--accent)",
+                  }}
+                >
+                  Editorial access — subscribers-only for everyone else
+                </p>
+              )}
               <p
                 className="text-base text-muted-foreground"
                 style={{ fontFamily: "var(--font-serif)" }}
               >
-                The full text of this article is delivered as a PDF. Open or
-                download the issue PDF to read.
+                The full text of this article is delivered as a PDF.
               </p>
-              {issue.pdfPath && (
-                <a
-                  href={issue.pdfPath}
-                  className="mt-5 inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90"
-                  style={{ fontFamily: "var(--font-sans)" }}
-                >
-                  Open issue PDF
-                </a>
-              )}
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
+                {article.hasPdf && (
+                  <a
+                    href={`${returnTo}/download`}
+                    className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                    style={{ fontFamily: "var(--font-sans)" }}
+                  >
+                    Download this article
+                  </a>
+                )}
+                {/* Buying a single article does not include the whole issue. */}
+                {issue.hasPdf && access.via !== "purchase" && (
+                  <a
+                    href={`/journals/${journal.slug}/issues/${iSlug}/download`}
+                    className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
+                    style={{ fontFamily: "var(--font-sans)" }}
+                  >
+                    Open full issue PDF
+                  </a>
+                )}
+              </div>
             </div>
           ) : (
             <AccessGate
               journalShortCode={journal.shortCode}
+              journalTitle={journal.title}
+              subscriptionPrice={formatPrice(SUBSCRIPTION_PRICE)}
               journalSlug={journal.slug}
-              returnTo={`/journals/${journal.slug}/issues/${iSlug}/articles/${articleSlug}`}
+              returnTo={returnTo}
+              signedIn={Boolean(session)}
+              stripeReady={stripeReady}
+              buyOptions={[
+                {
+                  itemType: "article",
+                  itemId: article.id,
+                  label: `Buy Article PDF (${formatPrice(PRICES.article)})`,
+                },
+                ...(issue.hasPdf
+                  ? [
+                      {
+                        itemType: "issue" as const,
+                        itemId: issue.id,
+                        label: `Buy Full Issue (${formatPrice(PRICES.issue)})`,
+                      },
+                    ]
+                  : []),
+              ]}
             />
           )}
         </div>

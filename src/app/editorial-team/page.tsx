@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { editorialTeam } from "@/content/editorial-team-featured";
+import { getFeaturedEditors } from "@/lib/content";
 
 export const metadata = {
   title: "Editorial Team",
@@ -7,7 +7,8 @@ export const metadata = {
     "Meet the editorial teams of Revival Press — Editor in Chief, Deputy Editors, Associate Editors, Assistant Editors, and Editorial Boards across LTIMS and IILGA.",
 };
 
-export default function EditorialTeamPage() {
+export default async function EditorialTeamPage() {
+  const editorialTeam = await getFeaturedEditors();
   return (
     <>
       <section className="border-b border-border">

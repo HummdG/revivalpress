@@ -1,24 +1,48 @@
 import {
-  sqliteTable,
+  pgTable,
   text,
   integer,
+  boolean,
+  timestamp,
+  jsonb,
+  uuid,
   primaryKey,
-} from "drizzle-orm/sqlite-core";
+  index,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 
 // --- NextAuth core tables (Drizzle adapter schema) ---
+//
+// Note: `user` and the camelCase column names are quoted by Drizzle, so they
+// work despite `user` being a reserved word in Postgres. Hand-written SQL run
+// against this database must quote them too: SELECT * FROM "user".
+// The names must stay exactly as they are — @auth/drizzle-adapter expects them.
 
-export const users = sqliteTable("user", {
+/**
+ * user   — ordinary reader; pays by subscription or one-off purchase.
+ * editor — editorial staff; reads everything without paying, edits nothing.
+ * admin  — everything an editor can read, plus the /admin dashboard.
+ *
+ * Ordered by privilege; see ROLE_RANK in src/lib/roles.ts.
+ */
+export type UserRole = "user" | "editor" | "admin";
+
+export const users = pgTable("user", {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
   name: text("name"),
   email: text("email").unique(),
-  emailVerified: integer("emailVerified", { mode: "timestamp_ms" }),
+  emailVerified: timestamp("emailVerified", {
+    mode: "date",
+    withTimezone: true,
+  }),
   image: text("image"),
   stripeCustomerId: text("stripeCustomerId"),
+  role: text("role").$type<UserRole>().notNull().default("user"),
 });
 
-export const accounts = sqliteTable(
+export const accounts = pgTable(
   "account",
   {
     userId: text("userId")
@@ -29,35 +53,39 @@ export const accounts = sqliteTable(
     providerAccountId: text("providerAccountId").notNull(),
     refresh_token: text("refresh_token"),
     access_token: text("access_token"),
+    // Unix seconds, as returned by OAuth providers — not a timestamp column.
     expires_at: integer("expires_at"),
     token_type: text("token_type"),
     scope: text("scope"),
     id_token: text("id_token"),
     session_state: text("session_state"),
   },
-  (a) => ({
-    pk: primaryKey({ columns: [a.provider, a.providerAccountId] }),
-  }),
+  (a) => [primaryKey({ columns: [a.provider, a.providerAccountId] })],
 );
 
-export const sessions = sqliteTable("session", {
-  sessionToken: text("sessionToken").primaryKey(),
-  userId: text("userId")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  expires: integer("expires", { mode: "timestamp_ms" }).notNull(),
-});
+export const sessions = pgTable(
+  "session",
+  {
+    sessionToken: text("sessionToken").primaryKey(),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    expires: timestamp("expires", {
+      mode: "date",
+      withTimezone: true,
+    }).notNull(),
+  },
+  (s) => [index("session_userId_idx").on(s.userId)],
+);
 
-export const verificationTokens = sqliteTable(
+export const verificationTokens = pgTable(
   "verificationToken",
   {
     identifier: text("identifier").notNull(),
     token: text("token").notNull(),
-    expires: integer("expires", { mode: "timestamp_ms" }).notNull(),
+    expires: timestamp("expires", { mode: "date", withTimezone: true }).notNull(),
   },
-  (vt) => ({
-    pk: primaryKey({ columns: [vt.identifier, vt.token] }),
-  }),
+  (vt) => [primaryKey({ columns: [vt.identifier, vt.token] })],
 );
 
 // --- Subscriptions ---
@@ -72,29 +100,390 @@ export type SubscriptionStatus =
   | "incomplete_expired"
   | "unpaid";
 
-export const subscriptions = sqliteTable("subscription", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
-  userId: text("userId")
+export const subscriptions = pgTable(
+  "subscription",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    stripeCustomerId: text("stripeCustomerId").notNull(),
+    stripeSubscriptionId: text("stripeSubscriptionId").notNull().unique(),
+    stripePriceId: text("stripePriceId").notNull(),
+    status: text("status").$type<SubscriptionStatus>().notNull(),
+    tier: text("tier").$type<SubscriptionTier>().notNull(),
+    currentPeriodEnd: timestamp("currentPeriodEnd", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    cancelAtPeriodEnd: boolean("cancelAtPeriodEnd").notNull().default(false),
+    createdAt: timestamp("createdAt", { mode: "date", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updatedAt", { mode: "date", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  // getActiveSubscriptionsForUser() runs on every gated article render.
+  (s) => [index("subscription_userId_status_idx").on(s.userId, s.status)],
+);
+
+// --- One-off purchases ---------------------------------------------------
+//
+// Separate from `subscription`: a subscription grants a whole journal for as
+// long as it runs, whereas a purchase grants one article or one issue forever.
+// Both are checked when deciding access — either is sufficient.
+
+export type PurchaseItemType = "article" | "issue";
+export type PurchaseStatus = "pending" | "paid" | "refunded";
+
+export const purchases = pgTable(
+  "purchase",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    itemType: text("itemType").$type<PurchaseItemType>().notNull(),
+    /** article.id or issue.id. Not an FK: a purchase must survive the item
+     *  being deleted, or a refund dispute has no record to point at. */
+    itemId: text("itemId").notNull(),
+    stripeCheckoutSessionId: text("stripeCheckoutSessionId").notNull().unique(),
+    stripePaymentIntentId: text("stripePaymentIntentId"),
+    amountPence: integer("amountPence").notNull(),
+    currency: text("currency").notNull().default("gbp"),
+    status: text("status").$type<PurchaseStatus>().notNull().default("pending"),
+    createdAt: timestamp("createdAt", { mode: "date", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updatedAt", { mode: "date", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  // Every gated render asks "has this user paid for this item?".
+  (p) => [
+    index("purchase_user_item_idx").on(p.userId, p.itemType, p.itemId),
+    index("purchase_user_status_idx").on(p.userId, p.status),
+  ],
+);
+
+// --- Assets (Cloudflare R2) ---------------------------------------------
+
+export type AssetVisibility = "public" | "private";
+/** "pending" until the browser's direct PUT is confirmed by a HEAD check. */
+export type AssetStatus = "pending" | "ready";
+
+export const assets = pgTable(
+  "asset",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    visibility: text("visibility").$type<AssetVisibility>().notNull(),
+    bucket: text("bucket").notNull(),
+    key: text("key").notNull(),
+    contentType: text("contentType").notNull(),
+    sizeBytes: integer("sizeBytes"),
+    originalFilename: text("originalFilename"),
+    status: text("status").$type<AssetStatus>().notNull().default("pending"),
+    uploadedByUserId: text("uploadedByUserId").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("createdAt", { mode: "date", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (a) => [uniqueIndex("asset_bucket_key_idx").on(a.bucket, a.key)],
+);
+
+// --- Content -------------------------------------------------------------
+//
+// Every content table carries `position`. Order is load-bearing throughout
+// this site — the featured book, the numbered article table of contents and
+// its prev/next links, and editor order within each role all come from array
+// position in the current TypeScript modules. A SELECT without ORDER BY
+// returns rows in whatever order Postgres likes, which will look correct in
+// development and go wrong in production after the first UPDATE.
+//
+// Image columns come in pairs: the legacy `*Path` (a /images/... string that
+// still works) and the new `*AssetId`. Readers prefer the asset and fall back
+// to the path, so nothing has to be re-uploaded for the migration to ship.
+
+export const journals = pgTable("journal", {
+  slug: text("slug").primaryKey(),
+  shortCode: text("shortCode").notNull().unique(),
+  title: text("title").notNull(),
+  tagline: text("tagline").notNull(),
+  printIssn: text("printIssn"),
+  onlineIssn: text("onlineIssn"),
+  frequency: text("frequency"),
+  established: integer("established"),
+  scope: jsonb("scope").$type<string[]>().notNull().default([]),
+  about: jsonb("about").$type<string[]>().notNull().default([]),
+  submissionWordMin: integer("submissionWordMin"),
+  submissionWordMax: integer("submissionWordMax"),
+  contactName: text("contactName").notNull(),
+  contactEmail: text("contactEmail").notNull(),
+  heroImagePath: text("heroImagePath"),
+  heroImageAssetId: uuid("heroImageAssetId").references(() => assets.id, {
+    onDelete: "set null",
+  }),
+  // Replaces the hardcoded slug check in tierForJournalSlug(); without this a
+  // journal created in the admin UI could never be gated.
+  subscriptionTier: text("subscriptionTier").$type<SubscriptionTier>(),
+  published: boolean("published").notNull().default(true),
+  position: integer("position").notNull().default(0),
+  updatedAt: timestamp("updatedAt", { mode: "date", withTimezone: true })
     .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  stripeCustomerId: text("stripeCustomerId").notNull(),
-  stripeSubscriptionId: text("stripeSubscriptionId").notNull().unique(),
-  stripePriceId: text("stripePriceId").notNull(),
-  status: text("status").$type<SubscriptionStatus>().notNull(),
-  tier: text("tier").$type<SubscriptionTier>().notNull(),
-  currentPeriodEnd: integer("currentPeriodEnd", { mode: "timestamp_ms" }),
-  cancelAtPeriodEnd: integer("cancelAtPeriodEnd", { mode: "boolean" })
-    .notNull()
-    .default(false),
-  createdAt: integer("createdAt", { mode: "timestamp_ms" })
-    .notNull()
-    .$defaultFn(() => new Date()),
-  updatedAt: integer("updatedAt", { mode: "timestamp_ms" })
-    .notNull()
-    .$defaultFn(() => new Date()),
+    .defaultNow(),
 });
+
+export const issues = pgTable(
+  "issue",
+  {
+    id: text("id").primaryKey(), // e.g. "ltims-v1-i1"
+    journalSlug: text("journalSlug")
+      .notNull()
+      .references(() => journals.slug, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    slug: text("slug").notNull(), // "v1-i1" — persisted, never re-derived
+    volume: integer("volume").notNull(),
+    issue: integer("issue").notNull(),
+    year: integer("year").notNull(),
+    publishedAt: text("publishedAt"), // ISO date string, as today
+    title: text("title"),
+    themeBlurb: text("themeBlurb"),
+    // Private bucket. Replaces the dead pdfPath ("/pdfs/*.pdf", never existed).
+    pdfAssetId: uuid("pdfAssetId").references(() => assets.id, {
+      onDelete: "set null",
+    }),
+    pdfSizeKb: integer("pdfSizeKb"),
+    coverImagePath: text("coverImagePath"),
+    coverImageAssetId: uuid("coverImageAssetId").references(() => assets.id, {
+      onDelete: "set null",
+    }),
+    available: boolean("available").notNull().default(true),
+    position: integer("position").notNull().default(0),
+    updatedAt: timestamp("updatedAt", { mode: "date", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (i) => [
+    uniqueIndex("issue_journal_slug_idx").on(i.journalSlug, i.slug),
+    uniqueIndex("issue_journal_vol_iss_idx").on(
+      i.journalSlug,
+      i.volume,
+      i.issue,
+    ),
+  ],
+);
+
+export type ArticleType = "article" | "book-review" | "editorial";
+export type AccessLevel = "open" | "subscriber";
+
+export const articles = pgTable(
+  "article",
+  {
+    id: text("id").primaryKey(),
+    issueId: text("issueId")
+      .notNull()
+      .references(() => issues.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // Persisted, never re-derived from the title: the current slugs come from
+    // slugify(title).slice(0, 80) at import time and are live URLs.
+    slug: text("slug").notNull(),
+    title: text("title").notNull(),
+    authors: jsonb("authors").$type<string[]>().notNull().default([]),
+    abstract: text("abstract"),
+    pages: text("pages"),
+    doi: text("doi"),
+    type: text("type").$type<ArticleType>().notNull().default("article"),
+    accessLevel: text("accessLevel")
+      .$type<AccessLevel>()
+      .notNull()
+      .default("subscriber"),
+    // Per-article PDF, private bucket. The old site sells these individually
+    // (£20 each) alongside the full issue, so each article has its own file.
+    pdfAssetId: uuid("pdfAssetId").references(() => assets.id, {
+      onDelete: "set null",
+    }),
+    position: integer("position").notNull().default(0),
+    updatedAt: timestamp("updatedAt", { mode: "date", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (a) => [
+    // The TS slugify has no uniqueness guard; this makes a collision loud.
+    uniqueIndex("article_issue_slug_idx").on(a.issueId, a.slug),
+    index("article_issue_position_idx").on(a.issueId, a.position),
+  ],
+);
+
+export const books = pgTable("book", {
+  slug: text("slug").primaryKey(),
+  title: text("title").notNull(),
+  subtitle: text("subtitle"),
+  editors: jsonb("editors").$type<string[]>(),
+  authors: jsonb("authors").$type<string[]>(),
+  isbnEbook: text("isbnEbook"),
+  isbnPrint: text("isbnPrint"),
+  pricePounds: integer("pricePounds"),
+  /** Stripe payment link. Books are fulfilled by hand, so no access grant. */
+  buyUrl: text("buyUrl"),
+  pages: integer("pages"),
+  publishedAt: text("publishedAt"),
+  series: text("series"),
+  overview: text("overview").notNull(),
+  coverImagePath: text("coverImagePath"),
+  coverImageAssetId: uuid("coverImageAssetId").references(() => assets.id, {
+    onDelete: "set null",
+  }),
+  status: text("status")
+    .$type<"available" | "forthcoming">()
+    .notNull()
+    .default("available"),
+  featured: boolean("featured").notNull().default(false), // replaces books[0]
+  position: integer("position").notNull().default(0),
+  updatedAt: timestamp("updatedAt", { mode: "date", withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export type EditorRole =
+  | "editor-in-chief"
+  | "deputy-editor-in-chief"
+  | "associate"
+  | "assistant"
+  | "book-reviews-editor"
+  | "editorial-board";
+
+/** The 69-person per-journal boards shown on /journals/[slug]. */
+export const editors = pgTable(
+  "editor",
+  {
+    id: text("id").primaryKey(), // "<journalSlug>-<slugified-name>", persisted
+    journalSlug: text("journalSlug")
+      .notNull()
+      .references(() => journals.slug, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    honorific: text("honorific"),
+    title: text("title"),
+    affiliation: text("affiliation").notNull(),
+    country: text("country"),
+    role: text("role").$type<EditorRole>().notNull(),
+    bio: text("bio"),
+    photoPath: text("photoPath"),
+    photoAssetId: uuid("photoAssetId").references(() => assets.id, {
+      onDelete: "set null",
+    }),
+    position: integer("position").notNull().default(0),
+  },
+  (e) => [
+    index("editor_journal_role_position_idx").on(
+      e.journalSlug,
+      e.role,
+      e.position,
+    ),
+  ],
+);
+
+/**
+ * The three people on /editorial-team. Deliberately a separate table, not a
+ * flag on `editors`: only one of the three exists in the per-journal boards,
+ * and their role labels ("Managing Editor", "Editor") are free text that is
+ * not part of EditorRole.
+ */
+export const featuredEditors = pgTable("featured_editor", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  role: text("role").notNull(),
+  affiliation: text("affiliation").notNull(),
+  photoPath: text("photoPath"),
+  photoAssetId: uuid("photoAssetId").references(() => assets.id, {
+    onDelete: "set null",
+  }),
+  position: integer("position").notNull().default(0),
+});
+
+// --- Prize ---------------------------------------------------------------
+
+export const prizeMeta = pgTable("prize_meta", {
+  id: text("id").primaryKey().default("default"), // singleton row
+  name: text("name").notNull(),
+  awardedBy: text("awardedBy").notNull(),
+  announcedIn: text("announcedIn").notNull(),
+  description: jsonb("description").$type<string[]>().notNull().default([]),
+});
+
+export const prizeWinners = pgTable("prize_winner", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  year: integer("year").notNull().unique(),
+  authors: jsonb("authors").$type<string[]>().notNull().default([]),
+  articleTitle: text("articleTitle").notNull(),
+  citation: text("citation").notNull(),
+  // A real FK, replacing the free-text articleSlug that the prize page
+  // currently turns into a hand-built URL.
+  articleId: text("articleId").references(() => articles.id, {
+    onDelete: "set null",
+  }),
+  position: integer("position").notNull().default(0),
+});
+
+// --- Site copy and long-form pages ---------------------------------------
+
+export const siteSettings = pgTable("site_setting", {
+  id: text("id").primaryKey().default("default"), // singleton row
+  name: text("name").notNull(),
+  legalName: text("legalName").notNull(),
+  url: text("url").notNull(),
+  tagline: text("tagline").notNull(),
+  mission: jsonb("mission").$type<string[]>().notNull().default([]),
+  contactSubmissions: text("contactSubmissions").notNull(),
+});
+
+export const pages = pgTable("page", {
+  key: text("key").primaryKey(), // "author-info"
+  intro: text("intro").notNull(),
+});
+
+export const pageSections = pgTable(
+  "page_section",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    pageKey: text("pageKey")
+      .notNull()
+      .references(() => pages.key, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    heading: text("heading").notNull(),
+    body: jsonb("body").$type<string[]>().notNull().default([]),
+    position: integer("position").notNull().default(0),
+  },
+  (s) => [index("page_section_page_position_idx").on(s.pageKey, s.position)],
+);
+
+// --- Inferred types ------------------------------------------------------
 
 export type User = typeof users.$inferSelect;
 export type Subscription = typeof subscriptions.$inferSelect;
+export type Purchase = typeof purchases.$inferSelect;
+export type Asset = typeof assets.$inferSelect;
+export type JournalRow = typeof journals.$inferSelect;
+export type IssueRow = typeof issues.$inferSelect;
+export type ArticleRow = typeof articles.$inferSelect;
+export type BookRow = typeof books.$inferSelect;
+export type EditorRow = typeof editors.$inferSelect;
+export type FeaturedEditorRow = typeof featuredEditors.$inferSelect;
+export type PrizeMetaRow = typeof prizeMeta.$inferSelect;
+export type PrizeWinnerRow = typeof prizeWinners.$inferSelect;
+export type SiteSettingsRow = typeof siteSettings.$inferSelect;
+export type PageRow = typeof pages.$inferSelect;
+export type PageSectionRow = typeof pageSections.$inferSelect;

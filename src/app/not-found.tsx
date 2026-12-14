@@ -14,7 +14,7 @@ export default function NotFound() {
           className="heading-display text-[clamp(2.5rem,6vw,4.5rem)]"
           style={{ fontFamily: "var(--font-display)" }}
         >
-          We couldn't find that page.
+          We couldn&apos;t find that page.
         </h1>
         <p
           className="mt-6 text-base leading-relaxed text-muted-foreground"

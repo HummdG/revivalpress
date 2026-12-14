@@ -57,6 +57,7 @@ export const bookSchema = z.object({
   isbnEbook: z.string().optional(),
   isbnPrint: z.string().optional(),
   pricePounds: z.number().nonnegative().optional(),
+  buyUrl: z.url().optional(),
   pages: z.number().int().positive().optional(),
   publishedAt: z.string().optional(),
   series: z.string().optional(),

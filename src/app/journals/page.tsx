@@ -1,8 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { journals, getLatestIssue, issueSlug } from "@/lib/content";
-import { issueLabel } from "@/content/issues";
+import {
+  getJournals,
+  getLatestIssue,
+  issueSlug,
+  issueLabel,
+} from "@/lib/content";
 import { italicizeArabic } from "@/lib/italicize-arabic";
 
 export const metadata = {
@@ -13,7 +17,16 @@ export const metadata = {
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
 
-export default function JournalsPage() {
+export default async function JournalsPage() {
+  const journals = await getJournals();
+  // Resolved up front: the JSX below maps synchronously and cannot await.
+  const latestByJournal = new Map(
+    await Promise.all(
+      journals.map(
+        async (j) => [j.slug, await getLatestIssue(j.slug)] as const,
+      ),
+    ),
+  );
   return (
     <>
       {/* ---------- Hero ---------- */}
@@ -81,7 +94,7 @@ export default function JournalsPage() {
       <section>
         <div className="container-wide pb-24">
           {journals.map((j, idx) => {
-            const latest = getLatestIssue(j.slug);
+            const latest = latestByJournal.get(j.slug);
             const reverse = idx % 2 === 1;
             return (
               <article

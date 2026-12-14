@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
-import { stripe, TIER_TO_PRICE, isStripeConfigured } from "@/lib/stripe";
+import { stripe, isStripeConfigured } from "@/lib/stripe";
+import { SUBSCRIPTION_PRICE, CURRENCY } from "@/lib/purchases";
+import { getActiveSubscriptionsForUser } from "@/lib/subscriptions";
+import { getJournals } from "@/lib/content";
 import { db, schema } from "@/lib/db/client";
 import type { SubscriptionTier } from "@/lib/db/schema";
 
@@ -25,13 +28,28 @@ export async function POST(req: Request) {
     // empty body OK; tier will be undefined
   }
   const tier = body.tier;
-  if (!tier || !TIER_TO_PRICE[tier]) {
+  // Each journal is sold separately, as on the original site, so the tier must
+  // belong to a real journal.
+  const journal = tier
+    ? (await getJournals()).find((j) => j.subscriptionTier === tier)
+    : undefined;
+  if (!tier || !journal) {
     return NextResponse.json(
       { error: "Invalid or missing tier" },
       { status: 400 },
     );
   }
-  const priceId = TIER_TO_PRICE[tier];
+  if (!Number.isInteger(SUBSCRIPTION_PRICE) || SUBSCRIPTION_PRICE <= 0) {
+    throw new Error("Invalid SUBSCRIPTION_PRICE_PENCE.");
+  }
+
+  const active = await getActiveSubscriptionsForUser(session.user.id);
+  if (active.some((s) => s.tier === "all" || s.tier === tier)) {
+    return NextResponse.json(
+      { error: "You already subscribe to this journal." },
+      { status: 409 },
+    );
+  }
 
   const [user] = await db
     .select()
@@ -61,7 +79,17 @@ export async function POST(req: Request) {
   const checkout = await stripe.checkout.sessions.create({
     customer: customerId,
     mode: "subscription",
-    line_items: [{ price: priceId!, quantity: 1 }],
+    line_items: [
+      {
+        quantity: 1,
+        price_data: {
+          currency: CURRENCY,
+          unit_amount: SUBSCRIPTION_PRICE,
+          recurring: { interval: "year" },
+          product_data: { name: `${journal.title} — yearly subscription` },
+        },
+      },
+    ],
     success_url: `${origin}/account?checkout=success`,
     cancel_url: `${origin}/account?checkout=cancelled`,
     allow_promotion_codes: true,
