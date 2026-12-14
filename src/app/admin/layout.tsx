@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/dal";
+import { signOutToHome } from "@/lib/actions/auth";
 
 /**
  * Admin shell.
@@ -66,6 +67,14 @@ export default async function AdminLayout({
             <Link href="/" className="underline underline-offset-4">
               View site
             </Link>
+            <form action={signOutToHome}>
+              <button
+                type="submit"
+                className="cursor-pointer underline underline-offset-4"
+              >
+                Sign out
+              </button>
+            </form>
           </div>
         </div>
       </header>

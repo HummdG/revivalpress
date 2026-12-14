@@ -52,6 +52,17 @@ the old site's separate Editor Login and its duplicated page tree.
 Staff status is a **read** bypass only. Anything that writes still calls
 `requireAdmin()` — `requireStaff()` must never guard a mutation.
 
+## Passwords
+
+Hashes live in the `password` table, **never** on `user`: Auth.js loads that
+whole row into the session object. The `session` callback in `src/lib/auth.ts`
+returns named fields only, because its result is readable at
+`/api/auth/session`.
+
+Setting a password always needs proof beyond being signed in: the current
+password, or an emailed link used in the last 15 minutes
+(`src/lib/password-status.ts`). Every `?next=` goes through `safeNext()`.
+
 ## Payment: access is granted by the webhook, never the browser
 
 `/api/stripe/purchase` only *starts* a Checkout session. Nothing is unlocked

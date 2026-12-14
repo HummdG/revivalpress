@@ -380,8 +380,8 @@ charge.refunded              <span class="cmt"># revokes them on refund</span></
         <span class="tag">Only if not already done</span>
       </div>
       <p>
-        Sign-in is a magic link, so a broken sender means nobody can log in —
-        including you. Verify <code>revivalpress.co.uk</code> in
+        Emailed links are how everyone first sets or resets a password, so a
+        broken sender locks people out — including you. Verify <code>revivalpress.co.uk</code> in
         <a href="https://resend.com">Resend</a> and set
         <code>RESEND_API_KEY</code> and <code>RESEND_FROM</code>.
       </p>
@@ -470,7 +470,7 @@ npm run pdfs:upload      <span class="cmt"># 107 PDFs → private bucket, 95 MB<
       </div>
       <p>In order — each depends on the one before:</p>
       <ul class="check">
-        <li>Sign in with a magic link; the email arrives</li>
+        <li>Choose &ldquo;Set up a password&rdquo;; the email arrives, and you can then sign in with the password</li>
         <li><code>/admin</code> loads for you and 404s for a signed-out browser</li>
         <li>An issue page shows “Download full issue”</li>
         <li>Signed out, that download bounces you to sign-in</li>

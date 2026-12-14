@@ -3,6 +3,7 @@ import NextAuth from "next-auth";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import Resend from "next-auth/providers/resend";
 import { and, eq, ne } from "drizzle-orm";
+import { allowAttempt } from "./auth-attempts";
 import { db } from "./db/client";
 import * as schema from "./db/schema";
 import type { UserRole } from "./db/schema";
@@ -34,6 +35,44 @@ const ADMIN_EMAILS = emailList(process.env.ADMIN_EMAILS);
  */
 const EDITOR_EMAILS = emailList(process.env.EDITOR_EMAILS);
 
+/** Applied on every sign-in, by link or by password. Only ever promotes. */
+export async function promoteFromAllowList(userId: string, address: string) {
+  const email = address.toLowerCase();
+  if (ADMIN_EMAILS.includes(email)) {
+    await db
+      .update(schema.users)
+      .set({ role: "admin" })
+      .where(and(eq(schema.users.id, userId), ne(schema.users.role, "admin")));
+  } else if (EDITOR_EMAILS.includes(email)) {
+    // Only lifts a plain reader; never demotes an existing admin.
+    await db
+      .update(schema.users)
+      .set({ role: "editor" })
+      .where(and(eq(schema.users.id, userId), eq(schema.users.role, "user")));
+  }
+}
+
+/**
+ * Pinned rather than left to Auth.js, because password sign-in sets the same
+ * cookie itself (src/lib/actions/auth.ts) and the two must agree exactly.
+ * src/proxy.ts checks for these names.
+ */
+const SECURE_COOKIES = (
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.NODE_ENV === "production" ? "https://" : "http://")
+).startsWith("https://");
+
+export const SESSION_COOKIE = {
+  name: `${SECURE_COOKIES ? "__Secure-" : ""}authjs.session-token`,
+  maxAgeSeconds: 30 * 24 * 60 * 60,
+  options: {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    path: "/",
+    secure: SECURE_COOKIES,
+  },
+};
+
 export const { auth, handlers, signIn, signOut } = NextAuth({
   adapter: DrizzleAdapter(db, {
     usersTable: schema.users,
@@ -41,10 +80,11 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
     sessionsTable: schema.sessions,
     verificationTokensTable: schema.verificationTokens,
   }),
-  session: { strategy: "database" },
+  session: { strategy: "database", maxAge: SESSION_COOKIE.maxAgeSeconds },
   pages: {
     signIn: "/sign-in",
     verifyRequest: "/verify-request",
+    error: "/sign-in",
   },
   providers: [
     Resend({
@@ -53,38 +93,43 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
     }),
   ],
   trustHost: true,
+  useSecureCookies: SECURE_COOKIES,
+  cookies: {
+    sessionToken: {
+      name: SESSION_COOKIE.name,
+      options: SESSION_COOKIE.options,
+    },
+  },
   events: {
     // An event, not the signIn callback: the callback runs BEFORE a new user is
     // inserted, so on a first sign-in there would be no row to promote.
     async signIn({ user }) {
-      const email = user.email?.toLowerCase();
-      if (!user.id || !email) return;
-
-      if (ADMIN_EMAILS.includes(email)) {
-        await db
-          .update(schema.users)
-          .set({ role: "admin" })
-          .where(
-            and(eq(schema.users.id, user.id), ne(schema.users.role, "admin")),
-          );
-      } else if (EDITOR_EMAILS.includes(email)) {
-        // Only lifts a plain reader; never demotes an existing admin.
-        await db
-          .update(schema.users)
-          .set({ role: "editor" })
-          .where(
-            and(eq(schema.users.id, user.id), eq(schema.users.role, "user")),
-          );
-      }
+      if (user.id && user.email) await promoteFromAllowList(user.id, user.email);
     },
   },
   callbacks: {
+    // Limits emailed links here, not in our Server Action, because Auth.js's
+    // own /api/auth/signin endpoint can also be called directly.
+    async signIn({ user, email }) {
+      if (!email?.verificationRequest || !user.email) return true;
+      return (await allowAttempt("link", user.email.toLowerCase()))
+        ? true
+        : "/sign-in?error=TooManyLinks";
+    },
+    // Built field by field. The adapter hands us the full user row plus the
+    // session token, and whatever is returned here is readable by the browser
+    // at /api/auth/session. `role` is fresh on every request.
     session({ session, user }) {
-      // Database sessions: the adapter has already loaded the full user row,
-      // so `role` is fresh on every request at no extra query cost.
-      session.user.id = user.id;
-      session.user.role = (user as { role?: UserRole }).role ?? "user";
-      return session;
+      return {
+        expires: session.expires,
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          image: user.image,
+          role: (user as { role?: UserRole }).role ?? "user",
+        },
+      };
     },
   },
 });

@@ -15,6 +15,13 @@
       "when": 1797201640434,
       "tag": "0001_book_buy_url",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797259107970,
+      "tag": "0002_password_sign_in",
+      "breakpoints": true
     }
   ]
 }

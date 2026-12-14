@@ -14,7 +14,7 @@ export default async function AdminUsersPage() {
     <>
       <PageHeader
         title="Users"
-        description="Everyone who has signed in. Accounts are created automatically by magic-link sign-in."
+        description="Everyone who has signed in. Accounts are created the first time someone uses an emailed link."
       />
 
       <Card className="mb-6">

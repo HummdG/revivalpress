@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { CheckCircle2, AlertCircle } from "lucide-react";
-import { auth, signOut } from "@/lib/auth";
+import { auth } from "@/lib/auth";
+import { signOutToHome } from "@/lib/actions/auth";
+import { withNext } from "@/lib/safe-next";
 import { getJournals, findIssueById } from "@/lib/content";
 import {
   hasPurchased,
@@ -25,11 +27,6 @@ const TIER_LABEL: Record<SubscriptionTier, string> = {
   iilga: "Islamic International Law and Global Affairs",
   all: "Both Revival Press journals",
 };
-
-async function signOutAction() {
-  "use server";
-  await signOut({ redirectTo: "/" });
-}
 
 export default async function AccountPage({
   searchParams,
@@ -93,7 +90,11 @@ export default async function AccountPage({
               invoices, and access all journal issues and articles.
             </p>
             <Link
-              href={`/sign-in${sp.subscribe ? `?next=/account?subscribe=${sp.subscribe}` : ""}`}
+              href={withNext(
+                "/sign-in",
+                sp.subscribe &&
+                  `/account?subscribe=${encodeURIComponent(sp.subscribe)}`,
+              )}
               className="mt-8 inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-medium text-background hover:opacity-90"
               style={{ fontFamily: "var(--font-sans)" }}
             >
@@ -110,7 +111,13 @@ export default async function AccountPage({
               <span className="font-medium text-foreground">
                 {user.email}
               </span>
-              .
+              .{" "}
+              <Link
+                href="/set-password?next=/account"
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                Change password
+              </Link>
             </p>
 
             {sp.checkout === "success" && (
@@ -222,6 +229,15 @@ export default async function AccountPage({
                   journals — no subscription needed. The plans below are what
                   readers see.
                 </p>
+                {user?.role === "admin" && (
+                  <Link
+                    href="/admin"
+                    className="mt-6 inline-flex h-11 items-center rounded-full bg-foreground px-6 text-sm font-medium text-background hover:opacity-90"
+                    style={{ fontFamily: "var(--font-sans)" }}
+                  >
+                    Open admin dashboard
+                  </Link>
+                )}
               </div>
             )}
 
@@ -390,7 +406,7 @@ export default async function AccountPage({
               )}
             </div>
 
-            <form action={signOutAction} className="mt-10">
+            <form action={signOutToHome} className="mt-10">
               <button
                 type="submit"
                 className="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"

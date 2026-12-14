@@ -88,6 +88,38 @@ export const verificationTokens = pgTable(
   (vt) => [primaryKey({ columns: [vt.identifier, vt.token] })],
 );
 
+// --- Password sign-in (ours, not Auth.js's) ---
+
+/**
+ * Deliberately NOT a column on `user`: Auth.js loads that whole row into the
+ * session object, which is one careless change away from the browser.
+ */
+export const passwords = pgTable("password", {
+  userId: text("userId")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  hash: text("hash").notNull(),
+  updatedAt: timestamp("updatedAt", { mode: "date", withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export type AuthAttemptKind = "password" | "link";
+
+/** Rate limiting. `key` is a hashed email or IP; rows live 15 minutes. */
+export const authAttempts = pgTable(
+  "authAttempt",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").$type<AuthAttemptKind>().notNull(),
+    key: text("key").notNull(),
+    createdAt: timestamp("createdAt", { mode: "date", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (a) => [index("authAttempt_lookup_idx").on(a.kind, a.key, a.createdAt)],
+);
+
 // --- Subscriptions ---
 
 export type SubscriptionTier = "ltims" | "iilga" | "all";

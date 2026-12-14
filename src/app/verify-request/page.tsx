@@ -24,9 +24,8 @@ export default function VerifyRequestPage() {
           className="mt-6 max-w-xl mx-auto text-base text-muted-foreground"
           style={{ fontFamily: "var(--font-serif)" }}
         >
-          We&apos;ve sent a sign-in link to your email address. Open the message and
-          click the link to complete signing in. The link is valid for 24
-          hours.
+          We&apos;ve sent a link to your email address. Open the message and
+          click it to continue. The link works once and is valid for 24 hours.
         </p>
         <p
           className="mt-10"

@@ -8,7 +8,7 @@ The site replaces the Framer-hosted version. It carries two flagship journals (*
 
 - **App Router** under `src/app` — fully typed pages, dynamic `params: Promise<…>` per Next.js 16 conventions.
 - **Content in Postgres**, edited through a private `/admin` dashboard. The original typed TS modules in `src/content/` are kept only as the source for the one-time seed.
-- **Auth** via NextAuth.js v5 with Resend magic-link emails and database sessions in Postgres. Users carry a `role` of `user` or `admin`.
+- **Auth** via NextAuth.js v5 with database sessions in Postgres. People sign in with a password, or a link emailed through Resend; the emailed link is also how a password is first set or reset. Users carry a `role` of `user` or `admin`.
 - **Stripe subscriptions** with three tiers (LTIMS, IILGA, both) via hosted Checkout + Customer Portal + a webhook handler that keeps the `subscription` table in sync.
 - **Paywall** centralised in `src/lib/access.ts` — gated server components call `canAccessArticle()` and render `<AccessGate />`. Issue PDFs go through `canAccessIssuePdf()` and are served as short-lived signed R2 URLs.
 - **File storage** on Cloudflare R2 — two buckets, public for images and private for issue PDFs. Uploads go from the browser straight to R2, never through a Server Action.
@@ -66,7 +66,7 @@ src/
     author-info/                  # /author-info
     prize/                        # /prize
     account/                      # /account (auth + subscriptions)
-    sign-in/                      # /sign-in (magic-link form)
+    sign-in/                      # /sign-in (password, or emailed link)
     verify-request/               # /verify-request (check your email)
     api/
       auth/[...nextauth]/         # NextAuth handler
@@ -189,8 +189,8 @@ curl -I https://<your-public-base>/issues/<some-key>.pdf   # must NOT be 200
 
 ## Editing content
 
-Content lives in Postgres and is edited at **`/admin`**. Sign in with a magic
-link from an address listed in `ADMIN_EMAILS`; after the first admin exists,
+Content lives in Postgres and is edited at **`/admin`**. Sign in with
+an address listed in `ADMIN_EMAILS` and you land there; after the first admin exists,
 `/admin/users` can promote others, as can
 `npm run admin:grant -- someone@example.com`.
 
