@@ -62,6 +62,8 @@ export const bookSchema = z.object({
   publishedAt: z.string().optional(),
   series: z.string().optional(),
   overview: z.string(),
+  contents: z.array(z.object({ title: z.string(), authors: z.string() })).optional(),
+  editorBios: z.array(z.string()).optional(),
   coverImagePath: z.string().optional(),
   status: z.enum(["available", "forthcoming"]).default("available"),
 });

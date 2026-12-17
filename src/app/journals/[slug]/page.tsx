@@ -16,7 +16,7 @@ import {
 import { italicizeArabic } from "@/lib/italicize-arabic";
 import { PRICES, SUBSCRIPTION_PRICE, formatPrice } from "@/lib/purchases";
 
-const GUIDELINES_PDF = "/guidelines/journal-author-guidelines.pdf";
+const GUIDELINES_PAGE = "/journals/journal-author-guidelines";
 
 export async function generateStaticParams() {
   try {
@@ -102,6 +102,10 @@ export default async function JournalPage({
     editorsForJournalByRole(journal.slug),
   ]);
   const wordRange = journal.submissionWordRange;
+  // The old site named the contact as Editor in Chief only where they are.
+  const contactIsChief = (teamByRole["editor-in-chief"] ?? []).some(
+    (e) => [e.honorific, e.name].filter(Boolean).join(" ") === journal.contactName,
+  );
 
   return (
     <>
@@ -612,17 +616,27 @@ export default async function JournalPage({
               <p>
                 The journal welcomes submission of scholarly articles for
                 consideration with a view to publication. The normal word
-                length for article contributions
+                length for article contributions in the journal
                 {wordRange
                   ? ` is between ${wordRange[0].toLocaleString()}–${wordRange[1].toLocaleString()} words`
                   : ""}
                 . All submissions are peer reviewed, and it is a requirement
                 that they are original and not previously published elsewhere.
+                Please take a look at our{" "}
+                <Link
+                  href={GUIDELINES_PAGE}
+                  className="text-[var(--primary)] underline underline-offset-4 decoration-1 hover:decoration-2"
+                >
+                  Detailed Guidelines for Journal Contributors
+                </Link>{" "}
+                page for further instructions for authors and an explanation of
+                our peer review process.
               </p>
               <p>
                 Editorial correspondence, including submissions to the journal,
-                should be made electronically to {journal.contactName} by
-                email:{" "}
+                should be made electronically to{" "}
+                {contactIsChief ? "Editor in Chief of the journal " : ""}
+                {journal.contactName} by e-mail:{" "}
                 <a
                   href={`mailto:${journal.contactEmail}`}
                   className="text-[var(--primary)] underline underline-offset-4 decoration-1 hover:decoration-2"
@@ -630,17 +644,6 @@ export default async function JournalPage({
                   {journal.contactEmail}
                 </a>
                 . Receipt of all manuscripts will be acknowledged immediately.
-                Please refer to our{" "}
-                <a
-                  href={GUIDELINES_PDF}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[var(--primary)] underline underline-offset-4 decoration-1 hover:decoration-2"
-                >
-                  Detailed Guidelines for Journal Contributors
-                </a>{" "}
-                for further instructions and an explanation of our peer review
-                process.
               </p>
             </div>
 
@@ -648,17 +651,15 @@ export default async function JournalPage({
               className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3"
               style={{ fontFamily: "var(--font-sans)" }}
             >
-              <a
-                href={GUIDELINES_PDF}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href={GUIDELINES_PAGE}
                 className="group inline-flex items-center gap-2 text-sm font-medium text-foreground"
               >
                 <span className="border-b border-foreground pb-0.5 transition-colors group-hover:border-[var(--accent)] group-hover:text-[var(--primary)]">
                   Submission guide
                 </span>
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </a>
+              </Link>
               <span aria-hidden className="h-px w-4 bg-border-strong" />
               <a
                 href={`mailto:${journal.contactEmail}?subject=${encodeURIComponent(`Manuscript submission — ${journal.shortCode}`)}`}

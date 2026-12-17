@@ -172,6 +172,8 @@ async function main() {
         publishedAt: b.publishedAt ?? null,
         series: b.series ?? null,
         overview: b.overview,
+        contents: b.contents ?? null,
+        editorBios: b.editorBios ?? null,
         coverImagePath: b.coverImagePath ?? null,
         status: b.status,
         featured: i === 0,

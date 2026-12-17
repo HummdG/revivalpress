@@ -329,6 +329,8 @@ function toBook(
     publishedAt: undef(b.publishedAt),
     series: undef(b.series),
     overview: b.overview,
+    contents: undef(b.contents),
+    editorBios: undef(b.editorBios),
     coverImagePath: resolveImage(b.coverImagePath, coverKey),
     status: b.status,
   };

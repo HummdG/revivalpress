@@ -109,6 +109,7 @@ const raw: Array<Omit<Article, "slug">> = [
     title:
       "Book Review: Saudi Arabia's Vision 2030, Shariah, and Contemporary Legal Trends",
     authors: ["German Rodriguez Moreno"],
+    abstract: "Saudi Arabia’s Vision 2030, Shariah, and Contemporary Legal Trends, Mohammad Bashayreh (ed), Revival Press, UK, 2024, vi + 110 pp. 978-1-917099-00-4 (eBook)",
     type: "book-review",
     accessLevel: "subscriber",
   },
@@ -118,7 +119,7 @@ const raw: Array<Omit<Article, "slug">> = [
     id: "ltims-v2-i1-a01",
     issueId: "ltims-v2-i1",
     title:
-      "The Evolution and Role of 'Justice, Equity and Good Conscience' under the Anglo-Indian and Pakistani Jurisprudence",
+      "The Evolution and Role of 'Justice, Equity and Good Conscience' under the Anglo-Indian and Pakistani Jurisprudence: An Inquiry into the Past and Present, and Future Towards a Coherent Shari'ah-based Interpretation",
     authors: ["Amr Ibn Munir"],
     type: "article",
     accessLevel: "subscriber",
@@ -175,7 +176,7 @@ const raw: Array<Omit<Article, "slug">> = [
     id: "ltims-v2-i2-a03",
     issueId: "ltims-v2-i2",
     title:
-      "Shari'ah Appraisal of Beneficial Ownership: A Qualitative Analysis of Sovereign Ijarah Sukuk Structures in Pakistan, Malaysia, and Bahrain",
+      "Shari'ah Appraisal of Beneficial Ownership: A Qualitative Analysis of Sovereign Ijarah Ṣukuk Structures in Pakistan, Malaysia, and Bahrain",
     authors: [
       "Muhammad Shoaib Cheema",
       "Shafiqul Hassan",
@@ -188,7 +189,7 @@ const raw: Array<Omit<Article, "slug">> = [
     id: "ltims-v2-i2-a04",
     issueId: "ltims-v2-i2",
     title:
-      "Ontological Transformations of Human Existence in Virtual Space: An Islamic Ethical and Spiritual Perspective",
+      "Ontological Transformations of Human Existence in Virtual Space: An Islamic Ethical and Spiritual Perspective on Divine Presence, Intentionality, and Moral Accountability",
     authors: ["Abdullah Salavati", "Ali Qanavati", "Abdulwasi Olawale"],
     type: "article",
     accessLevel: "subscriber",
@@ -383,6 +384,7 @@ const raw: Array<Omit<Article, "slug">> = [
     title:
       "Book Review: The Taliban Courts in Afghanistan: Waging War by Law",
     authors: ["Md Asif Belal Ansari"],
+    abstract: "Adam Baczko, The Taliban Courts in Afghanistan: Waging War by Law, Oxford: Oxford University Press 2023, iv + 296 pp, ISBN 978-0-19-889677-7, eISBN 978-0-19-889681-4",
     type: "book-review",
     accessLevel: "subscriber",
   },
@@ -392,6 +394,7 @@ const raw: Array<Omit<Article, "slug">> = [
     title:
       "Book Review: Juridical Perspectives between Islam and the West: A Tale of Two Worlds",
     authors: ["Alqama"],
+    abstract: "Federico Lorenzo Ramaioli, Juridical Perspectives between Islam and the West: A Tale of Two Worlds, Wakefield: Palgrave Macmillan 2023, 273 pp, ISBN 978-3-031-37843-0, ISBN 978-3-031-37844-7 (eBook).",
     type: "book-review",
     accessLevel: "subscriber",
   },
@@ -466,6 +469,7 @@ const raw: Array<Omit<Article, "slug">> = [
     title:
       "Book Review: The Rise of Critical Islam: 10th-13th Century Legal Debate",
     authors: ["Naresh Prajapati", "Juned Ahmad"],
+    abstract: "Youcef L. Soufi. The Rise of Critical Islam: 10th–13th Century Legal Debate, New York Oxford University Press, 2023, vii + 274 pp, $75.00. $ 93.33. ISBN 978–0–19–768500–6,eISBN 978–0–19–768502–0 (eBook)",
     type: "book-review",
     accessLevel: "subscriber",
   },
@@ -502,7 +506,7 @@ const raw: Array<Omit<Article, "slug">> = [
     id: "ltims-v2-i4-a04",
     issueId: "ltims-v2-i4",
     title:
-      "Muslims' Awareness and Disposition toward Al-Wasiyyah (Islamic Will) and Al-Mirath (Islamic Inheritance Law) in Ibadan, Nigeria",
+      "Muslims' Awareness and Disposition toward Al-Waṣiyyah (Islamic Will) and Al-Mīʿrāth (Islamic Inheritance Law) in Ibadan, Nigeria",
     authors: ["Mikail Kolawole Abdulsalam", "Abdulrasheed Bello"],
     type: "article",
     accessLevel: "subscriber",
@@ -594,7 +598,7 @@ const raw: Array<Omit<Article, "slug">> = [
     id: "ltims-v3-i1-a04",
     issueId: "ltims-v3-i1",
     title:
-      "The Waqf (Amendment) Act 2025 of India: Legal Reforms, Shari'ah Concerns, and Socio-Political Implications",
+      "The Waqf (Amendment) Act 2025 of India: Legal Reforms, Sharīʿah Concerns, and Socio-Political Implications",
     authors: ["Jawwad Ali", "Mohd Owais", "Alaeddine Ziouache"],
     type: "article",
     accessLevel: "subscriber",
@@ -751,7 +755,7 @@ const raw: Array<Omit<Article, "slug">> = [
     id: "iilga-v1-i1-a04",
     issueId: "iilga-v1-i1",
     title:
-      "From Chronicle to Corpus Juris: How Maghazi (Military Campaign) Became Siyar in Early Islamic Legal Thought",
+      "From Chronicle to Corpus Juris: How Maghāzī (Military Campaign) Became Siyar in Early Islamic Legal Thought",
     authors: ["Oumama E. A. Hamasha"],
     type: "article",
     accessLevel: "subscriber",
@@ -1000,6 +1004,7 @@ const raw: Array<Omit<Article, "slug">> = [
     title:
       "Book Review: Islamist Political Thought in Turkey",
     authors: ["Ammar Younas"],
+    abstract: "Michelangelo Guida. Islamist Political Thought in Turkey. [London: Bloomsbury Academic, 2026. xi + 234 pp. $115.00. ISBN 978-0-7556-5648-6.]",
     type: "book-review",
     accessLevel: "subscriber",
   },
@@ -1099,8 +1104,15 @@ const raw: Array<Omit<Article, "slug">> = [
   },
 ];
 
+// Slugs are live URLs, fixed when first imported. Where a title has since
+// been corrected, pin the original slug here rather than let it follow.
+const PINNED_SLUGS: Record<string, string> = {
+  "ltims-v2-i4-a04":
+    "muslims-awareness-and-disposition-toward-al-wasiyyah-islamic-will-and-al-mirath-",
+};
+
 export const articles: Article[] = raw.map((a) =>
-  articleSchema.parse({ ...a, slug: slugify(a.title) }),
+  articleSchema.parse({ ...a, slug: PINNED_SLUGS[a.id] ?? slugify(a.title) }),
 );
 
 export const articlesByIssue = articles.reduce<Record<string, Article[]>>(

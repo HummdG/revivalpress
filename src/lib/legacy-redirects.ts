@@ -56,7 +56,6 @@ export const legacyRedirects = [
   ),
   ...to(IILGA, "/iilga", "/iilga-journal-issues"),
   ...to("/prize", "/imran-ahsan-khan-nyazee-prize"),
-  ...to("/author-info", "/journals/journal-author-guidelines"),
   ...to("/sign-in", "/login-info"),
   ...to("/", "/item-unavailable", "/page"),
   // The old slug contained a curly apostrophe.

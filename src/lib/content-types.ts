@@ -82,6 +82,8 @@ export type Book = {
   publishedAt?: string;
   series?: string;
   overview: string;
+  contents?: { title: string; authors: string }[];
+  editorBios?: string[];
   coverImagePath?: string;
   status: "available" | "forthcoming";
 };

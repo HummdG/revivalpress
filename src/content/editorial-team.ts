@@ -349,15 +349,6 @@ const raw: Raw[] = [
     journalSlug: IILGA,
   },
   {
-    name: "Zainab Dahham",
-    honorific: "Dr",
-    title: "Visiting Fellow",
-    affiliation: "Dublin City University",
-    country: "Ireland",
-    role: "associate",
-    journalSlug: IILGA,
-  },
-  {
     name: "Mohammad Hosein Vakili Moghadam",
     honorific: "Dr",
     title: "Assistant Professor",
@@ -441,6 +432,13 @@ const raw: Raw[] = [
     journalSlug: IILGA,
   },
   {
+    name: "S. M. Aamir Ali",
+    affiliation: "Vinayaka Mission’s Law School, Chennai",
+    country: "India",
+    role: "assistant",
+    journalSlug: IILGA,
+  },
+  {
     name: "Faiz Ayat Ansari",
     title: "Assistant Professor",
     affiliation: "KIIT Deemed to be University, Bhubaneswar",
@@ -466,14 +464,6 @@ const raw: Raw[] = [
   },
 
   // --- Book Reviews Editor ---
-  {
-    name: "S. M. Aamir Ali",
-    title: "Assistant Professor of Law",
-    affiliation: "Symbiosis Law School, Pune",
-    country: "India",
-    role: "book-reviews-editor",
-    journalSlug: IILGA,
-  },
 
   // --- Editorial Board ---
   {
@@ -486,7 +476,7 @@ const raw: Raw[] = [
   },
   {
     name: "Ahmed Aldawoody",
-    honorific: "Prof.",
+    honorific: "Dr",
     affiliation: "International Committee of the Red Cross, Geneva",
     country: "Switzerland",
     role: "editorial-board",
@@ -551,8 +541,7 @@ const raw: Raw[] = [
   },
   {
     name: "Ahmer Bilal Soofi",
-    title: "Advocate Supreme Court",
-    affiliation: "Supreme Court of Pakistan",
+    affiliation: "ABS & Co Advocates and Counsels",
     country: "Pakistan",
     role: "editorial-board",
     journalSlug: IILGA,
@@ -561,16 +550,6 @@ const raw: Raw[] = [
     name: "Emilia Justyna Powell",
     honorific: "Prof.",
     affiliation: "University of Notre Dame",
-    country: "United States",
-    role: "editorial-board",
-    journalSlug: IILGA,
-  },
-  {
-    name: "Ali Abusedra",
-    honorific: "Dr",
-    title:
-      "Senior Fellow, Mediterranean Basin, Middle East, and Gulf Initiative",
-    affiliation: "Mediterranean Basin, Middle East, and Gulf Initiative",
     country: "United States",
     role: "editorial-board",
     journalSlug: IILGA,
@@ -597,6 +576,14 @@ const raw: Raw[] = [
     title: "Professor of International Law",
     affiliation: "College of Law, University of Sharjah",
     country: "United Arab Emirates",
+    role: "editorial-board",
+    journalSlug: IILGA,
+  },
+  {
+    name: "Khaydarali M. Yunusov",
+    honorific: "Prof.",
+    affiliation: "Tashkent State University of Law",
+    country: "Uzbekistan",
     role: "editorial-board",
     journalSlug: IILGA,
   },

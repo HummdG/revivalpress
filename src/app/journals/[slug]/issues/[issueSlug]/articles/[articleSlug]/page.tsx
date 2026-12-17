@@ -114,7 +114,7 @@ export default async function ArticlePage({
                 className="eyebrow mb-3"
                 style={{ fontFamily: "var(--font-sans)" }}
               >
-                Abstract
+                {article.type === "book-review" ? "Book reviewed" : "Abstract"}
               </p>
               <p
                 className="text-lg leading-relaxed text-foreground"

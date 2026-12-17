@@ -190,8 +190,63 @@ export default async function BookPage({
             )}
 
             <div className="prose-rp mt-10">
-              <p>{book.overview}</p>
+              {book.overview.split(/\n{2,}/).map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
             </div>
+
+            {book.contents && book.contents.length > 0 && (
+              <section className="mt-12">
+                <h2
+                  className="eyebrow mb-4"
+                  style={{ fontFamily: "var(--font-sans)" }}
+                >
+                  Table of contents
+                </h2>
+                <ol className="divide-y divide-border border-y border-border">
+                  {book.contents.map((c, i) => (
+                    <li key={i} className="flex gap-4 py-4">
+                      <span
+                        className="w-6 shrink-0 pt-1 text-[11px] tabular-nums text-muted-foreground"
+                        style={{ fontFamily: "var(--font-sans)" }}
+                      >
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <div>
+                        <p
+                          className="text-base leading-snug"
+                          style={{ fontFamily: "var(--font-display)" }}
+                        >
+                          {c.title}
+                        </p>
+                        <p
+                          className="mt-1 text-[13px] text-muted-foreground"
+                          style={{ fontFamily: "var(--font-sans)" }}
+                        >
+                          {c.authors}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            {book.editorBios && book.editorBios.length > 0 && (
+              <section className="mt-12">
+                <h2
+                  className="eyebrow mb-4"
+                  style={{ fontFamily: "var(--font-sans)" }}
+                >
+                  {book.editors && book.editors.length > 1 ? "The editors" : "The editor"}
+                </h2>
+                <div className="prose-rp">
+                  {book.editorBios.map((p, i) => (
+                    <p key={i}>{p}</p>
+                  ))}
+                </div>
+              </section>
+            )}
 
             <div
               className="mt-10 flex flex-wrap gap-3"

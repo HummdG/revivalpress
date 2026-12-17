@@ -370,6 +370,8 @@ export const books = pgTable("book", {
   publishedAt: text("publishedAt"),
   series: text("series"),
   overview: text("overview").notNull(),
+  contents: jsonb("contents").$type<{ title: string; authors: string }[]>(),
+  editorBios: jsonb("editorBios").$type<string[]>(),
   coverImagePath: text("coverImagePath"),
   coverImageAssetId: uuid("coverImageAssetId").references(() => assets.id, {
     onDelete: "set null",
