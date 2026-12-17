@@ -29,6 +29,13 @@
       "when": 1797500104867,
       "tag": "0003_thick_dreadnoughts",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797503082654,
+      "tag": "0004_nice_vision",
+      "breakpoints": true
     }
   ]
 }

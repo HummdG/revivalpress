@@ -75,9 +75,16 @@ success page proves nothing about whether money moved.
 Prices are read server-side from `ARTICLE_PRICE_PENCE` / `ISSUE_PRICE_PENCE`.
 The client sends only which item it wants, never an amount.
 
-Two independent grants exist and either is sufficient: an active subscription
-covering the journal, or a paid `purchase` row. Buying an issue includes its
-articles; buying an article does **not** include the issue.
+Three independent grants exist and any one is sufficient: an active
+subscription covering the journal, a paid `purchase` row, or a running
+`access_grant` (complimentary access). Buying an issue includes its articles;
+buying an article does **not** include the issue.
+
+`access_grant` rows are created only by admin actions (`requireAdmin()`) and
+by `scripts/import-hound-members.ts`, which carried members over from the old
+site's membership plugin with their bcrypt password hashes. Those hashes are
+upgraded to scrypt on first sign-in. The member export holds password hashes:
+it lives outside the repository and is never committed.
 
 ## Uploads never go through a Server Action
 

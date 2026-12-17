@@ -171,6 +171,37 @@ export const subscriptions = pgTable(
 export type PurchaseItemType = "article" | "issue";
 export type PurchaseStatus = "pending" | "paid" | "refunded";
 
+/**
+ * Access given without a payment: readers carried over from the old site's
+ * membership plugin (Hound), or anyone an admin chooses to give access to.
+ * Created only by admin actions and scripts, never by anything the browser
+ * sends. Checked alongside subscriptions wherever a journal is gated.
+ */
+export const accessGrants = pgTable(
+  "access_grant",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tier: text("tier").$type<SubscriptionTier>().notNull(),
+    /** "hound-import" for the migration, "admin" for grants made in /admin. */
+    source: text("source").notNull(),
+    note: text("note"),
+    startsAt: timestamp("startsAt", { mode: "date", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    /** Null means no end date. Ending a grant sets this to now. */
+    endsAt: timestamp("endsAt", { mode: "date", withTimezone: true }),
+    createdAt: timestamp("createdAt", { mode: "date", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (g) => [index("access_grant_user_idx").on(g.userId)],
+);
+
+export type AccessGrant = typeof accessGrants.$inferSelect;
+
 export const purchases = pgTable(
   "purchase",
   {

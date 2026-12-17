@@ -13,7 +13,7 @@ import {
 import { allowAttempt, clearPasswordAttempts } from "@/lib/auth-attempts";
 import { requireUser } from "@/lib/dal";
 import { db, schema } from "@/lib/db/client";
-import { hashPassword, verifyPassword } from "@/lib/password";
+import { hashPassword, needsRehash, verifyPassword } from "@/lib/password";
 import { PASSWORD_MAX, passwordProblem } from "@/lib/password-rules";
 import { getPasswordStatus } from "@/lib/password-status";
 import { destinationFor, withNext } from "@/lib/safe-next";
@@ -60,6 +60,14 @@ export async function signInWithPassword(
     .limit(1);
   const correct = await verifyPassword(password, row?.hash);
   if (!row || !correct) return failed;
+
+  // Passwords imported from the old site are upgraded on first use.
+  if (row.hash && needsRehash(row.hash)) {
+    await db
+      .update(schema.passwords)
+      .set({ hash: await hashPassword(password), updatedAt: new Date() })
+      .where(eq(schema.passwords.userId, row.id));
+  }
 
   await clearPasswordAttempts(email);
   await promoteFromAllowList(row.id, email);

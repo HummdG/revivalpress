@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, desc, eq, sql } from "drizzle-orm";
+import { asc, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { db, schema } from "../db/client";
 
 /**
@@ -248,15 +248,35 @@ export async function getSalesTotals() {
 
 // --- Users ---------------------------------------------------------------
 
-export function listUsers() {
-  return db
-    .select({
-      id: schema.users.id,
-      email: schema.users.email,
-      name: schema.users.name,
-      role: schema.users.role,
-    })
-    .from(schema.users)
-    .orderBy(asc(schema.users.email))
-    .limit(500);
+export async function listUsers() {
+  const [users, grants] = await Promise.all([
+    db
+      .select({
+        id: schema.users.id,
+        email: schema.users.email,
+        name: schema.users.name,
+        role: schema.users.role,
+      })
+      .from(schema.users)
+      .orderBy(asc(schema.users.email))
+      .limit(1000),
+    db
+      .select({
+        id: schema.accessGrants.id,
+        userId: schema.accessGrants.userId,
+        tier: schema.accessGrants.tier,
+        source: schema.accessGrants.source,
+      })
+      .from(schema.accessGrants)
+      .where(
+        or(
+          isNull(schema.accessGrants.endsAt),
+          gt(schema.accessGrants.endsAt, new Date()),
+        ),
+      ),
+  ]);
+  return users.map((u) => ({
+    ...u,
+    grants: grants.filter((g) => g.userId === u.id),
+  }));
 }

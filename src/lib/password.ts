@@ -1,5 +1,6 @@
 import "server-only";
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import bcrypt from "bcryptjs";
 
 /** OWASP's recommended scrypt cost. Stored per hash so it can be raised later. */
 const COST = { N: 2 ** 17, r: 8, p: 1 };
@@ -43,6 +44,10 @@ export async function verifyPassword(
   password: string,
   stored: string | null | undefined,
 ): Promise<boolean> {
+  // Imported from the old site's membership plugin. Compared as typed (no
+  // NFKC), because that is how they were hashed. Replaced with an scrypt
+  // hash the first time the person signs in: see needsRehash.
+  if (stored && isBcrypt(stored)) return bcrypt.compare(password, stored);
   const [scheme, N, r, p, salt, key] = (stored ?? "").split("$");
   if (scheme !== "scrypt" || !key) {
     await derive(password, randomBytes(16), COST);
@@ -55,4 +60,11 @@ export async function verifyPassword(
   });
   const expected = Buffer.from(key, "base64");
   return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
+
+const isBcrypt = (stored: string) => /^\$2[aby]\$\d\d\$/.test(stored);
+
+/** True for hashes in an older format, to be replaced after a correct sign-in. */
+export function needsRehash(stored: string): boolean {
+  return !stored.startsWith(`scrypt$${COST.N}$${COST.r}$${COST.p}$`);
 }

@@ -1,12 +1,41 @@
 import { listUsers } from "@/lib/admin/queries";
-import { setUserRole } from "@/lib/admin/actions/users";
+import { endAccess, grantAccess, setUserRole } from "@/lib/admin/actions/users";
+import { FilterBar, filterHref } from "@/components/admin/journal-filter";
 import { ROLE_ORDER, ROLE_LABEL, ROLE_DESCRIPTION } from "@/lib/roles";
 import { PageHeader, DataTable, Badge, Card } from "@/components/admin/ui";
 
 export const metadata = { title: "Users" };
 
-export default async function AdminUsersPage() {
+const ACCESS_FILTERS = {
+  all: "All",
+  ltims: "LTIMS access",
+  imported: "From old site",
+  none: "No access",
+} as const;
+type AccessFilter = keyof typeof ACCESS_FILTERS;
+
+export default async function AdminUsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; access?: string }>;
+}) {
+  const sp = await searchParams;
+  const q = (sp.q ?? "").trim().toLowerCase();
+  const access: AccessFilter =
+    sp.access && sp.access in ACCESS_FILTERS ? (sp.access as AccessFilter) : "all";
   const users = await listUsers();
+  const matches = (u: (typeof users)[number], f: AccessFilter) =>
+    f === "all" ||
+    (f === "ltims" && u.grants.some((g) => g.tier === "ltims" || g.tier === "all")) ||
+    (f === "imported" && u.grants.some((g) => g.source === "hound-import")) ||
+    (f === "none" && u.grants.length === 0);
+  const searched = users.filter(
+    (u) =>
+      !q ||
+      (u.email ?? "").toLowerCase().includes(q) ||
+      (u.name ?? "").toLowerCase().includes(q),
+  );
+  const shown = searched.filter((u) => matches(u, access));
   const admins = users.filter((u) => u.role === "admin").length;
   const editors = users.filter((u) => u.role === "editor").length;
 
@@ -14,7 +43,7 @@ export default async function AdminUsersPage() {
     <>
       <PageHeader
         title="Users"
-        description="Everyone who has signed in. Accounts are created the first time someone uses an emailed link."
+        description="Every reader account, including members carried over from the old site. Complimentary access lets a reader into a journal without paying."
       />
 
       <Card className="mb-6">
@@ -30,8 +59,36 @@ export default async function AdminUsersPage() {
         </dl>
       </Card>
 
-      <DataTable head={["Email", "Name", "Role", "Change to"]}>
-        {users.map((u) => (
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <form className="flex gap-2" action="/admin/users">
+          {access !== "all" && <input type="hidden" name="access" value={access} />}
+          <input
+            type="search"
+            name="q"
+            defaultValue={sp.q ?? ""}
+            placeholder="Search name or email"
+            className="h-9 w-64 rounded-md border border-border bg-background px-3 text-sm"
+          />
+          <button
+            type="submit"
+            className="h-9 rounded-md border border-border px-3 text-sm hover:bg-surface-muted"
+          >
+            Search
+          </button>
+        </form>
+        <FilterBar
+          label="Filter by access"
+          options={(Object.keys(ACCESS_FILTERS) as AccessFilter[]).map((f) => ({
+            label: ACCESS_FILTERS[f],
+            href: filterHref("/admin/users", { q: sp.q, access: f === "all" ? undefined : f }),
+            count: searched.filter((u) => matches(u, f)).length,
+            active: access === f,
+          }))}
+        />
+      </div>
+
+      <DataTable head={["Email", "Name", "Role", "Access", "Change role to"]}>
+        {shown.map((u) => (
           <tr key={u.id}>
             <td className="px-4 py-3">{u.email ?? "—"}</td>
             <td className="px-4 py-3 text-muted-foreground">{u.name ?? "—"}</td>
@@ -47,6 +104,35 @@ export default async function AdminUsersPage() {
               >
                 {ROLE_LABEL[u.role]}
               </Badge>
+            </td>
+            <td className="px-4 py-3">
+              <div className="flex flex-wrap items-center gap-2">
+                {u.grants.map((g) => (
+                  <Badge key={g.id} tone="good">
+                    {g.tier === "all" ? "Both journals" : g.tier.toUpperCase()}
+                    {g.source === "hound-import" ? " · old site" : ""}
+                  </Badge>
+                ))}
+                {u.grants.some((g) => g.tier === "ltims") ? (
+                  <form action={endAccess.bind(null, u.id, "ltims")}>
+                    <button
+                      type="submit"
+                      className="rounded-md border border-border px-2.5 py-1 text-xs transition-colors hover:bg-surface-muted"
+                    >
+                      End LTIMS access
+                    </button>
+                  </form>
+                ) : (
+                  <form action={grantAccess.bind(null, u.id, "ltims")}>
+                    <button
+                      type="submit"
+                      className="rounded-md border border-border px-2.5 py-1 text-xs transition-colors hover:bg-surface-muted"
+                    >
+                      Give LTIMS access
+                    </button>
+                  </form>
+                )}
+              </div>
             </td>
             <td className="px-4 py-3">
               <div className="flex flex-wrap justify-end gap-2">
@@ -67,13 +153,13 @@ export default async function AdminUsersPage() {
             </td>
           </tr>
         ))}
-        {users.length === 0 && (
+        {shown.length === 0 && (
           <tr>
             <td
-              colSpan={4}
+              colSpan={5}
               className="px-4 py-8 text-center text-sm text-muted-foreground"
             >
-              Nobody has signed in yet.
+              No users match.
             </td>
           </tr>
         )}

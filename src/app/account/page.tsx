@@ -13,11 +13,18 @@ import {
 } from "@/lib/purchases";
 import { BuyButton } from "@/components/billing/buy-button";
 import { isStaffRole } from "@/lib/roles";
-import { getActiveSubscriptionsForUser } from "@/lib/subscriptions";
+import {
+  getActiveGrantsForUser,
+  getActiveSubscriptionsForUser,
+} from "@/lib/subscriptions";
 import { isStripeConfigured } from "@/lib/stripe";
 import { SubscribeButton } from "@/components/billing/subscribe-button";
 import { ManageBillingButton } from "@/components/billing/manage-billing-button";
-import type { Subscription, SubscriptionTier } from "@/lib/db/schema";
+import type {
+  AccessGrant,
+  Subscription,
+  SubscriptionTier,
+} from "@/lib/db/schema";
 
 export const metadata = { title: "My account" };
 export const dynamic = "force-dynamic";
@@ -45,8 +52,12 @@ export default async function AccountPage({
   const journals = await getJournals();
 
   let subscriptions: Subscription[] = [];
+  let grants: AccessGrant[] = [];
   if (user?.id) {
-    subscriptions = await getActiveSubscriptionsForUser(user.id);
+    [subscriptions, grants] = await Promise.all([
+      getActiveSubscriptionsForUser(user.id),
+      getActiveGrantsForUser(user.id),
+    ]);
   }
 
   // Arriving from a locked issue download: offer that single issue outright as
@@ -60,9 +71,10 @@ export default async function AccountPage({
 
   const owned = user?.id ? await listOwnedItems(user.id) : [];
 
-  const hasAll = subscriptions.some((s) => s.tier === "all");
+  const access = [...subscriptions, ...grants];
+  const hasAll = access.some((s) => s.tier === "all");
   const hasTier = (t: SubscriptionTier) =>
-    hasAll || subscriptions.some((s) => s.tier === t);
+    hasAll || access.some((s) => s.tier === t);
 
   return (
     <section className="border-b border-border">
@@ -199,6 +211,43 @@ export default async function AccountPage({
                 <div className="mt-6">
                   <ManageBillingButton />
                 </div>
+              </div>
+            )}
+
+            {/* Access given without payment, e.g. carried over from the old site */}
+            {grants.length > 0 && (
+              <div className="mt-12">
+                <p
+                  className="eyebrow mb-4"
+                  style={{ fontFamily: "var(--font-sans)" }}
+                >
+                  Complimentary access
+                </p>
+                <ul className="space-y-3">
+                  {grants.map((g) => (
+                    <li
+                      key={g.id}
+                      className="rounded-xl border border-border bg-surface p-5"
+                    >
+                      <p
+                        className="text-base"
+                        style={{ fontFamily: "var(--font-display)" }}
+                      >
+                        {TIER_LABEL[g.tier]}
+                      </p>
+                      <p
+                        className="mt-1 text-xs text-muted-foreground"
+                        style={{ fontFamily: "var(--font-sans)" }}
+                      >
+                        Every issue and article
+                        {g.endsAt
+                          ? `, until ${g.endsAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`
+                          : ""}
+                        .
+                      </p>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
 

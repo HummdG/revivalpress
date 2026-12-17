@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { eq, and, ne } from "drizzle-orm";
+import { eq, and, ne, isNull, gt, or } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/dal";
 import { isRole } from "@/lib/roles";
-import type { UserRole } from "@/lib/db/schema";
+import type { SubscriptionTier, UserRole } from "@/lib/db/schema";
 
 /**
  * Sets a user's role: reader, editor, or admin.
@@ -51,5 +51,43 @@ export async function setUserRole(userId: string, role: UserRole) {
     .set({ role })
     .where(eq(schema.users.id, userId));
 
+  revalidatePath("/admin/users");
+}
+
+const TIERS: SubscriptionTier[] = ["ltims", "iilga", "all"];
+
+/** Gives a reader complimentary access to a journal, with no end date. */
+export async function grantAccess(userId: string, tier: SubscriptionTier) {
+  await requireAdmin();
+  if (!TIERS.includes(tier)) throw new Error(`Unknown tier: ${tier}`);
+  const [target] = await db
+    .select({ id: schema.users.id })
+    .from(schema.users)
+    .where(eq(schema.users.id, userId))
+    .limit(1);
+  if (!target) throw new Error("Unknown user.");
+  await db
+    .insert(schema.accessGrants)
+    .values({ userId, tier, source: "admin" });
+  revalidatePath("/admin/users");
+}
+
+/**
+ * Ends a reader's complimentary access now. The row is kept, with endsAt set,
+ * so there is a record of what they had.
+ */
+export async function endAccess(userId: string, tier: SubscriptionTier) {
+  await requireAdmin();
+  const now = new Date();
+  await db
+    .update(schema.accessGrants)
+    .set({ endsAt: now })
+    .where(
+      and(
+        eq(schema.accessGrants.userId, userId),
+        eq(schema.accessGrants.tier, tier),
+        or(isNull(schema.accessGrants.endsAt), gt(schema.accessGrants.endsAt, now)),
+      ),
+    );
   revalidatePath("/admin/users");
 }
