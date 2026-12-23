@@ -1,6 +1,7 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
+import { publicUrl } from "@/lib/storage/r2";
 import { db, schema } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/dal";
 import { afterSiteChange, afterPageChange } from "@/lib/admin/revalidate";
@@ -86,6 +87,95 @@ export async function deletePageSection(key: string, sectionId: string) {
   await requireAdmin();
   await db
     .delete(schema.pageSections)
+    .where(eq(schema.pageSections.id, sectionId));
+  afterPageChange(key, "hard");
+}
+
+async function sectionOf(key: string, sectionId: string) {
+  const [section] = await db
+    .select()
+    .from(schema.pageSections)
+    .where(
+      and(
+        eq(schema.pageSections.id, sectionId),
+        eq(schema.pageSections.pageKey, key),
+      ),
+    )
+    .limit(1);
+  if (!section) throw new Error("Unknown section.");
+  return section;
+}
+
+/** Adds an uploaded PDF to a section as a download button. */
+export async function addSectionAttachment(
+  key: string,
+  sectionId: string,
+  assetId: string,
+  label: string,
+) {
+  await requireAdmin();
+  const section = await sectionOf(key, sectionId);
+  const [asset] = await db
+    .select()
+    .from(schema.assets)
+    .where(eq(schema.assets.id, assetId))
+    .limit(1);
+  if (
+    !asset ||
+    asset.status !== "ready" ||
+    asset.visibility !== "public" ||
+    asset.contentType !== "application/pdf"
+  ) {
+    throw new Error("That upload is not a finished public PDF.");
+  }
+  const name =
+    label.trim().slice(0, 200) ||
+    `Download ${asset.originalFilename ?? "PDF"}`;
+  await db
+    .update(schema.pageSections)
+    .set({
+      attachments: [
+        ...section.attachments,
+        { label: name, url: publicUrl(asset.key) },
+      ],
+    })
+    .where(eq(schema.pageSections.id, sectionId));
+  afterPageChange(key);
+}
+
+/** Renames a section's download button. */
+export async function renameSectionAttachment(
+  key: string,
+  sectionId: string,
+  index: number,
+  formData: FormData,
+) {
+  await requireAdmin();
+  const section = await sectionOf(key, sectionId);
+  const label = str(formData.get("label"));
+  if (!label || !section.attachments[index]) return;
+  await db
+    .update(schema.pageSections)
+    .set({
+      attachments: section.attachments.map((a, i) =>
+        i === index ? { ...a, label } : a,
+      ),
+    })
+    .where(eq(schema.pageSections.id, sectionId));
+  afterPageChange(key);
+}
+
+/** Takes a download button off a section. The file itself stays in Files. */
+export async function removeSectionAttachment(
+  key: string,
+  sectionId: string,
+  index: number,
+) {
+  await requireAdmin();
+  const section = await sectionOf(key, sectionId);
+  await db
+    .update(schema.pageSections)
+    .set({ attachments: section.attachments.filter((_, i) => i !== index) })
     .where(eq(schema.pageSections.id, sectionId));
   afterPageChange(key, "hard");
 }

@@ -2,7 +2,11 @@
  * "Detailed Guidelines for Journal Contributors", as published on the
  * Framer site at /journals/journal-author-guidelines.
  */
-export const journalGuidelines: { heading: string; body: string[] }[] = [
+export const journalGuidelines: {
+  heading: string;
+  body: string[];
+  attachments?: { label: string; url: string }[];
+}[] = [
   {
     heading: "Peer Review Process",
     body: [
@@ -20,9 +24,9 @@ export const journalGuidelines: { heading: string; body: string[] }[] = [
   {
     heading: "Research Ethics",
     body: [
-      "The Revival Press believes in and promotes academic freedom in line with the EU’s recognised standards of research Ethics in Social Science and Humanities and the UK ESRC framework for research ethics. Contributing authors are free to explore their professional interests, thoughts and ideas; investigate a wide range of phenomena from their own perspectives; and set their research agenda for critical, analytical and innovative interventions in a field.",
+      "The Revival Press believes in and promotes academic freedom in line with the EU’s recognised standards of research [Ethics in Social Science and Humanities](https://ec.europa.eu/research/participants/data/ref/h2020/other/hi/h2020_ethics-soc-science-humanities_en.pdf) and the UK [ESRC framework for research ethics](https://www.ukri.org/councils/esrc/). Contributing authors are free to explore their professional interests, thoughts and ideas; investigate a wide range of phenomena from their own perspectives; and set their research agenda for critical, analytical and innovative interventions in a field.",
       "However, we expect that our contributing authors are fully committed to the standards of ethical considerations for research in social sciences and humanities. Academic freedom has its limits, and a researcher has considerable responsibility to: the people involved in the research and their rights, safety, well-being and interests (or dignity, integrity, rights, and autonomy); communities that are engaged and involved in the research; and society at large, in terms of the contributions research can make in effecting socially useful and valued development and change, but also in terms of avoiding potential misuse or unintended consequences of research results.",
-      "We are committed to publish research which follows an adequate and appropriate approach to academic freedom and takes seriously the ethics dimensions of research. Contributing authors are encouraged to read the EU recognised standards of research Ethics in Social Science and Humanities and the UK ESRC framework for research ethics before submission of their work for publication.",
+      "We are committed to publish research which follows an adequate and appropriate approach to academic freedom and takes seriously the ethics dimensions of research. Contributing authors are encouraged to read the EU recognised standards of research [Ethics in Social Science and Humanities](https://ec.europa.eu/research/participants/data/ref/h2020/other/hi/h2020_ethics-soc-science-humanities_en.pdf) and the UK [ESRC framework for research ethics](https://www.ukri.org/councils/esrc/) before submission of their work for publication.",
       "Our editors and peer reviewers will carefully consider whether the work submitted for publication and information provided by contributing authors adequately address ethics issues that may arise from the submitted work, or have been encountered during or following the research.",
       "Any concerns regarding the standards of ethical considerations will result in the immediate suspension of the review process of submitted work until such concerns are adequately addressed by the contributing authors. Contributing authors must address any concerns by the editors or reviewers on ethics issues before their work is accepted for publication. Submitted work that fails to meet the ethical standards or fail to address concerns of editors and reviewers on ethical standards will be rejected.",
     ],
@@ -45,7 +49,12 @@ export const journalGuidelines: { heading: string; body: string[] }[] = [
     heading: "Citations",
     body: [
       "Our journals use footnotes and not endnotes. All submissions must be referenced using our journals’ formatting and citations style, which is primarily based on OSCOLA 4th edn, but has been adopted by us with slight modifications to meet the objectives of our journals.",
-      "Download Journals' Formatting and Citations Style",
+    ],
+    attachments: [
+      {
+        label: "Download Journals' Formatting and Citations Style",
+        url: "/guidelines/journal-author-guidelines.pdf",
+      },
     ],
   },
   {

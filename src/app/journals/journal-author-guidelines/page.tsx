@@ -11,41 +11,33 @@ export const metadata: Metadata = {
     "Peer review, research ethics, submission, proofs and copyright for authors contributing to Revival Press journals.",
 };
 
-const STYLE_PDF = "/guidelines/journal-author-guidelines.pdf";
+/** Only web addresses and site paths become links; anything else stays text. */
+const SAFE_HREF = /^(https?:\/\/|\/(?!\/))/i;
+const LINK = /\[([^\]]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s)]+[^\s).,;:])/g;
 
-// Phrases the old site linked to their sources.
-const LINKS: [string, string][] = [
-  [
-    "Ethics in Social Science and Humanities",
-    "https://ec.europa.eu/research/participants/data/ref/h2020/other/hi/h2020_ethics-soc-science-humanities_en.pdf",
-  ],
-  ["ESRC framework for research ethics", "https://www.ukri.org/councils/esrc/"],
-  ["https://home.heinonline.org", "https://home.heinonline.org"],
-];
-
+/** Turns [words](address) and bare web addresses into links. */
 function withLinks(text: string): (string | ReactElement)[] {
-  let parts: (string | ReactElement)[] = [text];
-  for (const [phrase, href] of LINKS) {
-    parts = parts.flatMap((part): (string | ReactElement)[] => {
-      if (typeof part !== "string" || !part.includes(phrase)) return [part];
-      return part.split(phrase).flatMap((piece, i) =>
-        i === 0
-          ? [piece]
-          : [
-              <a
-                key={`${phrase}-${i}-${piece.length}`}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {phrase}
-              </a>,
-              piece,
-            ],
-      );
-    });
+  const out: (string | ReactElement)[] = [];
+  let last = 0;
+  for (const m of text.matchAll(LINK)) {
+    const [whole, words, href, bare] = m;
+    const target = href ?? bare;
+    if (!SAFE_HREF.test(target)) continue;
+    out.push(text.slice(last, m.index));
+    out.push(
+      <a
+        key={`${m.index}-${target}`}
+        href={target}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {words ?? bare}
+      </a>,
+    );
+    last = m.index + whole.length;
   }
-  return parts;
+  out.push(text.slice(last));
+  return out;
 }
 
 const anchor = (heading: string) =>
@@ -107,22 +99,23 @@ export default async function JournalGuidelinesPage() {
                   ))}
                 </ul>
               ) : (
-                section.body
-                  .filter((p) => !p.startsWith("Download "))
-                  .map((p, i) => <p key={i}>{withLinks(p)}</p>)
+                section.body.map((p, i) => <p key={i}>{withLinks(p)}</p>)
               )}
-              {/^citations?$/i.test(section.heading.trim()) && (
-                <p className="not-prose">
-                  <a
-                    href={STYLE_PDF}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-11 items-center gap-2 rounded-full border border-border-strong px-5 text-sm font-medium text-foreground no-underline transition-colors hover:bg-surface-muted"
-                    style={{ fontFamily: "var(--font-sans)" }}
-                  >
-                    <FileText className="h-4 w-4" />
-                    Download Journals&apos; Formatting and Citations Style
-                  </a>
+              {(section.attachments ?? []).length > 0 && (
+                <p className="not-prose flex flex-wrap gap-3">
+                  {(section.attachments ?? []).map((a) => (
+                    <a
+                      key={a.url}
+                      href={a.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-11 items-center gap-2 rounded-full border border-border-strong px-5 text-sm font-medium text-foreground no-underline transition-colors hover:bg-surface-muted"
+                      style={{ fontFamily: "var(--font-sans)" }}
+                    >
+                      <FileText className="h-4 w-4" />
+                      {a.label}
+                    </a>
+                  ))}
                 </p>
               )}
             </section>

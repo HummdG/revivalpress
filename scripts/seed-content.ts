@@ -319,6 +319,7 @@ async function main() {
         pageKey: "journal-guidelines",
         heading: s.heading,
         body: [...s.body],
+        attachments: s.attachments ?? [],
         position: i,
       })),
     );

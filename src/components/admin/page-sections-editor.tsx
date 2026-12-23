@@ -1,20 +1,33 @@
 import {
   upsertPageSection,
   deletePageSection,
+  renameSectionAttachment,
+  removeSectionAttachment,
 } from "@/lib/admin/actions/pages";
+import { SectionAttachmentUpload } from "@/components/admin/section-attachment-upload";
+import type { PageAttachment } from "@/lib/db/schema";
 import { Field, ParagraphsField, SubmitButton } from "@/components/admin/ui";
 
-type Section = { id: string; heading: string; body: string[]; position: number };
+type Section = {
+  id: string;
+  heading: string;
+  body: string[];
+  position: number;
+  attachments: PageAttachment[];
+};
 
 /** Edit, reorder, add and remove the sections of one long-form page. */
 export function PageSectionsEditor({
   pageKey,
   sections,
   bodyHint,
+  withAttachments = false,
 }: {
   pageKey: string;
   sections: Section[];
   bodyHint?: string;
+  /** Lets each section carry PDF download buttons. */
+  withAttachments?: boolean;
 }) {
   return (
     <div className="space-y-6">
@@ -44,6 +57,49 @@ export function PageSectionsEditor({
               />
               <SubmitButton />
             </form>
+            {withAttachments && (
+              <div className="mt-5 space-y-3 border-t border-border pt-4">
+                <h4 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                  Downloads in this section
+                </h4>
+                {s.attachments.map((a, i) => (
+                  <div
+                    key={`${a.url}-${i}`}
+                    className="flex flex-wrap items-end gap-3 rounded-md bg-surface-muted p-3"
+                  >
+                    <form
+                      action={renameSectionAttachment.bind(null, pageKey, s.id, i)}
+                      className="flex flex-1 flex-wrap items-end gap-2"
+                    >
+                      <div className="min-w-[16rem] flex-1">
+                        <Field label="Button text" name="label" defaultValue={a.label} />
+                      </div>
+                      <SubmitButton>Rename</SubmitButton>
+                    </form>
+                    <a
+                      href={a.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="h-9 content-center text-sm underline underline-offset-4"
+                    >
+                      Open PDF
+                    </a>
+                    <form action={removeSectionAttachment.bind(null, pageKey, s.id, i)}>
+                      <button
+                        type="submit"
+                        className="h-9 text-xs text-red-700 underline underline-offset-4"
+                      >
+                        Remove
+                      </button>
+                    </form>
+                    <p className="w-full break-all text-xs text-muted-foreground">
+                      Link to it in the text with [your words]({a.url})
+                    </p>
+                  </div>
+                ))}
+                <SectionAttachmentUpload pageKey={pageKey} sectionId={s.id} />
+              </div>
+            )}
             <form action={remove} className="mt-3">
               <button
                 type="submit"

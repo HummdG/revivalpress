@@ -137,7 +137,11 @@ export type SiteSettings = {
 export type PageContent = {
   key: string;
   intro: string;
-  sections: { heading: string; body: string[] }[];
+  sections: {
+    heading: string;
+    body: string[];
+    attachments?: { label: string; url: string }[];
+  }[];
 };
 
 // --- Pure helpers (moved here from src/content/issues.ts) ----------------

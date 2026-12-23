@@ -27,14 +27,14 @@ export default async function AdminGuidelinesPage() {
             each paragraph is shown as a bullet point.
           </li>
           <li>
-            A section headed &ldquo;Citations&rdquo; also shows the button to
-            download the formatting and citations style PDF.
+            To attach a PDF, use &ldquo;Attach a PDF&rdquo; under a section. It
+            appears as a download button below that section&apos;s text.
           </li>
           <li>
-            The phrases &ldquo;Ethics in Social Science and Humanities&rdquo;,
-            &ldquo;ESRC framework for research ethics&rdquo; and
-            &ldquo;https://home.heinonline.org&rdquo; are linked to their
-            sources automatically.
+            To link words in the text, write them as{" "}
+            <code className="text-foreground">[the words](https://address)</code>.
+            The address can be a website or an attached PDF&apos;s link, shown
+            under each attachment.
           </li>
         </ul>
       </Card>
@@ -44,6 +44,7 @@ export default async function AdminGuidelinesPage() {
           <PageSectionsEditor
             pageKey="journal-guidelines"
             sections={guidelines.sections}
+            withAttachments
           />
         ) : (
           <p className="text-sm text-muted-foreground">

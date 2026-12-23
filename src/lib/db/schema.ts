@@ -518,6 +518,8 @@ export const pages = pgTable("page", {
   intro: text("intro").notNull(),
 });
 
+export type PageAttachment = { label: string; url: string };
+
 export const pageSections = pgTable(
   "page_section",
   {
@@ -530,6 +532,11 @@ export const pageSections = pgTable(
       }),
     heading: text("heading").notNull(),
     body: jsonb("body").$type<string[]>().notNull().default([]),
+    /** Download buttons shown under the section, e.g. a style guide PDF. */
+    attachments: jsonb("attachments")
+      .$type<PageAttachment[]>()
+      .notNull()
+      .default([]),
     position: integer("position").notNull().default(0),
   },
   (s) => [index("page_section_page_position_idx").on(s.pageKey, s.position)],

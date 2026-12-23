@@ -538,7 +538,11 @@ export const getPage = (key: string): Promise<PageContent | undefined> =>
       return {
         key: page.key,
         intro: page.intro,
-        sections: sections.map((s) => ({ heading: s.heading, body: s.body })),
+        sections: sections.map((s) => ({
+          heading: s.heading,
+          body: s.body,
+          attachments: s.attachments,
+        })),
       };
     },
     ["page", key],

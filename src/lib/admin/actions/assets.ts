@@ -43,6 +43,9 @@ const UPLOAD_KINDS: Record<
   issueCover: { bucket: "public", types: IMAGE_TYPES, maxBytes: 8 * MB },
   journalHero: { bucket: "public", types: IMAGE_TYPES, maxBytes: 12 * MB },
   editorPhoto: { bucket: "public", types: IMAGE_TYPES, maxBytes: 5 * MB },
+  // Public on purpose: guideline and style-guide PDFs for authors, never
+  // journal content. Issue PDFs stay in the private bucket.
+  pagePdf: { bucket: "public", types: ["application/pdf"], maxBytes: 20 * MB },
   issuePdf: {
     bucket: "private",
     types: ["application/pdf"],
@@ -55,6 +58,7 @@ export type UploadKind =
   | "issueCover"
   | "journalHero"
   | "editorPhoto"
+  | "pagePdf"
   | "issuePdf";
 
 const createUploadUrlInput = z.object({
@@ -63,6 +67,7 @@ const createUploadUrlInput = z.object({
     "issueCover",
     "journalHero",
     "editorPhoto",
+    "pagePdf",
     "issuePdf",
   ]),
   /** Slug/id of the row the file belongs to — shapes the object key. */
@@ -159,6 +164,8 @@ function keyFor(
       return `journals/${safe}/hero-${hash}${ext}`;
     case "editorPhoto":
       return `editors/${safe}-${hash}${ext}`;
+    case "pagePdf":
+      return `pages/${safe}-${hash}.pdf`;
     case "issuePdf":
       return `issues/${safe}-${hash}.pdf`;
   }
