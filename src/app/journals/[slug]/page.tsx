@@ -103,9 +103,14 @@ export default async function JournalPage({
   ]);
   const wordRange = journal.submissionWordRange;
   // The old site named the contact as Editor in Chief only where they are.
-  const contactIsChief = (teamByRole["editor-in-chief"] ?? []).some(
-    (e) => [e.honorific, e.name].filter(Boolean).join(" ") === journal.contactName,
+  const chiefNames = (teamByRole["editor-in-chief"] ?? []).map((e) =>
+    [e.honorific, e.name].filter(Boolean).join(" "),
   );
+  const contactIsChief = chiefNames.includes(journal.contactName);
+  // The principal editor shown in the journal's details, not the person who
+  // receives submissions (they differ on IILGA).
+  const editorLabel = chiefNames.length > 1 ? "Editors in Chief" : "Editor in Chief";
+  const editorName = chiefNames.length ? chiefNames.join(", ") : journal.contactName;
 
   return (
     <>
@@ -183,9 +188,9 @@ export default async function JournalPage({
             )}
             <div>
               <dt className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-                Editor
+                {editorLabel}
               </dt>
-              <dd className="mt-1 text-sm">{journal.contactName}</dd>
+              <dd className="mt-1 text-sm">{editorName}</dd>
             </div>
             <div>
               <dt className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
@@ -200,7 +205,7 @@ export default async function JournalPage({
       {/* ---------- In-page nav ---------- */}
       <nav
         aria-label="Section"
-        className="sticky top-16 z-30 border-b border-border bg-background/85 backdrop-blur"
+        className="sticky top-[72px] z-30 border-b border-border bg-background/85 backdrop-blur"
       >
         <div className="container-wide flex flex-wrap items-center gap-x-8 gap-y-2 overflow-x-auto py-4 text-sm">
           {SECTIONS.map((s) => (
@@ -703,9 +708,9 @@ export default async function JournalPage({
                 </div>
                 <div className="flex items-baseline justify-between gap-4 border-b border-border pb-4">
                   <dt className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-                    Editor
+                    {editorLabel}
                   </dt>
-                  <dd className="text-right">{journal.contactName}</dd>
+                  <dd className="text-right">{editorName}</dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4">
                   <dt className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">

@@ -34,7 +34,7 @@ export function MobileNav({ items }: { items: Item[] }) {
 
       {open && (
         <div
-          className="md:hidden fixed inset-0 top-16 z-30 bg-background border-t border-border"
+          className="md:hidden fixed inset-0 top-[72px] z-30 bg-background border-t border-border"
           role="dialog"
           aria-modal="true"
         >

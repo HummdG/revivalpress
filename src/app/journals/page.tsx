@@ -56,14 +56,14 @@ export default async function JournalsPage() {
             className="heading-display mt-6 text-[clamp(2.5rem,6vw,4.75rem)] max-w-4xl"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            Peer-reviewed journals shaping{" "}
+            Creating Intellectual Spaces for{" "}
             <em
               className="italic"
               style={{ fontVariationSettings: '"opsz" 144, "SOFT" 100' }}
             >
-              Islamic legal
+              Islamic Legal
             </em>{" "}
-            scholarship.
+            Thought
           </h1>
 
           <p
