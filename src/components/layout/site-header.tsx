@@ -6,7 +6,7 @@ import { AccountButton } from "./account-button";
 const nav = [
   { href: "/journals", label: "Journals" },
   { href: "/books", label: "Books" },
-  { href: "/prize", label: "Annual prize" },
+  { href: "/prize", label: "Annual Prize" },
 ];
 
 export function SiteHeader() {

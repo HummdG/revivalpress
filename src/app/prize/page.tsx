@@ -21,7 +21,7 @@ export default async function PrizePage() {
               className="eyebrow mb-6"
               style={{ color: "var(--accent)", fontFamily: "var(--font-sans)" }}
             >
-              Annual prize · awarded by {meta.awardedBy}
+              Annual Prize · awarded by {meta.awardedBy}
             </p>
             <h1
               className="heading-display text-[clamp(2.5rem,6vw,4.5rem)]"
