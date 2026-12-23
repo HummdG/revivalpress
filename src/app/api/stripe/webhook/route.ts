@@ -57,7 +57,9 @@ async function upsertSubscription(sub: Stripe.Subscription) {
     currentPeriodEnd: currentPeriodEnd
       ? new Date(currentPeriodEnd * 1000)
       : null,
-    cancelAtPeriodEnd: sub.cancel_at_period_end,
+    // The customer portal now cancels by setting cancel_at to the period end
+    // and leaves cancel_at_period_end false, so either one means "ending".
+    cancelAtPeriodEnd: sub.cancel_at_period_end || sub.cancel_at != null,
     updatedAt: new Date(),
   };
 

@@ -195,7 +195,7 @@ export default async function AccountPage({
                           <span className="text-foreground">{s.status}</span>
                           {s.currentPeriodEnd && (
                             <>
-                              {" · Renews "}
+                              {s.cancelAtPeriodEnd ? " · Ends " : " · Renews "}
                               {s.currentPeriodEnd.toLocaleDateString("en-GB", {
                                 day: "numeric",
                                 month: "short",
