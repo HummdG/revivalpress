@@ -1,34 +1,46 @@
 import Link from "next/link";
 import Image from "next/image";
+import { getFeaturedBook } from "@/lib/content";
 
-const footerColumns = [
-  {
-    title: "Journals",
-    links: [
-      { href: "/journals/ltims", label: "LTIMS" },
-      { href: "/journals/iilga", label: "IILGA" },
-      { href: "/journals", label: "All journals" },
-    ],
-  },
-  {
-    title: "Publish",
-    links: [
-      { href: "/author-info", label: "Submission guide" },
-      { href: "/books#editorial-team", label: "Editorial team" },
-      { href: "/prize", label: "Annual Prize" },
-    ],
-  },
-  {
-    title: "Press",
-    links: [
-      { href: "/books", label: "Books" },
-      { href: "/account", label: "My subscription" },
-      { href: "mailto:a.a.ghouri@outlook.com", label: "Contact editor" },
-    ],
-  },
-];
+type FooterColumn = { title: string; links: { href: string; label: string }[] };
 
-export function SiteFooter() {
+function footerColumns(featuredBook: { slug: string } | undefined): FooterColumn[] {
+  return [
+    {
+      title: "Journals",
+      links: [
+        { href: "/journals/ltims", label: "LTIMS" },
+        { href: "/journals/iilga", label: "IILGA" },
+        { href: "/journals", label: "All journals" },
+        { href: "/author-info", label: "Submission guide" },
+        { href: "/prize", label: "Annual Prize" },
+      ],
+    },
+    {
+      title: "Books",
+      links: [
+        ...(featuredBook
+          ? [{ href: `/books/${featuredBook.slug}`, label: "Featured book" }]
+          : []),
+        { href: "/books", label: "All books" },
+        { href: "/books#publish-a-book", label: "Publish a book" },
+        { href: "/books#editorial-team", label: "Editorial team" },
+        { href: "mailto:a.a.ghouri@outlook.com", label: "Contact the editor" },
+      ],
+    },
+    {
+      title: "Log in",
+      links: [
+        { href: "/sign-in", label: "Log in" },
+        { href: "/account", label: "My account and subscription" },
+      ],
+    },
+  ];
+}
+
+
+export async function SiteFooter() {
+  const columns = footerColumns(await getFeaturedBook());
   return (
     <footer className="bg-surface-muted">
       <div className="container-wide py-16 grid gap-12 md:grid-cols-[1.6fr_repeat(3,1fr)]">
@@ -58,7 +70,7 @@ export function SiteFooter() {
           </p>
         </div>
 
-        {footerColumns.map((col) => (
+        {columns.map((col) => (
           <div key={col.title}>
             <h3
               className="eyebrow mb-4"
@@ -71,7 +83,7 @@ export function SiteFooter() {
               style={{ fontFamily: "var(--font-sans)" }}
             >
               {col.links.map((link) => (
-                <li key={link.href}>
+                <li key={link.label}>
                   <Link
                     href={link.href}
                     className="text-foreground/85 transition-colors hover:text-foreground"

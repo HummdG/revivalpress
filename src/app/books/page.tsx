@@ -144,7 +144,10 @@ export default async function BooksPage() {
             ))}
           </ul>
 
-          <div className="grid gap-10 pt-16 md:grid-cols-12 md:items-center md:gap-14">
+          <div
+            id="publish-a-book"
+            className="grid scroll-mt-24 gap-10 pt-16 md:grid-cols-12 md:items-center md:gap-14"
+          >
             <div className="md:col-span-7">
               {/* The first line of the mission, edited under Site settings
                   in admin. */}
