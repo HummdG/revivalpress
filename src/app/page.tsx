@@ -183,7 +183,7 @@ export default async function HomePage() {
                 and perspectives.
               </p>
               <Link
-                href="/editorial-team"
+                href="/books#editorial-team"
                 className="mt-6 inline-flex items-center gap-1 text-sm text-foreground underline underline-offset-4 transition-colors hover:text-primary"
                 style={{ fontFamily: "var(--font-sans)" }}
               >

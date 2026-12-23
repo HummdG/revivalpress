@@ -14,7 +14,7 @@ const footerColumns = [
     title: "Publish",
     links: [
       { href: "/author-info", label: "Submission guide" },
-      { href: "/editorial-team", label: "Editorial team" },
+      { href: "/books#editorial-team", label: "Editorial team" },
       { href: "/prize", label: "Annual prize" },
     ],
   },

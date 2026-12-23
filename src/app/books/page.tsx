@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { getBooks } from "@/lib/content";
+import { EditorialTeamSection } from "@/components/editorial-team-section";
 
 export const metadata = {
   title: "Books",
@@ -144,6 +145,8 @@ export default async function BooksPage() {
           </ul>
         </div>
       </section>
+
+      <EditorialTeamSection />
     </>
   );
 }

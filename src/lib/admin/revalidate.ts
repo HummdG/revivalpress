@@ -84,7 +84,7 @@ export function afterEditorChange(
 
 export function afterFeaturedEditorChange(mode: RevalidateMode = "soft") {
   bump(tags.featuredEditors(), mode);
-  revalidatePath("/editorial-team");
+  revalidatePath("/books");
   revalidatePath("/");
 }
 

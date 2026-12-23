@@ -5,8 +5,7 @@ import { MobileNav } from "./mobile-nav";
 const nav = [
   { href: "/journals", label: "Journals" },
   { href: "/books", label: "Books" },
-  { href: "/editorial-team", label: "Editorial" },
-  { href: "/prize", label: "Prize" },
+  { href: "/prize", label: "Annual prize" },
 ];
 
 export function SiteHeader() {

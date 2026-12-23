@@ -61,7 +61,7 @@ export default async function AdminEditorsPage({
     <>
       <PageHeader
         title="Editors"
-        description="Journal editorial boards, plus the small featured list shown on /editorial-team."
+        description="Journal editorial boards, plus the small featured list shown on /books."
         action={
           <LinkButton
             href={`/admin/editors/new${selected ? `?journal=${selected.slug}` : ""}`}
@@ -158,9 +158,9 @@ export default async function AdminEditorsPage({
 
       <div id="featured" />
       <Card className="mt-10">
-        <h2 className="text-sm font-semibold">Featured on /editorial-team</h2>
+        <h2 className="text-sm font-semibold">Featured on /books</h2>
         <p className="mt-1 mb-5 text-sm text-muted-foreground">
-          This short list is what the public Editorial Team page shows. It is
+          This short list is what the Editorial Team section of the public Books page shows. It is
           maintained separately from the journal boards above.
         </p>
 
