@@ -45,12 +45,7 @@ export default async function HomePage() {
             style={{ fontFamily: "var(--font-display)" }}
           >
             Shaping the future of Islamic research through{" "}
-            <em
-              className="italic"
-              style={{ fontVariationSettings: '"opsz" 144, "SOFT" 100' }}
-            >
-              innovation
-            </em>{" "}
+            innovation{" "}
             and critical insight.
           </h1>
 

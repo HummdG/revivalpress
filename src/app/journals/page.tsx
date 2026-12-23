@@ -57,12 +57,7 @@ export default async function JournalsPage() {
             style={{ fontFamily: "var(--font-display)" }}
           >
             Creating Intellectual Spaces for{" "}
-            <em
-              className="italic"
-              style={{ fontVariationSettings: '"opsz" 144, "SOFT" 100' }}
-            >
-              Islamic Legal
-            </em>{" "}
+            Islamic Legal{" "}
             Thought
           </h1>
 
