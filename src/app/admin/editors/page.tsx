@@ -8,7 +8,9 @@ import {
   createFeaturedEditor,
   updateFeaturedEditor,
   deleteFeaturedEditor,
+  attachFeaturedEditorPhoto,
 } from "@/lib/admin/actions/editors";
+import { AssetUpload } from "@/components/admin/asset-upload";
 import { EDITOR_ROLE_LABEL, EDITOR_ROLE_ORDER } from "@/lib/content-types";
 import {
   PageHeader,
@@ -48,6 +50,12 @@ export default async function AdminEditorsPage({
   const editors = inJournal.filter((e) => !role || e.role === role);
   const journalParam = selected?.shortCode.toLowerCase();
   const acronym = new Map(journals.map((j) => [j.slug, j.shortCode]));
+  const savedName = (() => {
+    if (!sp.saved) return undefined;
+    const e = allEditors.find((x) => x.id === sp.saved);
+    if (e) return [e.honorific, e.name].filter(Boolean).join(" ");
+    return featured.find((f) => f.id === sp.saved)?.name;
+  })();
 
   return (
     <>
@@ -62,6 +70,21 @@ export default async function AdminEditorsPage({
           </LinkButton>
         }
       />
+
+      {savedName && (
+        <p
+          role="status"
+          className="mb-4 rounded-md border border-green-300 bg-green-50 px-4 py-2.5 text-sm text-green-900"
+        >
+          Saved changes to {savedName}. The public pages update within a
+          minute.
+        </p>
+      )}
+
+      <p className="mb-4 text-sm text-muted-foreground">
+        Click a name or Edit to change someone&apos;s details, role, order,
+        bio or photo, or to remove them.
+      </p>
 
       <div className="mb-4 flex flex-wrap gap-3">
         <JournalFilter
@@ -93,13 +116,13 @@ export default async function AdminEditorsPage({
         />
       </div>
 
-      <DataTable head={["Name", "Role", "Affiliation", "Journal"]}>
+      <DataTable head={["Name", "Role", "Affiliation", "Journal", ""]}>
         {editors.map((e) => (
           <tr key={e.id}>
             <td className="px-4 py-3">
               <Link
                 href={`/admin/editors/${encodeURIComponent(e.id)}`}
-                className="font-medium underline-offset-4 hover:underline"
+                className="font-medium underline decoration-border underline-offset-4 hover:decoration-foreground"
               >
                 {[e.honorific, e.name].filter(Boolean).join(" ")}
               </Link>
@@ -111,12 +134,20 @@ export default async function AdminEditorsPage({
             <td className="px-4 py-3">
               <Badge>{acronym.get(e.journalSlug)}</Badge>
             </td>
+            <td className="px-4 py-3 text-right">
+              <Link
+                href={`/admin/editors/${encodeURIComponent(e.id)}`}
+                className="inline-flex h-8 items-center rounded-md border border-border px-3 text-xs transition-colors hover:bg-surface-muted"
+              >
+                Edit
+              </Link>
+            </td>
           </tr>
         ))}
         {editors.length === 0 && (
           <tr>
             <td
-              colSpan={4}
+              colSpan={5}
               className="px-4 py-8 text-center text-sm text-muted-foreground"
             >
               No editors match.
@@ -125,6 +156,7 @@ export default async function AdminEditorsPage({
         )}
       </DataTable>
 
+      <div id="featured" />
       <Card className="mt-10">
         <h2 className="text-sm font-semibold">Featured on /editorial-team</h2>
         <p className="mt-1 mb-5 text-sm text-muted-foreground">
@@ -136,23 +168,43 @@ export default async function AdminEditorsPage({
           {featured.map((f) => {
             const save = updateFeaturedEditor.bind(null, f.id);
             const remove = deleteFeaturedEditor.bind(null, f.id);
+            const attachPhoto = attachFeaturedEditorPhoto.bind(null, f.id);
             return (
               <div
                 key={f.id}
                 className="rounded-md border border-border p-4"
               >
-                <form action={save} className="grid gap-4 sm:grid-cols-4">
-                  <Field label="Name" name="name" defaultValue={f.name} />
+                <form action={save} className="grid gap-4 sm:grid-cols-6">
+                  <div className="sm:col-span-2">
+                    <Field label="Name" name="name" defaultValue={f.name} />
+                  </div>
                   <Field label="Role" name="role" defaultValue={f.role} />
+                  <div className="sm:col-span-2">
+                    <Field
+                      label="Affiliation"
+                      name="affiliation"
+                      defaultValue={f.affiliation}
+                    />
+                  </div>
                   <Field
-                    label="Affiliation"
-                    name="affiliation"
-                    defaultValue={f.affiliation}
+                    label="Order"
+                    name="position"
+                    type="number"
+                    defaultValue={f.position}
                   />
                   <div className="flex items-end gap-2">
                     <SubmitButton>Save</SubmitButton>
                   </div>
                 </form>
+                <div className="mt-4 max-w-sm">
+                  <AssetUpload
+                    kind="editorPhoto"
+                    ownerId={f.id}
+                    accept="image/*"
+                    label={f.photoAssetId || f.photoPath ? "Replace photo" : "Upload photo"}
+                    attachAction={attachPhoto}
+                  />
+                </div>
                 <form action={remove} className="mt-2">
                   <button
                     type="submit"

@@ -84,6 +84,9 @@ export async function updateEditor(id: string, formData: FormData) {
     .where(eq(schema.editors.id, id));
 
   afterEditorChange(current.journalSlug);
+  redirect(
+    `/admin/editors?journal=${current.journalSlug}&saved=${encodeURIComponent(id)}`,
+  );
 }
 
 export async function attachEditorPhoto(id: string, assetId: string) {
@@ -168,6 +171,7 @@ export async function updateFeaturedEditor(id: string, formData: FormData) {
     .where(eq(schema.featuredEditors.id, id));
 
   afterFeaturedEditorChange();
+  redirect(`/admin/editors?saved=${encodeURIComponent(id)}#featured`);
 }
 
 export async function attachFeaturedEditorPhoto(id: string, assetId: string) {
