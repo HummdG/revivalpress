@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { MobileNav } from "./mobile-nav";
+import { AccountButton } from "./account-button";
 
 const nav = [
   { href: "/journals", label: "Journals" },
@@ -53,17 +54,10 @@ export function SiteHeader() {
           className="hidden md:flex items-center gap-3"
           style={{ fontFamily: "var(--font-sans)" }}
         >
-          {/* /sign-in sends anyone already signed in straight on to their
-              account (or admin), so one static link serves everyone. */}
-          <Link
-            href="/sign-in"
-            className="rounded-full bg-foreground px-5 py-2.5 text-[15px] font-semibold text-background transition-opacity hover:opacity-90"
-          >
-            Log in
-          </Link>
+          <AccountButton />
         </div>
 
-        <MobileNav items={[...nav, { href: "/sign-in", label: "Log in" }]} />
+        <MobileNav items={nav} />
       </div>
     </header>
   );

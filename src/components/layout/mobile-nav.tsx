@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
+import { AccountMenuItem } from "./account-button";
 
 type Item = { href: string; label: string };
 
@@ -53,6 +54,11 @@ export function MobileNav({ items }: { items: Item[] }) {
                 {item.label}
               </Link>
             ))}
+            <AccountMenuItem
+              onNavigate={() => setOpen(false)}
+              className="py-3 text-xl font-semibold text-foreground transition-colors hover:text-primary"
+              style={{ fontFamily: "var(--font-display)" }}
+            />
           </nav>
         </div>
       )}
