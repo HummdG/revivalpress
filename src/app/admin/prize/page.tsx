@@ -12,6 +12,7 @@ import {
   TextArea,
   ParagraphsField,
   SubmitButton,
+  lastSavedOf,
 } from "@/components/admin/ui";
 
 export const metadata = { title: "Prize" };
@@ -56,7 +57,7 @@ export default async function AdminPrizePage() {
               rows={12}
             />
             <div className="pt-2">
-              <SubmitButton />
+              <SubmitButton lastSaved={lastSavedOf(meta)} />
             </div>
           </form>
         </Card>
@@ -104,7 +105,7 @@ export default async function AdminPrizePage() {
                       defaultValue={w.articleId}
                       hint="Optional. The id of the winning article, e.g. ltims-v2-i1-a03 — links the 'Read the article' button."
                     />
-                    <SubmitButton />
+                    <SubmitButton lastSaved={lastSavedOf(w)} />
                   </form>
                   <form action={remove} className="mt-3">
                     <button

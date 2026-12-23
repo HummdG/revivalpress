@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/dal";
+import { stamp } from "@/lib/admin/stamp";
 import {
   afterEditorChange,
   afterFeaturedEditorChange,
@@ -14,7 +15,7 @@ import type { EditorRole } from "@/lib/db/schema";
 // --- Journal editorial boards (/journals/[slug]) --------------------------
 
 export async function createEditor(formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const journalSlug = str(formData.get("journalSlug"));
   const name = str(formData.get("name"));
@@ -53,6 +54,7 @@ export async function createEditor(formData: FormData) {
     role: (str(formData.get("role")) ?? "editorial-board") as EditorRole,
     bio: str(formData.get("bio")),
     position: nextPosition,
+    ...stamp(me),
   });
 
   afterEditorChange(journalSlug);
@@ -60,7 +62,7 @@ export async function createEditor(formData: FormData) {
 }
 
 export async function updateEditor(id: string, formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const [current] = await db
     .select()
@@ -80,6 +82,7 @@ export async function updateEditor(id: string, formData: FormData) {
       role: (str(formData.get("role")) ?? current.role) as EditorRole,
       bio: str(formData.get("bio")),
       position: num(formData.get("position")) ?? current.position,
+      ...stamp(me),
     })
     .where(eq(schema.editors.id, id));
 
@@ -90,7 +93,7 @@ export async function updateEditor(id: string, formData: FormData) {
 }
 
 export async function attachEditorPhoto(id: string, assetId: string) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const [current] = await db
     .select({ journalSlug: schema.editors.journalSlug })
     .from(schema.editors)
@@ -100,7 +103,7 @@ export async function attachEditorPhoto(id: string, assetId: string) {
 
   await db
     .update(schema.editors)
-    .set({ photoAssetId: assetId })
+    .set({ photoAssetId: assetId, ...stamp(me) })
     .where(eq(schema.editors.id, id));
   afterEditorChange(current.journalSlug);
 }
@@ -126,7 +129,7 @@ export async function deleteEditor(id: string) {
 // only one of them appears in the per-journal boards at all.
 
 export async function createFeaturedEditor(formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const name = str(formData.get("name"));
   const role = str(formData.get("role"));
@@ -145,13 +148,14 @@ export async function createFeaturedEditor(formData: FormData) {
     role,
     affiliation,
     position: nextPosition,
+    ...stamp(me),
   });
 
   afterFeaturedEditorChange();
 }
 
 export async function updateFeaturedEditor(id: string, formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const [current] = await db
     .select()
@@ -167,6 +171,7 @@ export async function updateFeaturedEditor(id: string, formData: FormData) {
       role: str(formData.get("role")) ?? current.role,
       affiliation: str(formData.get("affiliation")) ?? current.affiliation,
       position: num(formData.get("position")) ?? current.position,
+      ...stamp(me),
     })
     .where(eq(schema.featuredEditors.id, id));
 
@@ -175,10 +180,10 @@ export async function updateFeaturedEditor(id: string, formData: FormData) {
 }
 
 export async function attachFeaturedEditorPhoto(id: string, assetId: string) {
-  await requireAdmin();
+  const me = await requireAdmin();
   await db
     .update(schema.featuredEditors)
-    .set({ photoAssetId: assetId })
+    .set({ photoAssetId: assetId, ...stamp(me) })
     .where(eq(schema.featuredEditors.id, id));
   afterFeaturedEditorChange();
 }

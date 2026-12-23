@@ -20,6 +20,8 @@ import {
   SubmitButton,
   LinkButton,
   Badge,
+  lastSavedOf,
+  SavedCell,
 } from "@/components/admin/ui";
 import {
   FilterBar,
@@ -116,7 +118,7 @@ export default async function AdminEditorsPage({
         />
       </div>
 
-      <DataTable head={["Name", "Role", "Affiliation", "Journal", ""]}>
+      <DataTable head={["Name", "Role", "Affiliation", "Journal", "Last saved", ""]}>
         {editors.map((e) => (
           <tr key={e.id}>
             <td className="px-4 py-3">
@@ -134,6 +136,7 @@ export default async function AdminEditorsPage({
             <td className="px-4 py-3">
               <Badge>{acronym.get(e.journalSlug)}</Badge>
             </td>
+            <SavedCell row={e} />
             <td className="px-4 py-3 text-right">
               <Link
                 href={`/admin/editors/${encodeURIComponent(e.id)}`}
@@ -147,7 +150,7 @@ export default async function AdminEditorsPage({
         {editors.length === 0 && (
           <tr>
             <td
-              colSpan={5}
+              colSpan={6}
               className="px-4 py-8 text-center text-sm text-muted-foreground"
             >
               No editors match.
@@ -193,7 +196,7 @@ export default async function AdminEditorsPage({
                     defaultValue={f.position}
                   />
                   <div className="flex items-end gap-2">
-                    <SubmitButton>Save</SubmitButton>
+                    <SubmitButton lastSaved={lastSavedOf(f)}>Save</SubmitButton>
                   </div>
                 </form>
                 <div className="mt-4 max-w-sm">

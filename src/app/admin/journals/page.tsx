@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { listJournals } from "@/lib/admin/queries";
-import { PageHeader, DataTable, Badge } from "@/components/admin/ui";
+import { PageHeader, DataTable, Badge, SavedCell } from "@/components/admin/ui";
 
 export const metadata = { title: "Journals" };
 
@@ -14,7 +14,7 @@ export default async function AdminJournalsPage() {
         description="Creating a new journal also needs a Stripe product and price before it can be subscribed to, so it is deliberately not a one-click action here."
       />
 
-      <DataTable head={["Journal", "Code", "Tier", "Status", ""]}>
+      <DataTable head={["Journal", "Code", "Tier", "Status", "Last saved", ""]}>
         {journals.map((j) => (
           <tr key={j.slug}>
             <td className="px-4 py-3">
@@ -41,6 +41,7 @@ export default async function AdminJournalsPage() {
                 {j.published ? "published" : "hidden"}
               </Badge>
             </td>
+            <SavedCell row={j} />
             <td className="px-4 py-3 text-right">
               <Link
                 href={`/journals/${j.slug}`}

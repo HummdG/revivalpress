@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { eq, ne } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/dal";
+import { stamp } from "@/lib/admin/stamp";
 import { afterBookChange } from "@/lib/admin/revalidate";
 import { str, num, bool, parseList, slugifyTitle } from "@/lib/admin/form";
 
@@ -18,7 +19,7 @@ function paymentLink(value: FormDataEntryValue | null) {
 }
 
 export async function createBook(formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const title = str(formData.get("title"));
   const overview = str(formData.get("overview"));
@@ -56,7 +57,7 @@ export async function createBook(formData: FormData) {
       | "available"
       | "forthcoming",
     position: nextPosition,
-    updatedAt: new Date(),
+    ...stamp(me),
   });
 
   afterBookChange(slug);
@@ -64,7 +65,7 @@ export async function createBook(formData: FormData) {
 }
 
 export async function updateBook(slug: string, formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const [current] = await db
     .select()
@@ -95,7 +96,7 @@ export async function updateBook(slug: string, formData: FormData) {
         | "forthcoming",
       featured,
       position: num(formData.get("position")) ?? current.position,
-      updatedAt: new Date(),
+      ...stamp(me),
     })
     .where(eq(schema.books.slug, slug));
 
@@ -112,10 +113,10 @@ export async function updateBook(slug: string, formData: FormData) {
 }
 
 export async function attachBookCover(slug: string, assetId: string) {
-  await requireAdmin();
+  const me = await requireAdmin();
   await db
     .update(schema.books)
-    .set({ coverImageAssetId: assetId, updatedAt: new Date() })
+    .set({ coverImageAssetId: assetId, ...stamp(me) })
     .where(eq(schema.books.slug, slug));
   afterBookChange(slug);
 }

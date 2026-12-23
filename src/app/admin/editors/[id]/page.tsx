@@ -15,6 +15,7 @@ import {
   Select,
   SubmitButton,
   LinkButton,
+  lastSavedOf,
 } from "@/components/admin/ui";
 
 export const metadata = { title: "Edit editor" };
@@ -97,7 +98,7 @@ export default async function EditEditorPage({
             </div>
             <TextArea label="Bio" name="bio" rows={6} defaultValue={editor.bio} />
             <div className="pt-2">
-              <SubmitButton />
+              <SubmitButton lastSaved={lastSavedOf(editor)} />
             </div>
           </form>
         </Card>

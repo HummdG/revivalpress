@@ -272,6 +272,19 @@ export const assets = pgTable(
 // still works) and the new `*AssetId`. Readers prefer the asset and fall back
 // to the path, so nothing has to be re-uploaded for the migration to ship.
 
+/**
+ * Who last saved a row from /admin, and when. `updatedBy` is the admin's
+ * email as plain text, not a foreign key, so the record survives the account
+ * being removed. Null means no admin has saved the row since this column was
+ * added (it came from the import), not that it was never edited.
+ */
+function lastSaved() {
+  return {
+    updatedAt: timestamp("updatedAt", { mode: "date", withTimezone: true }),
+    updatedBy: text("updatedBy"),
+  };
+}
+
 export const journals = pgTable("journal", {
   slug: text("slug").primaryKey(),
   shortCode: text("shortCode").notNull().unique(),
@@ -299,6 +312,7 @@ export const journals = pgTable("journal", {
   updatedAt: timestamp("updatedAt", { mode: "date", withTimezone: true })
     .notNull()
     .defaultNow(),
+  updatedBy: text("updatedBy"),
 });
 
 export const issues = pgTable(
@@ -332,6 +346,7 @@ export const issues = pgTable(
     updatedAt: timestamp("updatedAt", { mode: "date", withTimezone: true })
       .notNull()
       .defaultNow(),
+    updatedBy: text("updatedBy"),
   },
   (i) => [
     uniqueIndex("issue_journal_slug_idx").on(i.journalSlug, i.slug),
@@ -378,6 +393,7 @@ export const articles = pgTable(
     updatedAt: timestamp("updatedAt", { mode: "date", withTimezone: true })
       .notNull()
       .defaultNow(),
+    updatedBy: text("updatedBy"),
   },
   (a) => [
     // The TS slugify has no uniqueness guard; this makes a collision loud.
@@ -416,6 +432,7 @@ export const books = pgTable("book", {
   updatedAt: timestamp("updatedAt", { mode: "date", withTimezone: true })
     .notNull()
     .defaultNow(),
+  updatedBy: text("updatedBy"),
 });
 
 export type EditorRole =
@@ -449,6 +466,7 @@ export const editors = pgTable(
       onDelete: "set null",
     }),
     position: integer("position").notNull().default(0),
+    ...lastSaved(),
   },
   (e) => [
     index("editor_journal_role_position_idx").on(
@@ -475,6 +493,7 @@ export const featuredEditors = pgTable("featured_editor", {
     onDelete: "set null",
   }),
   position: integer("position").notNull().default(0),
+  ...lastSaved(),
 });
 
 // --- Prize ---------------------------------------------------------------
@@ -485,6 +504,7 @@ export const prizeMeta = pgTable("prize_meta", {
   awardedBy: text("awardedBy").notNull(),
   announcedIn: text("announcedIn").notNull(),
   description: jsonb("description").$type<string[]>().notNull().default([]),
+  ...lastSaved(),
 });
 
 export const prizeWinners = pgTable("prize_winner", {
@@ -499,6 +519,7 @@ export const prizeWinners = pgTable("prize_winner", {
     onDelete: "set null",
   }),
   position: integer("position").notNull().default(0),
+  ...lastSaved(),
 });
 
 // --- Site copy and long-form pages ---------------------------------------
@@ -511,11 +532,13 @@ export const siteSettings = pgTable("site_setting", {
   tagline: text("tagline").notNull(),
   mission: jsonb("mission").$type<string[]>().notNull().default([]),
   contactSubmissions: text("contactSubmissions").notNull(),
+  ...lastSaved(),
 });
 
 export const pages = pgTable("page", {
   key: text("key").primaryKey(), // "author-info"
   intro: text("intro").notNull(),
+  ...lastSaved(),
 });
 
 export type PageAttachment = { label: string; url: string };
@@ -538,6 +561,7 @@ export const pageSections = pgTable(
       .notNull()
       .default([]),
     position: integer("position").notNull().default(0),
+    ...lastSaved(),
   },
   (s) => [index("page_section_page_position_idx").on(s.pageKey, s.position)],
 );

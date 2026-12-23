@@ -16,6 +16,7 @@ import {
   Checkbox,
   SubmitButton,
   LinkButton,
+  lastSavedOf,
 } from "@/components/admin/ui";
 
 export const metadata = { title: "Edit book" };
@@ -139,7 +140,7 @@ export default async function EditBookPage({
               hint="Only one book can be featured; selecting this clears the others."
             />
             <div className="pt-2">
-              <SubmitButton />
+              <SubmitButton lastSaved={lastSavedOf(book)} />
             </div>
           </form>
         </Card>

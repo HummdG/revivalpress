@@ -4,11 +4,12 @@ import { and, eq } from "drizzle-orm";
 import { publicUrl } from "@/lib/storage/r2";
 import { db, schema } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/dal";
+import { stamp } from "@/lib/admin/stamp";
 import { afterSiteChange, afterPageChange } from "@/lib/admin/revalidate";
 import { str, num, parseParagraphs } from "@/lib/admin/form";
 
 export async function updateSiteSettings(formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const values = {
     id: "default",
@@ -18,6 +19,7 @@ export async function updateSiteSettings(formData: FormData) {
     tagline: str(formData.get("tagline")) ?? "",
     mission: parseParagraphs(formData.get("mission")),
     contactSubmissions: str(formData.get("contactSubmissions")) ?? "",
+    ...stamp(me),
   };
   if (!values.name || !values.legalName || !values.url || !values.tagline) {
     throw new Error("Name, legal name, URL and tagline are all required.");
@@ -32,15 +34,18 @@ export async function updateSiteSettings(formData: FormData) {
 }
 
 export async function updatePageIntro(key: string, formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const intro = str(formData.get("intro"));
   if (!intro) throw new Error("Intro is required.");
 
   await db
     .insert(schema.pages)
-    .values({ key, intro })
-    .onConflictDoUpdate({ target: schema.pages.key, set: { intro } });
+    .values({ key, intro, ...stamp(me) })
+    .onConflictDoUpdate({
+      target: schema.pages.key,
+      set: { intro, ...stamp(me) },
+    });
 
   afterPageChange(key);
 }
@@ -50,7 +55,7 @@ export async function upsertPageSection(
   sectionId: string | null,
   formData: FormData,
 ) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const heading = str(formData.get("heading"));
   const body = parseParagraphs(formData.get("body"));
@@ -63,6 +68,7 @@ export async function upsertPageSection(
         heading,
         body,
         position: num(formData.get("position")) ?? 0,
+        ...stamp(me),
       })
       .where(eq(schema.pageSections.id, sectionId));
   } else {
@@ -77,6 +83,7 @@ export async function upsertPageSection(
       heading,
       body,
       position: nextPosition,
+      ...stamp(me),
     });
   }
 
@@ -113,7 +120,7 @@ export async function addSectionAttachment(
   assetId: string,
   label: string,
 ) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const section = await sectionOf(key, sectionId);
   const [asset] = await db
     .select()
@@ -138,6 +145,7 @@ export async function addSectionAttachment(
         ...section.attachments,
         { label: name, url: publicUrl(asset.key) },
       ],
+      ...stamp(me),
     })
     .where(eq(schema.pageSections.id, sectionId));
   afterPageChange(key);
@@ -150,7 +158,7 @@ export async function renameSectionAttachment(
   index: number,
   formData: FormData,
 ) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const section = await sectionOf(key, sectionId);
   const label = str(formData.get("label"));
   if (!label || !section.attachments[index]) return;
@@ -160,6 +168,7 @@ export async function renameSectionAttachment(
       attachments: section.attachments.map((a, i) =>
         i === index ? { ...a, label } : a,
       ),
+      ...stamp(me),
     })
     .where(eq(schema.pageSections.id, sectionId));
   afterPageChange(key);
@@ -171,11 +180,14 @@ export async function removeSectionAttachment(
   sectionId: string,
   index: number,
 ) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const section = await sectionOf(key, sectionId);
   await db
     .update(schema.pageSections)
-    .set({ attachments: section.attachments.filter((_, i) => i !== index) })
+    .set({
+      attachments: section.attachments.filter((_, i) => i !== index),
+      ...stamp(me),
+    })
     .where(eq(schema.pageSections.id, sectionId));
   afterPageChange(key, "hard");
 }

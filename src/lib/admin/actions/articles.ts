@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/dal";
+import { stamp } from "@/lib/admin/stamp";
 import { afterArticleChange } from "@/lib/admin/revalidate";
 import {
   str,
@@ -25,7 +26,7 @@ async function takenSlugs(issueId: string, exceptId?: string) {
 }
 
 export async function createArticle(issueId: string, formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const title = str(formData.get("title"));
   if (!title) throw new Error("Title is required.");
@@ -57,7 +58,7 @@ export async function createArticle(issueId: string, formData: FormData) {
     accessLevel: (str(formData.get("accessLevel")) ??
       "subscriber") as AccessLevel,
     position: nextPosition,
-    updatedAt: new Date(),
+    ...stamp(me),
   });
 
   afterArticleChange(issueId);
@@ -65,7 +66,7 @@ export async function createArticle(issueId: string, formData: FormData) {
 }
 
 export async function updateArticle(id: string, formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const [current] = await db
     .select()
@@ -103,7 +104,7 @@ export async function updateArticle(id: string, formData: FormData) {
       type: (str(formData.get("type")) ?? current.type) as ArticleType,
       accessLevel,
       position: num(formData.get("position")) ?? current.position,
-      updatedAt: new Date(),
+      ...stamp(me),
     })
     .where(eq(schema.articles.id, id));
 

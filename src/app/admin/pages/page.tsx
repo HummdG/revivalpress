@@ -10,6 +10,7 @@ import {
   ParagraphsField,
   SubmitButton,
   LinkButton,
+  lastSavedOf,
 } from "@/components/admin/ui";
 
 export const metadata = { title: "Pages" };
@@ -70,7 +71,7 @@ export default async function AdminPagesPage() {
               rows={12}
             />
             <div className="pt-2">
-              <SubmitButton />
+              <SubmitButton lastSaved={lastSavedOf(site)} />
             </div>
           </form>
         </Card>
@@ -85,7 +86,7 @@ export default async function AdminPagesPage() {
               defaultValue={authorInfo?.page.intro}
               required
             />
-            <SubmitButton>Save intro</SubmitButton>
+            <SubmitButton lastSaved={lastSavedOf(authorInfo?.page)}>Save intro</SubmitButton>
           </form>
 
           <div className="mt-8 border-t border-border pt-6">

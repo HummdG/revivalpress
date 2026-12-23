@@ -4,6 +4,7 @@ import { z } from "zod";
 import { and, asc, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/dal";
+import { stamp } from "@/lib/admin/stamp";
 import { afterIssueChange } from "@/lib/admin/revalidate";
 import { warmCover } from "@/lib/admin/warm-cover";
 import { slugifyTitle, uniqueSlug } from "@/lib/admin/form";
@@ -307,7 +308,7 @@ export async function publishIssue(
         pdfSizeKb: asset.sizeBytes ? Math.round(asset.sizeBytes / 1024) : null,
         coverImageAssetId: coverAsset?.id ?? null,
         position: 0,
-        updatedAt: new Date(),
+        ...stamp(session),
       });
       const assets = await tx
         .insert(schema.assets)
@@ -338,7 +339,7 @@ export async function publishIssue(
           accessLevel: row.accessLevel,
           pdfAssetId: assetIdFor.get(uploads[i].key)!,
           position: row.position,
-          updatedAt: new Date(),
+          ...stamp(session),
         })),
       );
     });

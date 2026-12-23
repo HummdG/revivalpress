@@ -3,12 +3,13 @@
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/dal";
+import { stamp } from "@/lib/admin/stamp";
 import { afterJournalChange } from "@/lib/admin/revalidate";
 import { str, num, bool, parseParagraphs } from "@/lib/admin/form";
 import type { SubscriptionTier } from "@/lib/db/schema";
 
 export async function updateJournal(slug: string, formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const [current] = await db
     .select()
@@ -42,7 +43,7 @@ export async function updateJournal(slug: string, formData: FormData) {
       subscriptionTier: (tierValue as SubscriptionTier | null) ?? null,
       published,
       position: num(formData.get("position")) ?? current.position,
-      updatedAt: new Date(),
+      ...stamp(me),
     })
     .where(eq(schema.journals.slug, slug));
 
@@ -51,10 +52,10 @@ export async function updateJournal(slug: string, formData: FormData) {
 }
 
 export async function attachJournalHero(slug: string, assetId: string) {
-  await requireAdmin();
+  const me = await requireAdmin();
   await db
     .update(schema.journals)
-    .set({ heroImageAssetId: assetId, updatedAt: new Date() })
+    .set({ heroImageAssetId: assetId, ...stamp(me) })
     .where(eq(schema.journals.slug, slug));
   afterJournalChange(slug);
 }

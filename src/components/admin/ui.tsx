@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { formatSavedAt } from "@/lib/admin/saved-at";
 
 /**
  * Small shared pieces for the admin screens. Plain Tailwind — the admin is
@@ -214,14 +215,37 @@ export function Checkbox({
   );
 }
 
-export function SubmitButton({ children = "Save" }: { children?: React.ReactNode }) {
+export { SubmitButton } from "./submit-button";
+
+/**
+ * Just the two fields SubmitButton's `lastSaved` needs, so a whole row is
+ * not serialised into the page for the client component.
+ */
+export function lastSavedOf(
+  row: { updatedAt: Date | null; updatedBy: string | null } | undefined,
+) {
+  return row && { updatedAt: row.updatedAt, updatedBy: row.updatedBy };
+}
+
+/** A table cell saying when a row was last saved from /admin, and by whom. */
+export function SavedCell({
+  row,
+}: {
+  row: { updatedAt: Date | null; updatedBy: string | null };
+}) {
   return (
-    <button
-      type="submit"
-      className="inline-flex h-9 items-center rounded-md bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90"
-    >
-      {children}
-    </button>
+    <td className="px-4 py-3 text-xs text-muted-foreground">
+      {row.updatedAt ? (
+        <>
+          <time dateTime={row.updatedAt.toISOString()} className="whitespace-nowrap">
+            {formatSavedAt(row.updatedAt)}
+          </time>
+          {row.updatedBy && <span className="block">{row.updatedBy}</span>}
+        </>
+      ) : (
+        "—"
+      )}
+    </td>
   );
 }
 

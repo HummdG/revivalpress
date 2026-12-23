@@ -20,6 +20,8 @@ import {
   LinkButton,
   DataTable,
   Badge,
+  lastSavedOf,
+  SavedCell,
 } from "@/components/admin/ui";
 
 export const metadata = { title: "Edit issue" };
@@ -103,7 +105,7 @@ export default async function EditIssuePage({
                 hint="Uncheck to hide this issue from the public site."
               />
               <div className="pt-2">
-                <SubmitButton />
+                <SubmitButton lastSaved={lastSavedOf(issue)} />
               </div>
             </form>
           </Card>
@@ -117,7 +119,7 @@ export default async function EditIssuePage({
                 Add article
               </LinkButton>
             </div>
-            <DataTable head={["#", "Title", "Access", ""]}>
+            <DataTable head={["#", "Title", "Access", "Last saved", ""]}>
               {articles.map((a, i) => (
                 <tr key={a.id}>
                   <td className="px-4 py-3 tabular-nums text-muted-foreground">
@@ -139,6 +141,7 @@ export default async function EditIssuePage({
                       {a.accessLevel}
                     </Badge>
                   </td>
+                  <SavedCell row={a} />
                   <td className="px-4 py-3 text-right text-xs text-muted-foreground">
                     /{a.slug}
                   </td>
@@ -147,7 +150,7 @@ export default async function EditIssuePage({
               {articles.length === 0 && (
                 <tr>
                   <td
-                    colSpan={4}
+                    colSpan={5}
                     className="px-4 py-8 text-center text-sm text-muted-foreground"
                   >
                     No table of contents for this issue yet.

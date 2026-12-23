@@ -9,6 +9,7 @@ import {
   Select,
   SubmitButton,
   LinkButton,
+  lastSavedOf,
 } from "@/components/admin/ui";
 
 export const metadata = { title: "Edit article" };
@@ -98,7 +99,7 @@ export default async function EditArticlePage({
             />
 
             <div className="pt-2">
-              <SubmitButton />
+              <SubmitButton lastSaved={lastSavedOf(article)} />
             </div>
           </form>
         </Card>

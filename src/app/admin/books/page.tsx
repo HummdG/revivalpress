@@ -5,6 +5,7 @@ import {
   DataTable,
   Badge,
   LinkButton,
+  SavedCell,
 } from "@/components/admin/ui";
 
 export const metadata = { title: "Books" };
@@ -19,7 +20,7 @@ export default async function AdminBooksPage() {
         action={<LinkButton href="/admin/books/new">New book</LinkButton>}
       />
 
-      <DataTable head={["Title", "Contributors", "Price", "Status", ""]}>
+      <DataTable head={["Title", "Contributors", "Price", "Status", "Last saved", ""]}>
         {rows.map(({ book }) => (
           <tr key={book.slug}>
             <td className="px-4 py-3">
@@ -51,6 +52,7 @@ export default async function AdminBooksPage() {
                 {book.status}
               </Badge>
             </td>
+            <SavedCell row={book} />
             <td className="px-4 py-3 text-right">
               <Link
                 href={`/books/${book.slug}`}
@@ -64,7 +66,7 @@ export default async function AdminBooksPage() {
         {rows.length === 0 && (
           <tr>
             <td
-              colSpan={5}
+              colSpan={6}
               className="px-4 py-8 text-center text-sm text-muted-foreground"
             >
               No books yet.

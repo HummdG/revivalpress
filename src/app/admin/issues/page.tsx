@@ -6,6 +6,7 @@ import {
   DataTable,
   Badge,
   LinkButton,
+  SavedCell,
 } from "@/components/admin/ui";
 
 export const metadata = { title: "Issues" };
@@ -47,7 +48,7 @@ export default async function AdminIssuesPage({
       />
       </div>
 
-      <DataTable head={["Issue", "Journal", "Year", "PDF", "Status", ""]}>
+      <DataTable head={["Issue", "Journal", "Year", "PDF", "Status", "Last saved", ""]}>
         {rows.map(({ issue, journalShortCode, pdfStatus }) => (
           <tr key={issue.id}>
             <td className="px-4 py-3">
@@ -83,6 +84,7 @@ export default async function AdminIssuesPage({
                 {issue.available ? "published" : "hidden"}
               </Badge>
             </td>
+            <SavedCell row={issue} />
             <td className="px-4 py-3 text-right">
               <Link
                 href={`/journals/${issue.journalSlug}/issues/${issue.slug}`}
@@ -96,7 +98,7 @@ export default async function AdminIssuesPage({
         {rows.length === 0 && (
           <tr>
             <td
-              colSpan={6}
+              colSpan={7}
               className="px-4 py-8 text-center text-sm text-muted-foreground"
             >
               No issues yet. Import one from a PDF to get started.

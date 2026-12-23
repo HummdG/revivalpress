@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/dal";
+import { stamp } from "@/lib/admin/stamp";
 import { afterIssueChange } from "@/lib/admin/revalidate";
 import { warmCover } from "@/lib/admin/warm-cover";
 import { str, num, bool } from "@/lib/admin/form";
@@ -19,7 +20,7 @@ function slugFor(volume: number, issue: number) {
 }
 
 export async function createIssue(formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const journalSlug = str(formData.get("journalSlug"));
   const volume = num(formData.get("volume"));
@@ -60,7 +61,7 @@ export async function createIssue(formData: FormData) {
     themeBlurb: str(formData.get("themeBlurb")),
     available: bool(formData.get("available")),
     position: 0,
-    updatedAt: new Date(),
+    ...stamp(me),
   });
 
   afterIssueChange(journalSlug, id);
@@ -68,7 +69,7 @@ export async function createIssue(formData: FormData) {
 }
 
 export async function updateIssue(id: string, formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const [current] = await db
     .select()
@@ -93,7 +94,7 @@ export async function updateIssue(id: string, formData: FormData) {
       title: str(formData.get("title")),
       themeBlurb: str(formData.get("themeBlurb")),
       available: bool(formData.get("available")),
-      updatedAt: new Date(),
+      ...stamp(me),
     })
     .where(eq(schema.issues.id, id));
 
@@ -103,7 +104,7 @@ export async function updateIssue(id: string, formData: FormData) {
 }
 
 export async function attachIssuePdf(issueId: string, assetId: string) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const [current] = await db
     .select({ journalSlug: schema.issues.journalSlug })
@@ -129,7 +130,7 @@ export async function attachIssuePdf(issueId: string, assetId: string) {
     .set({
       pdfAssetId: assetId,
       pdfSizeKb: asset.size ? Math.round(asset.size / 1024) : null,
-      updatedAt: new Date(),
+      ...stamp(me),
     })
     .where(eq(schema.issues.id, issueId));
 
@@ -137,7 +138,7 @@ export async function attachIssuePdf(issueId: string, assetId: string) {
 }
 
 export async function attachIssueCover(issueId: string, assetId: string) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const [current] = await db
     .select({ journalSlug: schema.issues.journalSlug })
@@ -148,7 +149,7 @@ export async function attachIssueCover(issueId: string, assetId: string) {
 
   await db
     .update(schema.issues)
-    .set({ coverImageAssetId: assetId, updatedAt: new Date() })
+    .set({ coverImageAssetId: assetId, ...stamp(me) })
     .where(eq(schema.issues.id, issueId));
 
   const [cover] = await db
@@ -162,7 +163,7 @@ export async function attachIssueCover(issueId: string, assetId: string) {
 }
 
 export async function detachIssuePdf(issueId: string) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const [current] = await db
     .select({ journalSlug: schema.issues.journalSlug })
@@ -173,7 +174,7 @@ export async function detachIssuePdf(issueId: string) {
 
   await db
     .update(schema.issues)
-    .set({ pdfAssetId: null, pdfSizeKb: null, updatedAt: new Date() })
+    .set({ pdfAssetId: null, pdfSizeKb: null, ...stamp(me) })
     .where(eq(schema.issues.id, issueId));
 
   // Hard: the download button must stop appearing immediately.

@@ -14,6 +14,7 @@ import {
   Checkbox,
   SubmitButton,
   LinkButton,
+  lastSavedOf,
 } from "@/components/admin/ui";
 
 export const metadata = { title: "Edit journal" };
@@ -147,7 +148,7 @@ export default async function EditJournalPage({
               hint="Unchecking removes the journal from listings."
             />
             <div className="pt-2">
-              <SubmitButton />
+              <SubmitButton lastSaved={lastSavedOf(journal)} />
             </div>
           </form>
         </Card>

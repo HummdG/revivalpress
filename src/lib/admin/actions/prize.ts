@@ -3,11 +3,12 @@
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/dal";
+import { stamp } from "@/lib/admin/stamp";
 import { afterPrizeChange } from "@/lib/admin/revalidate";
 import { str, num, parseList, parseParagraphs } from "@/lib/admin/form";
 
 export async function updatePrizeMeta(formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const values = {
     id: "default",
@@ -15,6 +16,7 @@ export async function updatePrizeMeta(formData: FormData) {
     awardedBy: str(formData.get("awardedBy")) ?? "",
     announcedIn: str(formData.get("announcedIn")) ?? "",
     description: parseParagraphs(formData.get("description")),
+    ...stamp(me),
   };
   if (!values.name || !values.awardedBy || !values.announcedIn) {
     throw new Error("Name, awarded by and announced in are all required.");
@@ -29,7 +31,7 @@ export async function updatePrizeMeta(formData: FormData) {
 }
 
 export async function createPrizeWinner(formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const year = num(formData.get("year"));
   const articleTitle = str(formData.get("articleTitle"));
@@ -47,13 +49,14 @@ export async function createPrizeWinner(formData: FormData) {
     // "Read the article" link can never point at a slug that no longer exists.
     articleId: str(formData.get("articleId")),
     position: 0,
+    ...stamp(me),
   });
 
   afterPrizeChange();
 }
 
 export async function updatePrizeWinner(id: string, formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
 
   const [current] = await db
     .select()
@@ -70,6 +73,7 @@ export async function updatePrizeWinner(id: string, formData: FormData) {
       articleTitle: str(formData.get("articleTitle")) ?? current.articleTitle,
       citation: str(formData.get("citation")) ?? current.citation,
       articleId: str(formData.get("articleId")),
+      ...stamp(me),
     })
     .where(eq(schema.prizeWinners.id, id));
 

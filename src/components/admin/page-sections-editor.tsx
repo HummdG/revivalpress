@@ -6,7 +6,7 @@ import {
 } from "@/lib/admin/actions/pages";
 import { SectionAttachmentUpload } from "@/components/admin/section-attachment-upload";
 import type { PageAttachment } from "@/lib/db/schema";
-import { Field, ParagraphsField, SubmitButton } from "@/components/admin/ui";
+import { Field, ParagraphsField, SubmitButton, lastSavedOf } from "@/components/admin/ui";
 
 type Section = {
   id: string;
@@ -14,6 +14,8 @@ type Section = {
   body: string[];
   position: number;
   attachments: PageAttachment[];
+  updatedAt: Date | null;
+  updatedBy: string | null;
 };
 
 /** Edit, reorder, add and remove the sections of one long-form page. */
@@ -55,7 +57,7 @@ export function PageSectionsEditor({
                 rows={8}
                 hint={bodyHint}
               />
-              <SubmitButton />
+              <SubmitButton lastSaved={lastSavedOf(s)} />
             </form>
             {withAttachments && (
               <div className="mt-5 space-y-3 border-t border-border pt-4">
