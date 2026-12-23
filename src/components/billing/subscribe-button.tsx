@@ -48,7 +48,7 @@ export function SubscribeButton({
   }
 
   const baseClass =
-    "inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-medium transition";
+    "inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold transition";
 
   const variantClass =
     variant === "primary"

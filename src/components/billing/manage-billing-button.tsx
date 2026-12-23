@@ -36,7 +36,7 @@ export function ManageBillingButton() {
         type="button"
         onClick={go}
         disabled={pending}
-        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-border-strong px-5 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted disabled:opacity-50"
+        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-border-strong px-5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted disabled:opacity-50"
         style={{ fontFamily: "var(--font-sans)" }}
       >
         {pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

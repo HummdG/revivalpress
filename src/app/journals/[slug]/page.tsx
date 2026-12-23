@@ -45,9 +45,9 @@ export async function generateMetadata({
 const SECTIONS = [
   { id: "about", label: "About" },
   { id: "access", label: "Access" },
-  { id: "editorial", label: "Editorial team" },
   { id: "current-issue", label: "Current issue" },
   { id: "archive", label: "Archive" },
+  { id: "editorial", label: "Editorial team" },
   { id: "submissions", label: "Submissions" },
 ] as const;
 
@@ -212,7 +212,7 @@ export default async function JournalPage({
             <a
               key={s.id}
               href={`#${s.id}`}
-              className="group relative whitespace-nowrap text-foreground/70 transition-colors hover:text-foreground"
+              className="group relative whitespace-nowrap font-semibold text-foreground/70 transition-colors hover:text-foreground"
               style={{ fontFamily: "var(--font-sans)" }}
             >
               {s.label}
@@ -333,7 +333,7 @@ export default async function JournalPage({
                 </p>
                 <Link
                   href={o.href}
-                  className="mt-5 inline-flex h-10 items-center rounded-full border border-border-strong px-5 text-sm font-medium transition-colors hover:bg-surface-muted"
+                  className="mt-5 inline-flex h-10 items-center rounded-full border border-border-strong px-5 text-sm font-semibold transition-colors hover:bg-surface-muted"
                   style={{ fontFamily: "var(--font-sans)" }}
                 >
                   {o.cta}
@@ -341,69 +341,6 @@ export default async function JournalPage({
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      {/* ---------- Editorial team ---------- */}
-      <section
-        id="editorial"
-        className="scroll-mt-32 border-b border-border bg-[var(--surface-muted)]"
-      >
-        <div className="container-wide py-20">
-          <SectionHeader
-            eyebrow={`The team behind ${journal.shortCode}`}
-            title="Editorial team"
-          />
-
-          <div className="mt-14 space-y-14">
-            {EDITOR_ROLE_ORDER.map((role) => {
-              const members = teamByRole[role];
-              if (!members || members.length === 0) return null;
-              return (
-                <div key={role}>
-                  <div className="mb-6 flex items-center gap-4">
-                    <h3
-                      className="text-[10px] font-medium uppercase tracking-[0.24em] text-foreground/85"
-                      style={{ fontFamily: "var(--font-sans)" }}
-                    >
-                      {EDITOR_ROLE_LABEL_PLURAL[role]}
-                    </h3>
-                    <span
-                      aria-hidden
-                      className="h-px flex-1 bg-border-strong/60"
-                    />
-                    <span
-                      className="text-[10px] tabular-nums uppercase tracking-[0.18em] text-muted-foreground"
-                      style={{ fontFamily: "var(--font-sans)" }}
-                    >
-                      {String(members.length).padStart(2, "0")}
-                    </span>
-                  </div>
-                  <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {members.map((e) => (
-                      <li key={e.id} className="group">
-                        <p
-                          className="text-base leading-tight text-foreground"
-                          style={{ fontFamily: "var(--font-display)" }}
-                        >
-                          {e.honorific ? `${e.honorific} ` : ""}
-                          {e.name}
-                        </p>
-                        <p
-                          className="mt-1.5 text-[13px] leading-snug text-muted-foreground"
-                          style={{ fontFamily: "var(--font-sans)" }}
-                        >
-                          {e.title ? `${e.title}, ` : ""}
-                          {e.affiliation}
-                          {e.country ? `, ${e.country}` : ""}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
         </div>
       </section>
 
@@ -474,7 +411,7 @@ export default async function JournalPage({
                   </p>
                   <Link
                     href={`/journals/${journal.slug}/issues/${latest.slug}`}
-                    className="group inline-flex items-center gap-2 text-sm"
+                    className="group inline-flex items-center gap-2 text-sm font-semibold"
                     style={{ fontFamily: "var(--font-sans)" }}
                   >
                     <span className="border-b border-foreground pb-0.5 transition-colors group-hover:border-[var(--accent)] group-hover:text-[var(--primary)]">
@@ -488,7 +425,10 @@ export default async function JournalPage({
                   <ol className="mt-8 divide-y divide-border border-y border-border">
                     {latestArticles.map((a, i) => (
                       <li key={a.id}>
-                        <div className="grid grid-cols-12 items-baseline gap-4 py-5 transition-colors hover:bg-[var(--surface-muted)] -mx-3 px-3">
+                        <Link
+                          href={`/journals/${journal.slug}/issues/${latest.slug}/articles/${a.slug}`}
+                          className="group grid grid-cols-12 items-baseline gap-4 py-5 transition-colors hover:bg-[var(--surface-muted)] -mx-3 px-3"
+                        >
                           <span
                             className="col-span-1 text-[11px] tabular-nums uppercase tracking-[0.18em] text-muted-foreground"
                             style={{ fontFamily: "var(--font-sans)" }}
@@ -497,7 +437,7 @@ export default async function JournalPage({
                           </span>
                           <div className="col-span-11 md:col-span-9">
                             <p
-                              className="text-base leading-snug text-foreground md:text-[1.0625rem]"
+                              className="text-base leading-snug text-foreground transition-colors group-hover:text-[var(--primary)] md:text-[1.0625rem]"
                               style={{ fontFamily: "var(--font-display)" }}
                             >
                               {italicizeArabic(a.title)}
@@ -527,7 +467,7 @@ export default async function JournalPage({
                               </span>
                             )}
                           </div>
-                        </div>
+                        </Link>
                       </li>
                     ))}
                   </ol>
@@ -547,7 +487,7 @@ export default async function JournalPage({
 
       {/* ---------- Archive ---------- */}
       {rest.length > 0 && (
-        <section id="archive" className="scroll-mt-32 border-b border-border">
+        <section id="archive" className="scroll-mt-32 border-b border-border bg-[var(--surface-muted)]">
           <div className="container-wide py-20">
             <SectionHeader eyebrow="Archive" title="Past issues" />
 
@@ -602,6 +542,69 @@ export default async function JournalPage({
           </div>
         </section>
       )}
+
+      {/* ---------- Editorial team ---------- */}
+      <section
+        id="editorial"
+        className="scroll-mt-32 border-b border-border"
+      >
+        <div className="container-wide py-20">
+          <SectionHeader
+            eyebrow={`The team behind ${journal.shortCode}`}
+            title="Editorial team"
+          />
+
+          <div className="mt-14 space-y-14">
+            {EDITOR_ROLE_ORDER.map((role) => {
+              const members = teamByRole[role];
+              if (!members || members.length === 0) return null;
+              return (
+                <div key={role}>
+                  <div className="mb-6 flex items-center gap-4">
+                    <h3
+                      className="text-[10px] font-medium uppercase tracking-[0.24em] text-foreground/85"
+                      style={{ fontFamily: "var(--font-sans)" }}
+                    >
+                      {EDITOR_ROLE_LABEL_PLURAL[role]}
+                    </h3>
+                    <span
+                      aria-hidden
+                      className="h-px flex-1 bg-border-strong/60"
+                    />
+                    <span
+                      className="text-[10px] tabular-nums uppercase tracking-[0.18em] text-muted-foreground"
+                      style={{ fontFamily: "var(--font-sans)" }}
+                    >
+                      {String(members.length).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {members.map((e) => (
+                      <li key={e.id} className="group">
+                        <p
+                          className="text-base leading-tight text-foreground"
+                          style={{ fontFamily: "var(--font-display)" }}
+                        >
+                          {e.honorific ? `${e.honorific} ` : ""}
+                          {e.name}
+                        </p>
+                        <p
+                          className="mt-1.5 text-[13px] leading-snug text-muted-foreground"
+                          style={{ fontFamily: "var(--font-sans)" }}
+                        >
+                          {e.title ? `${e.title}, ` : ""}
+                          {e.affiliation}
+                          {e.country ? `, ${e.country}` : ""}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       {/* ---------- Submissions ---------- */}
       <section
@@ -658,7 +661,7 @@ export default async function JournalPage({
             >
               <Link
                 href={GUIDELINES_PAGE}
-                className="group inline-flex items-center gap-2 text-sm font-medium text-foreground"
+                className="group inline-flex items-center gap-2 text-sm font-semibold text-foreground"
               >
                 <span className="border-b border-foreground pb-0.5 transition-colors group-hover:border-[var(--accent)] group-hover:text-[var(--primary)]">
                   Submission guide

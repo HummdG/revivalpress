@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { getBooks } from "@/lib/content";
+import { getBooks, getSite } from "@/lib/content";
 import { EditorialTeamSection } from "@/components/editorial-team-section";
 
 export const metadata = {
@@ -11,7 +11,7 @@ export const metadata = {
 };
 
 export default async function BooksPage() {
-  const books = await getBooks();
+  const [books, site] = await Promise.all([getBooks(), getSite()]);
   return (
     <>
       <section className="border-b border-border">
@@ -143,6 +143,17 @@ export default async function BooksPage() {
               </li>
             ))}
           </ul>
+
+          {/* Same paragraph as the homepage hero: the first line of the
+              mission, edited under Site settings in admin. */}
+          {site.mission[0] && (
+            <p
+              className="pt-16 max-w-3xl text-lg leading-relaxed text-muted-foreground"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              {site.mission[0]}
+            </p>
+          )}
         </div>
       </section>
 

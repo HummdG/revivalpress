@@ -47,7 +47,7 @@ export function MobileNav({ items }: { items: Item[] }) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="py-3 text-xl border-b border-border last:border-0 text-foreground transition-colors hover:text-primary"
+                className="py-3 text-xl font-semibold border-b border-border last:border-0 text-foreground transition-colors hover:text-primary"
                 style={{ fontFamily: "var(--font-display)" }}
               >
                 {item.label}

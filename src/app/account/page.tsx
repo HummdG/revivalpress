@@ -107,7 +107,7 @@ export default async function AccountPage({
                 sp.subscribe &&
                   `/account?subscribe=${encodeURIComponent(sp.subscribe)}`,
               )}
-              className="mt-8 inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-medium text-background hover:opacity-90"
+              className="mt-8 inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-semibold text-background hover:opacity-90"
               style={{ fontFamily: "var(--font-sans)" }}
             >
               Sign in
@@ -281,7 +281,7 @@ export default async function AccountPage({
                 {user?.role === "admin" && (
                   <Link
                     href="/admin"
-                    className="mt-6 inline-flex h-11 items-center rounded-full bg-foreground px-6 text-sm font-medium text-background hover:opacity-90"
+                    className="mt-6 inline-flex h-11 items-center rounded-full bg-foreground px-6 text-sm font-semibold text-background hover:opacity-90"
                     style={{ fontFamily: "var(--font-sans)" }}
                   >
                     Open admin dashboard
@@ -323,7 +323,7 @@ export default async function AccountPage({
                       {item.downloadHref && (
                         <a
                           href={item.downloadHref}
-                          className="inline-flex h-9 shrink-0 items-center rounded-full border border-border-strong px-4 text-sm transition-colors hover:bg-surface-muted"
+                          className="inline-flex h-9 shrink-0 items-center rounded-full border border-border-strong px-4 text-sm font-semibold transition-colors hover:bg-surface-muted"
                           style={{ fontFamily: "var(--font-sans)" }}
                         >
                           Download PDF

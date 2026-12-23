@@ -63,13 +63,13 @@ export default function GlobalError({
           <button
             type="button"
             onClick={reset}
-            className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-medium text-background hover:opacity-90"
+            className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-semibold text-background hover:opacity-90"
           >
             Try again
           </button>
           <Link
             href="/"
-            className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-medium hover:bg-surface-muted"
+            className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-semibold hover:bg-surface-muted"
           >
             Home
           </Link>

@@ -109,7 +109,7 @@ export default async function JournalGuidelinesPage() {
                       href={a.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-11 items-center gap-2 rounded-full border border-border-strong px-5 text-sm font-medium text-foreground no-underline transition-colors hover:bg-surface-muted"
+                      className="inline-flex h-11 items-center gap-2 rounded-full border border-border-strong px-5 text-sm font-semibold text-foreground no-underline transition-colors hover:bg-surface-muted"
                       style={{ fontFamily: "var(--font-sans)" }}
                     >
                       <FileText className="h-4 w-4" />

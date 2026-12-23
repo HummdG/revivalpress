@@ -162,7 +162,7 @@ export default async function JournalsPage() {
                     <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-border pt-6 text-sm">
                       <Link
                         href={`/journals/${j.slug}`}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground px-5 font-medium text-background transition-opacity hover:opacity-90"
+                        className="inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground px-5 font-semibold text-background transition-opacity hover:opacity-90"
                       >
                         Visit the journal
                         <ArrowUpRight className="h-4 w-4" />

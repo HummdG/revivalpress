@@ -6,8 +6,22 @@ type BuyOption = {
   itemType: "article" | "issue";
   itemId: string;
   label: string;
+  /** Already formatted, e.g. "£20.00". */
+  price: string;
 };
 
+const primary =
+  "inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-opacity hover:opacity-90";
+
+/**
+ * Shown on a subscriber-only article to anyone who cannot read it yet.
+ *
+ * Signed out: one way forward, signing in, since every purchase belongs to
+ * an account. The options are listed so the price is no surprise.
+ * Signed in: the ways to get access — subscribe to the journal, or buy the
+ * article or its issue outright. Access itself is granted by the Stripe
+ * webhook, never by anything on this page.
+ */
 export function AccessGate({
   journalShortCode,
   journalTitle,
@@ -31,7 +45,7 @@ export function AccessGate({
 }) {
   const subscribeHref = `/account?subscribe=${journalSlug}`;
   const signInHref = `/sign-in?next=${encodeURIComponent(returnTo)}`;
-  const showBuy = stripeReady && buyOptions.length > 0;
+  const buyable = stripeReady ? buyOptions : [];
 
   return (
     <div className="rounded-2xl border-2 border-accent/30 bg-surface p-8 md:p-10">
@@ -42,62 +56,94 @@ export function AccessGate({
         <Lock className="h-3 w-3" />
         Subscribers only
       </span>
-      <h2
-        className="mt-5 text-2xl md:text-3xl leading-tight tracking-tight"
-        style={{ fontFamily: "var(--font-display)" }}
-      >
-        Continue reading with a {journalShortCode} subscription.
-      </h2>
-      <p
-        className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground"
-        style={{ fontFamily: "var(--font-serif)" }}
-      >
-        A yearly subscription to {journalTitle} is {subscriptionPrice} and
-        includes every issue and article PDF.
-      </p>
-      <div
-        className="mt-7 flex flex-wrap gap-3"
-        style={{ fontFamily: "var(--font-sans)" }}
-      >
-        <Link
-          href={subscribeHref}
-          className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90"
-        >
-          Subscribe ({subscriptionPrice} a year)
-        </Link>
-        {!signedIn && (
-          <Link
-            href={signInHref}
-            className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
-          >
-            Sign in
-          </Link>
-        )}
-      </div>
 
-      {showBuy && (
-        <div className="mt-8 border-t border-border pt-7">
+      {signedIn ? (
+        <>
+          <h2
+            className="mt-5 text-2xl md:text-3xl leading-tight tracking-tight"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            Your account does not include this article yet.
+          </h2>
           <p
-            className="text-sm text-muted-foreground"
+            className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground"
             style={{ fontFamily: "var(--font-serif)" }}
           >
-            Not ready to subscribe? Buy this outright instead — a one-off
-            payment, yours permanently.
+            Subscribe to {journalTitle} for {subscriptionPrice} a year to read
+            every issue and article, or buy just this one.
           </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            {buyOptions.map((opt, i) => (
+          <div
+            className="mt-7 flex flex-wrap items-start gap-3"
+            style={{ fontFamily: "var(--font-sans)" }}
+          >
+            <Link href={subscribeHref} className={primary}>
+              Subscribe to {journalShortCode} ({subscriptionPrice} a year)
+            </Link>
+            {buyable.map((opt) => (
               <BuyButton
                 key={`${opt.itemType}-${opt.itemId}`}
                 itemType={opt.itemType}
                 itemId={opt.itemId}
                 label={opt.label}
                 returnTo={returnTo}
-                signedIn={signedIn}
-                variant={i === 0 ? "primary" : "secondary"}
+                signedIn
+                variant="secondary"
               />
             ))}
           </div>
-        </div>
+          {buyable.length > 0 && (
+            <p
+              className="mt-5 text-sm text-muted-foreground"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              A one-off purchase is yours permanently. Buying the full issue
+              includes this article; buying the article does not include the
+              rest of the issue.
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <h2
+            className="mt-5 text-2xl md:text-3xl leading-tight tracking-tight"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            Sign in to read or buy this article.
+          </h2>
+          <p
+            className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground"
+            style={{ fontFamily: "var(--font-serif)" }}
+          >
+            Purchases are kept in your account, so you can download them
+            again at any time. If you already subscribe, signing in unlocks
+            this article.
+          </p>
+          <ul
+            className="mt-5 space-y-1.5 text-sm text-foreground"
+            style={{ fontFamily: "var(--font-sans)" }}
+          >
+            <li>
+              {journalShortCode} subscription, every issue:{" "}
+              <span className="font-semibold">{subscriptionPrice} a year</span>
+            </li>
+            {buyable.map((opt) => (
+              <li key={`${opt.itemType}-${opt.itemId}`}>
+                {opt.itemType === "article"
+                  ? "This article as a PDF"
+                  : "The full issue as a PDF"}
+                : <span className="font-semibold">{opt.price}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-7" style={{ fontFamily: "var(--font-sans)" }}>
+            <Link href={signInHref} className={primary}>
+              Sign in to purchase
+            </Link>
+            <p className="mt-3 text-xs text-muted-foreground">
+              New here? Signing in with your email creates your account.
+            </p>
+          </div>
+        </>
       )}
     </div>
   );

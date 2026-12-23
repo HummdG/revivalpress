@@ -42,7 +42,7 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="text-[15px] text-foreground/85 transition-colors hover:text-foreground"
+              className="text-[15px] font-semibold text-foreground/85 transition-colors hover:text-foreground"
             >
               {item.label}
             </Link>
@@ -53,21 +53,17 @@ export function SiteHeader() {
           className="hidden md:flex items-center gap-3"
           style={{ fontFamily: "var(--font-sans)" }}
         >
+          {/* /sign-in sends anyone already signed in straight on to their
+              account (or admin), so one static link serves everyone. */}
           <Link
-            href="/account"
-            className="text-[15px] text-foreground/85 transition-colors hover:text-foreground"
+            href="/sign-in"
+            className="rounded-full bg-foreground px-5 py-2.5 text-[15px] font-semibold text-background transition-opacity hover:opacity-90"
           >
-            Account
-          </Link>
-          <Link
-            href="/journals"
-            className="rounded-full bg-foreground px-5 py-2.5 text-[15px] font-medium text-background transition-opacity hover:opacity-90"
-          >
-            Browse journals
+            Log in
           </Link>
         </div>
 
-        <MobileNav items={[...nav, { href: "/account", label: "Account" }]} />
+        <MobileNav items={[...nav, { href: "/sign-in", label: "Log in" }]} />
       </div>
     </header>
   );

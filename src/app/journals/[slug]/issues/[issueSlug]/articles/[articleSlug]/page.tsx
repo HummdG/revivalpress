@@ -148,7 +148,7 @@ export default async function ArticlePage({
                 {article.hasPdf && (
                   <a
                     href={`${returnTo}/download`}
-                    className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                    className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-opacity hover:opacity-90"
                     style={{ fontFamily: "var(--font-sans)" }}
                   >
                     Download this article
@@ -158,7 +158,7 @@ export default async function ArticlePage({
                 {issue.hasPdf && access.via !== "purchase" && (
                   <a
                     href={`/journals/${journal.slug}/issues/${iSlug}/download`}
-                    className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
+                    className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
                     style={{ fontFamily: "var(--font-sans)" }}
                   >
                     Open full issue PDF
@@ -176,17 +176,24 @@ export default async function ArticlePage({
               signedIn={Boolean(session)}
               stripeReady={stripeReady}
               buyOptions={[
-                {
-                  itemType: "article",
-                  itemId: article.id,
-                  label: `Buy Article PDF (${formatPrice(PRICES.article)})`,
-                },
+                // Only what can actually be delivered: no PDF, nothing to sell.
+                ...(article.hasPdf
+                  ? [
+                      {
+                        itemType: "article" as const,
+                        itemId: article.id,
+                        label: `Buy this article (${formatPrice(PRICES.article)})`,
+                        price: formatPrice(PRICES.article),
+                      },
+                    ]
+                  : []),
                 ...(issue.hasPdf
                   ? [
                       {
                         itemType: "issue" as const,
                         itemId: issue.id,
-                        label: `Buy Full Issue (${formatPrice(PRICES.issue)})`,
+                        label: `Buy the full issue (${formatPrice(PRICES.issue)})`,
+                        price: formatPrice(PRICES.issue),
                       },
                     ]
                   : []),

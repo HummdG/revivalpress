@@ -60,14 +60,14 @@ export default async function HomePage() {
               >
                 <Link
                   href="/author-info"
-                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-opacity hover:opacity-90"
                 >
                   Submit a manuscript
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/journals"
-                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-border-strong px-6 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
+                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-border-strong px-6 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
                 >
                   Browse the journals
                   <ArrowUpRight className="h-4 w-4" />

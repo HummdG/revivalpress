@@ -94,7 +94,7 @@ export function EmailLinkForm({
       <button
         type="submit"
         disabled={pending}
-        className="block w-full h-12 rounded-full border border-border-strong text-sm font-medium transition-colors hover:bg-surface-muted disabled:opacity-60"
+        className="block w-full h-12 rounded-full border border-border-strong text-sm font-semibold transition-colors hover:bg-surface-muted disabled:opacity-60"
       >
         {pending ? "Please wait…" : label}
       </button>

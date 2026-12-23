@@ -40,7 +40,7 @@ export default async function AuthorInfoPage() {
             >
               <a
                 href="mailto:a.a.ghouri@outlook.com?subject=Manuscript%20submission"
-                className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-opacity hover:opacity-90"
               >
                 Email your submission
               </a>

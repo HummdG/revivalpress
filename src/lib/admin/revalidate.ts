@@ -27,6 +27,7 @@ function bump(tag: string, mode: RevalidateMode) {
 export function afterSiteChange(mode: RevalidateMode = "soft") {
   bump(tags.site(), mode);
   revalidatePath("/");
+  revalidatePath("/books"); // shows the first mission paragraph
 }
 
 export function afterJournalChange(slug: string, mode: RevalidateMode = "soft") {

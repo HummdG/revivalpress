@@ -255,7 +255,7 @@ export default async function BookPage({
               {book.buyUrl && book.status === "available" && (
                 <a
                   href={book.buyUrl}
-                  className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                  className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-opacity hover:opacity-90"
                 >
                   {book.pricePounds !== undefined
                     ? `Buy (£${book.pricePounds.toFixed(2)})`
@@ -264,13 +264,13 @@ export default async function BookPage({
               )}
               <a
                 href="mailto:a.a.ghouri@outlook.com?subject=Book%20enquiry"
-                className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
               >
                 Enquire
               </a>
               <Link
                 href="/books"
-                className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
               >
                 Back to books
               </Link>

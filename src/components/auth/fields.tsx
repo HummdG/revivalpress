@@ -32,7 +32,7 @@ export function AuthSubmit({
     <button
       type="submit"
       disabled={pending}
-      className="block w-full h-12 rounded-full bg-foreground text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-60"
+      className="block w-full h-12 rounded-full bg-foreground text-sm font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-60"
     >
       {pending ? "Please wait…" : children}
     </button>

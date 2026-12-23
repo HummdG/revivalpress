@@ -29,19 +29,19 @@ export default function NotFound() {
         >
           <Link
             href="/"
-            className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-medium text-background hover:opacity-90"
+            className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-semibold text-background hover:opacity-90"
           >
             Home
           </Link>
           <Link
             href="/journals"
-            className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-medium hover:bg-surface-muted"
+            className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-semibold hover:bg-surface-muted"
           >
             Journals
           </Link>
           <Link
             href="/books"
-            className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-medium hover:bg-surface-muted"
+            className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-semibold hover:bg-surface-muted"
           >
             Books
           </Link>
