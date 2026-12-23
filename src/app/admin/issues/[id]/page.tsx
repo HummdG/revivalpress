@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FileText } from "lucide-react";
-import { getIssueRow, listArticlesForIssue } from "@/lib/admin/queries";
+import { Download, FileText } from "lucide-react";
+import {
+  getIssueRow,
+  listArticlePdfsForIssue,
+  listArticlesForIssue,
+} from "@/lib/admin/queries";
 import {
   updateIssue,
   attachIssuePdf,
@@ -34,7 +38,13 @@ export default async function EditIssuePage({
   if (!row) notFound();
 
   const { issue, pdfStatus, pdfSize, pdfFilename } = row;
-  const articles = await listArticlesForIssue(id);
+  const [articles, articlePdfs] = await Promise.all([
+    listArticlesForIssue(id),
+    listArticlePdfsForIssue(id),
+  ]);
+  const articlePdfCount = articlePdfs.filter(
+    (a) => a.pdfStatus === "ready",
+  ).length;
 
   // Bound server actions: the uploader only knows the assetId, the binding
   // supplies which row it belongs to.
@@ -203,6 +213,32 @@ export default async function EditIssuePage({
               Stored in the private bucket. Only subscribers with the right
               tier can download it, through a link that expires after a minute.
             </p>
+          </Card>
+
+          <Card>
+            <h2 className="mb-4 text-sm font-semibold">Article PDFs</h2>
+            {articlePdfCount > 0 ? (
+              <>
+                {/* A plain link: next/link would try to prefetch the file. */}
+                <a
+                  href={`/admin/issues/${id}/articles-zip`}
+                  download
+                  className="inline-flex h-9 items-center gap-2 rounded-md border border-border-strong px-3 text-sm transition-colors hover:bg-surface-muted"
+                >
+                  <Download className="h-4 w-4" />
+                  Download all as zip
+                </a>
+                <p className="mt-3 text-xs text-muted-foreground">
+                  {articlePdfCount === articles.length
+                    ? "One PDF for each article in this issue."
+                    : `${articlePdfCount} of ${articles.length} articles have a PDF. The others are left out of the zip.`}
+                </p>
+              </>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                None of this issue&apos;s articles have a PDF yet.
+              </p>
+            )}
           </Card>
 
           <Card>

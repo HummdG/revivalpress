@@ -101,6 +101,20 @@ export function listArticlesForIssue(issueId: string) {
     .orderBy(asc(schema.articles.position));
 }
 
+/** Each article's stored PDF, in issue order. Null key where it has none. */
+export function listArticlePdfsForIssue(issueId: string) {
+  return db
+    .select({
+      slug: schema.articles.slug,
+      pdfKey: schema.assets.key,
+      pdfStatus: schema.assets.status,
+    })
+    .from(schema.articles)
+    .leftJoin(schema.assets, eq(schema.articles.pdfAssetId, schema.assets.id))
+    .where(eq(schema.articles.issueId, issueId))
+    .orderBy(asc(schema.articles.position));
+}
+
 export async function getArticleRow(id: string) {
   const [row] = await db
     .select()
