@@ -29,6 +29,7 @@ const NAV = [
   { href: "/admin/editors", label: "Editors" },
   { href: "/admin/prize", label: "Prize" },
   { href: "/admin/pages", label: "Pages" },
+  { href: "/admin/guidelines", label: "Guidelines" },
   { href: "/admin/assets", label: "Files" },
   { href: "/admin/sales", label: "Sales" },
   { href: "/admin/users", label: "Users" },

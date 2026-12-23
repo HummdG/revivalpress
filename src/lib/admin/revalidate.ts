@@ -94,7 +94,12 @@ export function afterPrizeChange(mode: RevalidateMode = "soft") {
   revalidatePath("/");
 }
 
+/** Pages whose public URL is not simply /<key>. */
+const PAGE_PATHS: Record<string, string> = {
+  "journal-guidelines": "/journals/journal-author-guidelines",
+};
+
 export function afterPageChange(key: string, mode: RevalidateMode = "soft") {
   bump(tags.page(key), mode);
-  revalidatePath(`/${key}`);
+  revalidatePath(PAGE_PATHS[key] ?? `/${key}`);
 }

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactElement } from "react";
 import { FileText } from "lucide-react";
-import { journalGuidelines } from "@/content/pages/journal-guidelines";
+import { journalGuidelines as fallback } from "@/content/pages/journal-guidelines";
+import { getPage } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Detailed Guidelines for Journal Contributors",
@@ -50,7 +51,11 @@ function withLinks(text: string): (string | ReactElement)[] {
 const anchor = (heading: string) =>
   heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-export default function JournalGuidelinesPage() {
+export default async function JournalGuidelinesPage() {
+  // Edited at /admin/guidelines. The file is only a fallback for a database
+  // that has not been seeded with this page yet.
+  const page = await getPage("journal-guidelines");
+  const journalGuidelines = page?.sections.length ? page.sections : fallback;
   return (
     <article className="border-b border-border">
       <section className="border-b border-border">
@@ -95,7 +100,7 @@ export default function JournalGuidelinesPage() {
               className="scroll-mt-24"
             >
               <h2>{section.heading}</h2>
-              {section.heading === "General Information for Authors" ? (
+              {/^general information/i.test(section.heading) ? (
                 <ul>
                   {section.body.map((p, i) => (
                     <li key={i}>{withLinks(p)}</li>
@@ -106,7 +111,7 @@ export default function JournalGuidelinesPage() {
                   .filter((p) => !p.startsWith("Download "))
                   .map((p, i) => <p key={i}>{withLinks(p)}</p>)
               )}
-              {section.heading === "Citations" && (
+              {/^citations?$/i.test(section.heading.trim()) && (
                 <p className="not-prose">
                   <a
                     href={STYLE_PDF}

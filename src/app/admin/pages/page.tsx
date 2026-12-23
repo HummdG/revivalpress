@@ -1,10 +1,7 @@
 import { getSiteSettingsRow, getPageRow } from "@/lib/admin/queries";
 import { updateSiteSettings } from "@/lib/admin/actions/pages";
-import {
-  updatePageIntro,
-  upsertPageSection,
-  deletePageSection,
-} from "@/lib/admin/actions/pages";
+import { updatePageIntro } from "@/lib/admin/actions/pages";
+import { PageSectionsEditor } from "@/components/admin/page-sections-editor";
 import {
   PageHeader,
   Card,
@@ -12,6 +9,7 @@ import {
   TextArea,
   ParagraphsField,
   SubmitButton,
+  LinkButton,
 } from "@/components/admin/ui";
 
 export const metadata = { title: "Pages" };
@@ -29,6 +27,11 @@ export default async function AdminPagesPage() {
       <PageHeader
         title="Pages"
         description="Site-wide copy and the long-form Author Information page."
+        action={
+          <LinkButton href="/admin/guidelines">
+            Edit author guidelines
+          </LinkButton>
+        }
       />
 
       <div className="space-y-6">
@@ -85,57 +88,11 @@ export default async function AdminPagesPage() {
             <SubmitButton>Save intro</SubmitButton>
           </form>
 
-          <div className="mt-8 space-y-6 border-t border-border pt-6">
-            {(authorInfo?.sections ?? []).map((s) => {
-              const save = upsertPageSection.bind(null, "author-info", s.id);
-              const remove = deletePageSection.bind(null, "author-info", s.id);
-              return (
-                <div key={s.id} className="rounded-md border border-border p-4">
-                  <form action={save} className="space-y-4">
-                    <div className="grid gap-4 sm:grid-cols-4">
-                      <div className="sm:col-span-3">
-                        <Field
-                          label="Heading"
-                          name="heading"
-                          defaultValue={s.heading}
-                        />
-                      </div>
-                      <Field
-                        label="Order"
-                        name="position"
-                        type="number"
-                        defaultValue={s.position}
-                      />
-                    </div>
-                    <ParagraphsField
-                      label="Body"
-                      name="body"
-                      defaultValue={s.body}
-                      rows={8}
-                    />
-                    <SubmitButton />
-                  </form>
-                  <form action={remove} className="mt-3">
-                    <button
-                      type="submit"
-                      className="text-xs text-red-700 underline underline-offset-4"
-                    >
-                      Remove section
-                    </button>
-                  </form>
-                </div>
-              );
-            })}
-
-            <form
-              action={upsertPageSection.bind(null, "author-info", null)}
-              className="space-y-4 border-t border-border pt-6"
-            >
-              <h3 className="text-sm font-medium">Add a section</h3>
-              <Field label="Heading" name="heading" required />
-              <ParagraphsField label="Body" name="body" rows={6} />
-              <SubmitButton>Add section</SubmitButton>
-            </form>
+          <div className="mt-8 border-t border-border pt-6">
+            <PageSectionsEditor
+              pageKey="author-info"
+              sections={authorInfo?.sections ?? []}
+            />
           </div>
         </Card>
       </div>

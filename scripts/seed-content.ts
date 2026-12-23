@@ -10,6 +10,7 @@ import { editorialTeam } from "../src/content/editorial-team-featured";
 import { prizeMeta, prizeWinners } from "../src/content/prize";
 import { site } from "../src/content/site";
 import { authorInfo } from "../src/content/pages/author-info";
+import { journalGuidelines } from "../src/content/pages/journal-guidelines";
 
 /**
  * One-time import of src/content/* into Postgres.
@@ -304,6 +305,24 @@ async function main() {
       })),
     );
     log("author-info sections", authorInfo.sections.length);
+
+    // --- journal author guidelines page ---
+    await tx
+      .insert(schema.pages)
+      .values({ key: "journal-guidelines", intro: "" })
+      .onConflictDoNothing({ target: schema.pages.key });
+    await tx
+      .delete(schema.pageSections)
+      .where(eq(schema.pageSections.pageKey, "journal-guidelines"));
+    await tx.insert(schema.pageSections).values(
+      journalGuidelines.map((s, i) => ({
+        pageKey: "journal-guidelines",
+        heading: s.heading,
+        body: [...s.body],
+        position: i,
+      })),
+    );
+    log("journal-guidelines sections", journalGuidelines.length);
   });
 
   await verifyCounts();
