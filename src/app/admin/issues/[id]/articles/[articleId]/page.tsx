@@ -11,6 +11,7 @@ import {
   LinkButton,
   lastSavedOf,
 } from "@/components/admin/ui";
+import { articlePath } from "@/lib/urls";
 
 export const metadata = { title: "Edit article" };
 
@@ -31,7 +32,7 @@ export default async function EditArticlePage({
     <>
       <PageHeader
         title={article.title}
-        description={`/journals/${issueRow.issue.journalSlug}/issues/${issueRow.issue.slug}/articles/${article.slug}`}
+        description={articlePath(issueRow.journalCode, issueRow.issue.slug, article.slug)}
         action={
           <LinkButton href={`/admin/issues/${id}`}>Back to issue</LinkButton>
         }

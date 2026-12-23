@@ -3,8 +3,10 @@ import {
   getJournals,
   getBooks,
   getIssuesForJournal,
+  getArticlesForIssue,
   issueSlug,
 } from "@/lib/content";
+import { journalPath, issuePath, articlePath } from "@/lib/urls";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://revivalpress.co.uk";
@@ -25,18 +27,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const j of journals) {
     entries.push({
-      url: `${SITE_URL}/journals/${j.slug}`,
+      url: `${SITE_URL}${journalPath(j.code)}`,
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.85,
     });
     for (const i of await getIssuesForJournal(j.slug)) {
+      const lastModified = i.publishedAt ? new Date(i.publishedAt) : now;
       entries.push({
-        url: `${SITE_URL}/journals/${j.slug}/issues/${issueSlug(i)}`,
-        lastModified: i.publishedAt ? new Date(i.publishedAt) : now,
+        url: `${SITE_URL}${issuePath(j.code, issueSlug(i))}`,
+        lastModified,
         changeFrequency: "yearly",
         priority: 0.7,
       });
+      // Articles too: each has its own page with the abstract, which is what
+      // search engines and indexers should find.
+      for (const a of await getArticlesForIssue(i.id)) {
+        entries.push({
+          url: `${SITE_URL}${articlePath(j.code, issueSlug(i), a.slug)}`,
+          lastModified,
+          changeFrequency: "yearly",
+          priority: 0.6,
+        });
+      }
     }
   }
 

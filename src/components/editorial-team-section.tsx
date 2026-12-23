@@ -18,7 +18,7 @@ export async function EditorialTeamSection() {
             className="heading-display text-[clamp(2.5rem,6vw,4.5rem)]"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            Our world-renowned editorial team.
+            Our editorial team.
           </h2>
           <p
             className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground"

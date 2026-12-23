@@ -5,13 +5,15 @@ import { notFound } from "next/navigation";
 import { Lock, FileText } from "lucide-react";
 import {
   getJournals,
-  getJournal,
+  getJournalByCode,
   getIssuesForJournal,
   getArticlesForIssue,
   findIssueBySlug,
   issueLabel,
 } from "@/lib/content";
 import { italicizeArabic } from "@/lib/italicize-arabic";
+import { requireJournal } from "@/lib/journal-route";
+import { journalPath, issuePath, articlePath } from "@/lib/urls";
 import { isStripeConfigured } from "@/lib/stripe";
 import { PRICES, formatPrice } from "@/lib/purchases";
 import { BuyButton } from "@/components/billing/buy-button";
@@ -22,7 +24,7 @@ export async function generateStaticParams() {
     const perJournal = await Promise.all(
       journals.map(async (j) =>
         (await getIssuesForJournal(j.slug)).map((i) => ({
-          slug: j.slug,
+          code: j.code,
           issueSlug: i.slug,
         })),
       ),
@@ -37,11 +39,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string; issueSlug: string }>;
+  params: Promise<{ code: string; issueSlug: string }>;
 }) {
-  const { slug, issueSlug: iSlug } = await params;
-  const journal = await getJournal(slug);
-  const issue = journal ? await findIssueBySlug(slug, iSlug) : undefined;
+  const { code, issueSlug: iSlug } = await params;
+  const journal = await getJournalByCode(code);
+  const issue = journal ? await findIssueBySlug(journal.slug, iSlug) : undefined;
   if (!journal || !issue) return {};
   return {
     title: `${journal.shortCode} ${issueLabel(issue)} (${issue.year})`,
@@ -52,24 +54,23 @@ export async function generateMetadata({
 export default async function IssuePage({
   params,
 }: {
-  params: Promise<{ slug: string; issueSlug: string }>;
+  params: Promise<{ code: string; issueSlug: string }>;
 }) {
-  const { slug, issueSlug: iSlug } = await params;
-  const journal = await getJournal(slug);
-  if (!journal) notFound();
-  const issue = await findIssueBySlug(slug, iSlug);
+  const { code, issueSlug: iSlug } = await params;
+  const journal = await requireJournal(code, `/${iSlug}`);
+  const issue = await findIssueBySlug(journal.slug, iSlug);
   if (!issue) notFound();
 
   const articles = await getArticlesForIssue(issue.id);
   const stripeReady = isStripeConfigured();
-  const issueHref = `/journals/${journal.slug}/issues/${iSlug}`;
+  const issueHref = issuePath(journal.code, iSlug);
 
   return (
     <>
       <section className="border-b border-border">
         <div className="container-wide pt-20 pb-12 md:pt-28">
           <Link
-            href={`/journals/${journal.slug}`}
+            href={journalPath(journal.code)}
             className="eyebrow inline-flex items-center gap-1 hover:text-foreground"
             style={{ fontFamily: "var(--font-sans)" }}
           >
@@ -123,7 +124,7 @@ export default async function IssuePage({
                       here instead would make this page dynamic for every
                       visitor just to change one button. */}
                   <Link
-                    href={`/journals/${journal.slug}/issues/${iSlug}/download`}
+                    href={`${issueHref}/download`}
                     className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border-strong px-5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
                   >
                     <FileText className="h-4 w-4" />
@@ -177,7 +178,7 @@ export default async function IssuePage({
               {articles.map((a, i) => (
                 <li key={a.id}>
                   <Link
-                    href={`/journals/${journal.slug}/issues/${iSlug}/articles/${a.slug}`}
+                    href={articlePath(journal.code, iSlug, a.slug)}
                     className="grid grid-cols-12 gap-6 py-6 -mx-4 px-4 rounded-lg transition-colors hover:bg-surface-muted"
                   >
                     <span
@@ -233,7 +234,7 @@ export default async function IssuePage({
                           itemType="article"
                           itemId={a.id}
                           label={`Buy Article PDF (${formatPrice(PRICES.article)})`}
-                          returnTo={`${issueHref}/articles/${a.slug}`}
+                          returnTo={articlePath(journal.code, iSlug, a.slug)}
                           variant="secondary"
                         />
                       </div>

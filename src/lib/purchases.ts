@@ -2,6 +2,7 @@ import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "./db/client";
 import type { PurchaseItemType } from "./db/schema";
+import { issuePath, articlePath } from "./urls";
 
 /**
  * One-off purchases: a single article or a single full issue, bought outright
@@ -138,7 +139,7 @@ export async function listOwnedItems(userId: string): Promise<OwnedItem[]> {
           slug: schema.articles.slug,
           hasPdf: schema.articles.pdfAssetId,
           issueSlug: schema.issues.slug,
-          journalSlug: schema.issues.journalSlug,
+          journalCode: schema.journals.urlCode,
           volume: schema.issues.volume,
           issue: schema.issues.issue,
           year: schema.issues.year,
@@ -155,7 +156,7 @@ export async function listOwnedItems(userId: string): Promise<OwnedItem[]> {
         .select({
           id: schema.issues.id,
           slug: schema.issues.slug,
-          journalSlug: schema.issues.journalSlug,
+          journalCode: schema.journals.urlCode,
           volume: schema.issues.volume,
           issue: schema.issues.issue,
           year: schema.issues.year,
@@ -172,7 +173,7 @@ export async function listOwnedItems(userId: string): Promise<OwnedItem[]> {
     if (p.itemType === "article") {
       const a = articleRows.find((r) => r.id === p.itemId);
       if (!a) continue;
-      const href = `/journals/${a.journalSlug}/issues/${a.issueSlug}/articles/${a.slug}`;
+      const href = articlePath(a.journalCode, a.issueSlug, a.slug);
       out.push({
         id: p.id,
         itemType: "article",
@@ -185,7 +186,7 @@ export async function listOwnedItems(userId: string): Promise<OwnedItem[]> {
     } else {
       const i = issueRows.find((r) => r.id === p.itemId);
       if (!i) continue;
-      const href = `/journals/${i.journalSlug}/issues/${i.slug}`;
+      const href = issuePath(i.journalCode, i.slug);
       out.push({
         id: p.id,
         itemType: "issue",

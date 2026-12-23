@@ -8,6 +8,7 @@ import {
   issueLabel,
 } from "@/lib/content";
 import { italicizeArabic } from "@/lib/italicize-arabic";
+import { journalPath, issuePath } from "@/lib/urls";
 
 export const metadata = {
   title: "Journals",
@@ -95,7 +96,7 @@ export default async function JournalsPage() {
               >
                 {j.heroImagePath && (
                   <Link
-                    href={`/journals/${j.slug}`}
+                    href={journalPath(j.code)}
                     aria-hidden
                     tabIndex={-1}
                     className="relative block aspect-[4/3] overflow-hidden rounded-sm bg-[var(--surface-muted)] md:col-span-5 md:aspect-auto"
@@ -128,7 +129,7 @@ export default async function JournalsPage() {
                     className="mt-4 text-balance text-[2rem] leading-[1.08] tracking-tight md:text-[2.5rem]"
                     style={{ fontFamily: "var(--font-display)" }}
                   >
-                    <Link href={`/journals/${j.slug}`}>{j.title}</Link>
+                    <Link href={journalPath(j.code)}>{j.title}</Link>
                   </h2>
 
                   <p
@@ -161,7 +162,7 @@ export default async function JournalsPage() {
 
                     <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-border pt-6 text-sm">
                       <Link
-                        href={`/journals/${j.slug}`}
+                        href={journalPath(j.code)}
                         className="inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground px-5 font-semibold text-background transition-opacity hover:opacity-90"
                       >
                         Visit the journal
@@ -169,7 +170,7 @@ export default async function JournalsPage() {
                       </Link>
                       {latest && (
                         <Link
-                          href={`/journals/${j.slug}/issues/${issueSlug(latest)}`}
+                          href={issuePath(j.code, issueSlug(latest))}
                           className="underline-offset-4 hover:underline"
                         >
                           Latest: {issueLabel(latest)}

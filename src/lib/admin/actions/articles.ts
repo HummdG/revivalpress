@@ -13,15 +13,26 @@ import {
   slugifyTitle,
   uniqueSlug,
 } from "@/lib/admin/form";
+import { shortArticleSlug } from "@/lib/urls";
 import type { ArticleType, AccessLevel } from "@/lib/db/schema";
 
+/**
+ * Slugs in use in an issue, previous ones included: an old address must keep
+ * leading to exactly one article.
+ */
 async function takenSlugs(issueId: string, exceptId?: string) {
   const rows = await db
-    .select({ id: schema.articles.id, slug: schema.articles.slug })
+    .select({
+      id: schema.articles.id,
+      slug: schema.articles.slug,
+      previousSlugs: schema.articles.previousSlugs,
+    })
     .from(schema.articles)
     .where(eq(schema.articles.issueId, issueId));
   return new Set(
-    rows.filter((r) => r.id !== exceptId).map((r) => r.slug),
+    rows
+      .filter((r) => r.id !== exceptId)
+      .flatMap((r) => [r.slug, ...r.previousSlugs]),
   );
 }
 
@@ -38,10 +49,9 @@ export async function createArticle(issueId: string, formData: FormData) {
   const nextPosition =
     existing.reduce((max, r) => Math.max(max, r.position), -1) + 1;
 
-  // Same derivation as the original content modules, plus a numeric suffix if
-  // two titles in one issue normalise to the same slug — the DB has a unique
-  // constraint on (issueId, slug) and the original slugify had no guard.
-  const slug = uniqueSlug(slugifyTitle(title), await takenSlugs(issueId));
+  // A short slug (src/lib/urls.ts), with a numeric suffix if two titles in
+  // one issue shorten to the same words: (issueId, slug) is unique.
+  const slug = uniqueSlug(shortArticleSlug(title), await takenSlugs(issueId));
 
   const id = `${issueId}-a${String(nextPosition + 1).padStart(2, "0")}`;
 
@@ -79,10 +89,10 @@ export async function updateArticle(id: string, formData: FormData) {
   const accessLevel = (str(formData.get("accessLevel")) ??
     current.accessLevel) as AccessLevel;
 
-  // The slug is NOT recomputed from the title. It is a live URL, and every
-  // existing article slug was derived once from its original title; silently
-  // changing it on a typo fix would break inbound links. Renaming the URL is
-  // an explicit choice via the "URL slug" field.
+  // The slug is NOT recomputed from the title. It is a live URL; silently
+  // changing it on a typo fix would move the article. Renaming the URL is an
+  // explicit choice via the "URL slug" field, and the old slug is kept in
+  // previousSlugs so the old address redirects.
   const requestedSlug = str(formData.get("slug"));
   const slug =
     requestedSlug && requestedSlug !== current.slug
@@ -97,6 +107,10 @@ export async function updateArticle(id: string, formData: FormData) {
     .set({
       title,
       slug,
+      previousSlugs:
+        slug !== current.slug
+          ? [...current.previousSlugs, current.slug]
+          : current.previousSlugs,
       authors: parseList(formData.get("authors")),
       abstract: str(formData.get("abstract")),
       pages: str(formData.get("pages")),

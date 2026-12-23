@@ -1,5 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db, pool, schema } from "./db";
+import { shortArticleSlug } from "../src/lib/urls";
+import { uniqueSlug } from "../src/lib/admin/form";
 
 import { journals } from "../src/content/journals";
 import { issues, issueSlug } from "../src/content/issues";
@@ -95,9 +97,10 @@ async function main() {
         position: i,
         updatedAt: new Date(),
       };
+      // urlCode is set once, on insert: it is part of every live address.
       await tx
         .insert(schema.journals)
-        .values(values)
+        .values({ ...values, urlCode: j.shortCode.toLowerCase() })
         .onConflictDoUpdate({ target: schema.journals.slug, set: values });
     }
     log("journals", journals.length);
@@ -128,18 +131,29 @@ async function main() {
     }
     log("issues", issues.length);
 
-    // --- articles --- (slug taken verbatim from the parsed export)
+    // --- articles ---
+    // The parsed export's slug was the article's address on the first import.
+    // A new row gets the short slug, with that one kept in previousSlugs so it
+    // redirects. An existing row keeps its slug and history: they are live
+    // URLs, and an upsert must never move them.
     let articleIndex = 0;
     let lastIssueId = "";
+    let takenInIssue = new Set<string>();
     for (const a of articles) {
       if (a.issueId !== lastIssueId) {
         articleIndex = 0;
         lastIssueId = a.issueId;
+        takenInIssue = new Set(
+          articles.filter((x) => x.issueId === a.issueId).map((x) => x.slug),
+        );
       }
+      takenInIssue.delete(a.slug); // its own old slug is no clash
+      const slug = uniqueSlug(shortArticleSlug(a.title), takenInIssue);
+      takenInIssue.add(a.slug);
+      takenInIssue.add(slug);
       const values = {
         id: a.id,
         issueId: a.issueId,
-        slug: a.slug,
         title: a.title,
         authors: [...a.authors],
         abstract: a.abstract ?? null,
@@ -152,7 +166,11 @@ async function main() {
       };
       await tx
         .insert(schema.articles)
-        .values(values)
+        .values({
+          ...values,
+          slug,
+          previousSlugs: slug === a.slug ? [] : [a.slug],
+        })
         .onConflictDoUpdate({ target: schema.articles.id, set: values });
     }
     log("articles", articles.length);

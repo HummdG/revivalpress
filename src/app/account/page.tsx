@@ -3,7 +3,7 @@ import { CheckCircle2, AlertCircle } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { signOutToHome } from "@/lib/actions/auth";
 import { withNext } from "@/lib/safe-next";
-import { getJournals, findIssueById } from "@/lib/content";
+import { getJournals, getJournal, findIssueById } from "@/lib/content";
 import {
   hasPurchased,
   listOwnedItems,
@@ -25,6 +25,7 @@ import type {
   Subscription,
   SubscriptionTier,
 } from "@/lib/db/schema";
+import { issuePath } from "@/lib/urls";
 
 export const metadata = { title: "My account" };
 export const dynamic = "force-dynamic";
@@ -64,6 +65,9 @@ export default async function AccountPage({
   // well as the subscription plans below.
   const wantedIssue =
     user?.id && sp.issue ? await findIssueById(sp.issue) : undefined;
+  const wantedJournal = wantedIssue
+    ? await getJournal(wantedIssue.journalSlug)
+    : undefined;
   const alreadyOwnsIssue =
     user?.id && wantedIssue
       ? await hasPurchased(user.id, "issue", wantedIssue.id)
@@ -336,7 +340,7 @@ export default async function AccountPage({
             )}
 
             {/* One-off purchase of the issue they were trying to download */}
-            {wantedIssue && stripeReady && !alreadyOwnsIssue && (
+            {wantedIssue && wantedJournal && stripeReady && !alreadyOwnsIssue && (
               <div className="mt-12 rounded-2xl border-2 border-accent/30 bg-surface p-8">
                 <p
                   className="eyebrow mb-2"
@@ -363,7 +367,7 @@ export default async function AccountPage({
                     itemType="issue"
                     itemId={wantedIssue.id}
                     label={`Buy Full Issue (${formatPrice(PRICES.issue)})`}
-                    returnTo={`/journals/${wantedIssue.journalSlug}/issues/${wantedIssue.slug}`}
+                    returnTo={issuePath(wantedJournal.code, wantedIssue.slug)}
                     signedIn={Boolean(user)}
                   />
                 </div>

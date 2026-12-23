@@ -144,16 +144,39 @@ export default async function BooksPage() {
             ))}
           </ul>
 
-          {/* Same paragraph as the homepage hero: the first line of the
-              mission, edited under Site settings in admin. */}
-          {site.mission[0] && (
-            <p
-              className="pt-16 max-w-3xl text-lg leading-relaxed text-muted-foreground"
-              style={{ fontFamily: "var(--font-serif)" }}
-            >
-              {site.mission[0]}
-            </p>
-          )}
+          <div className="grid gap-12 pt-16 md:grid-cols-12 md:items-center md:gap-14 md:pt-20">
+            <div className="md:col-span-7">
+              {/* The first line of the mission, edited under Site settings
+                  in admin. */}
+              {site.mission[0] && (
+                <p
+                  className="mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground"
+                  style={{ fontFamily: "var(--font-serif)" }}
+                >
+                  {site.mission[0]}
+                </p>
+              )}
+              <Link
+                href="/author-info"
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-opacity hover:opacity-90"
+                style={{ fontFamily: "var(--font-sans)" }}
+              >
+                Submit a manuscript
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="md:col-span-5">
+              <div className="overflow-hidden rounded-xl border border-border">
+                <Image
+                  src="/images/hero-notebook.png"
+                  alt="Hand-painted Islamic geometric pattern on a sketchbook"
+                  width={760}
+                  height={760}
+                  className="h-auto w-full"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

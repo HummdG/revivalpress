@@ -288,6 +288,10 @@ function lastSaved() {
 export const journals = pgTable("journal", {
   slug: text("slug").primaryKey(),
   shortCode: text("shortCode").notNull().unique(),
+  // The journal's part of every public URL, /journals/<urlCode>/... Its own
+  // column, not lower(shortCode), so editing the displayed code in admin can
+  // never move the journal's addresses. Not editable in admin.
+  urlCode: text("urlCode").notNull().unique(),
   title: text("title").notNull(),
   tagline: text("tagline").notNull(),
   printIssn: text("printIssn"),
@@ -374,6 +378,9 @@ export const articles = pgTable(
     // Persisted, never re-derived from the title: the current slugs come from
     // slugify(title).slice(0, 80) at import time and are live URLs.
     slug: text("slug").notNull(),
+    // Every slug this article has had before its current one. Each was a live
+    // URL, so the article page redirects any of them to the current address.
+    previousSlugs: jsonb("previousSlugs").$type<string[]>().notNull().default([]),
     title: text("title").notNull(),
     authors: jsonb("authors").$type<string[]>().notNull().default([]),
     abstract: text("abstract"),

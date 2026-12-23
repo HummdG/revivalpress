@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
-import { getJournal, findIssueBySlug, findArticleBySlug } from "@/lib/content";
+import {
+  getJournalByCode,
+  findIssueBySlug,
+  findArticleBySlug,
+} from "@/lib/content";
+import { articlePath } from "@/lib/urls";
 import { canDownloadArticlePdf } from "@/lib/access";
 import { verifySession } from "@/lib/dal";
 import { presignDownload, isStorageConfigured } from "@/lib/storage/r2";
@@ -19,12 +24,14 @@ export const runtime = "nodejs";
 
 export async function GET(
   _request: Request,
-  ctx: RouteContext<"/journals/[slug]/issues/[issueSlug]/articles/[articleSlug]/download">,
+  ctx: RouteContext<"/journals/[code]/[issueSlug]/[articleSlug]/download">,
 ) {
-  const { slug, issueSlug, articleSlug } = await ctx.params;
+  const { code, issueSlug, articleSlug } = await ctx.params;
 
-  const journal = await getJournal(slug);
-  const issue = journal ? await findIssueBySlug(slug, issueSlug) : undefined;
+  const journal = await getJournalByCode(code);
+  const issue = journal
+    ? await findIssueBySlug(journal.slug, issueSlug)
+    : undefined;
   const article = issue
     ? await findArticleBySlug(issue.id, articleSlug)
     : undefined;
@@ -33,7 +40,7 @@ export async function GET(
   }
 
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-  const here = `/journals/${slug}/issues/${issueSlug}/articles/${articleSlug}`;
+  const here = articlePath(journal.code, issueSlug, articleSlug);
 
   // Re-checked here. The proxy matcher does not cover this route.
   if (

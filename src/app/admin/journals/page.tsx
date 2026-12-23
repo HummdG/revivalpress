@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { listJournals } from "@/lib/admin/queries";
 import { PageHeader, DataTable, Badge, SavedCell } from "@/components/admin/ui";
+import { journalPath } from "@/lib/urls";
 
 export const metadata = { title: "Journals" };
 
@@ -44,7 +45,7 @@ export default async function AdminJournalsPage() {
             <SavedCell row={j} />
             <td className="px-4 py-3 text-right">
               <Link
-                href={`/journals/${j.slug}`}
+                href={journalPath(j.urlCode)}
                 className="text-xs text-muted-foreground underline underline-offset-4"
               >
                 view

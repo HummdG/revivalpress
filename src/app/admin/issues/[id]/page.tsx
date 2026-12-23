@@ -27,6 +27,7 @@ import {
   lastSavedOf,
   SavedCell,
 } from "@/components/admin/ui";
+import { issuePath } from "@/lib/urls";
 
 export const metadata = { title: "Edit issue" };
 
@@ -37,7 +38,7 @@ export default async function EditIssuePage({
   const row = await getIssueRow(id);
   if (!row) notFound();
 
-  const { issue, pdfStatus, pdfSize, pdfFilename } = row;
+  const { issue, pdfStatus, pdfSize, pdfFilename, journalCode } = row;
   const [articles, articlePdfs] = await Promise.all([
     listArticlesForIssue(id),
     listArticlePdfsForIssue(id),
@@ -58,7 +59,7 @@ export default async function EditIssuePage({
     <>
       <PageHeader
         title={`Vol. ${issue.volume}, Issue ${issue.issue}`}
-        description={`${issue.id} · public URL /journals/${issue.journalSlug}/issues/${issue.slug}`}
+        description={`${issue.id} · public URL ${issuePath(journalCode, issue.slug)}`}
         action={<LinkButton href="/admin/issues">Back to issues</LinkButton>}
       />
 

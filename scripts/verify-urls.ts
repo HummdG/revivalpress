@@ -17,6 +17,13 @@ import { books } from "../src/content/books";
  * drifted by even one character this catches it before anything ships.
  * Exits non-zero on any difference, except for issues and books added later
  * through /admin, which src/content never knew about. Those are only listed.
+ *
+ * Since the short URLs (src/lib/urls.ts) these are the ORIGINAL addresses,
+ * /journals/<slug>/issues/<issue>/articles/<slug>. Pages are now served at
+ * /journals/<code>/<issue>/<short-slug>, and the originals redirect there:
+ * an article's original slug is the first of its previousSlugs, or its
+ * current slug if it never moved. So a match here means every address from
+ * the import still leads to its article.
  */
 
 function urlsFromContent(): string[] {
@@ -53,8 +60,9 @@ async function urlsFromDatabase(): Promise<string[]> {
   for (const a of articleRows) {
     const i = issueById.get(a.issueId);
     if (!i) throw new Error(`Article ${a.id} references unknown issue ${a.issueId}`);
+    const original = a.previousSlugs[0] ?? a.slug;
     out.push(
-      `/journals/${i.journalSlug}/issues/${i.slug}/articles/${a.slug}`,
+      `/journals/${i.journalSlug}/issues/${i.slug}/articles/${original}`,
     );
   }
 

@@ -20,11 +20,19 @@ removes proxy coverage. The check inside the function is the thing that holds.
 
 ## Slugs are live URLs
 
-`article.slug` and `editor.id` were derived once from titles and names at
-import time and are now persisted columns. Never recompute them from the
-current title. `npm run db:verify-urls` diffs the URL set produced by
-`src/content/` against the database and must pass. Issues added later through
-`/admin` are listed but are not a failure.
+Public addresses are `/journals/<urlCode>/<issue>/<article.slug>`, built only
+by `src/lib/urls.ts`. `journal.urlCode`, `article.slug` and `editor.id` are
+persisted columns: never recompute them from a current title or name.
+`journal.slug` is the journal's internal identity (editor ids, cache tags,
+indexer config) and is not part of any URL.
+
+Every address that has ever been live keeps working. When an article's slug
+changes, the old one goes into `article.previousSlugs` and the article page
+redirects it. The pre-short-URL form, `/journals/<slug>/issues/...`, is
+answered by `src/app/journals/[code]/issues/[...rest]/route.ts`.
+`npm run db:verify-urls` checks that every address from the original
+`src/content/` import still resolves, and must pass. Issues added later
+through `/admin` are listed but are not a failure.
 
 ## Ordering is load-bearing
 

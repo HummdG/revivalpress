@@ -5,6 +5,7 @@ import { stripe, isStripeConfigured, ensureStripeCustomer } from "@/lib/stripe";
 import { db, schema } from "@/lib/db/client";
 import { priceFor, CURRENCY, hasPurchased } from "@/lib/purchases";
 import type { PurchaseItemType } from "@/lib/db/schema";
+import { issuePath, articlePath } from "@/lib/urls";
 
 export const runtime = "nodejs";
 
@@ -126,7 +127,7 @@ async function describeItem(
         title: schema.articles.title,
         articleSlug: schema.articles.slug,
         issueSlug: schema.issues.slug,
-        journalSlug: schema.issues.journalSlug,
+        journalCode: schema.journals.urlCode,
         volume: schema.issues.volume,
         issue: schema.issues.issue,
         year: schema.issues.year,
@@ -145,14 +146,14 @@ async function describeItem(
       // Stripe truncates long product names on the receipt; keep it readable.
       name: row.title.length > 120 ? `${row.title.slice(0, 117)}…` : row.title,
       description: `${row.journalTitle}, Vol. ${row.volume} Issue ${row.issue} (${row.year}) — article PDF`,
-      returnPath: `/journals/${row.journalSlug}/issues/${row.issueSlug}/articles/${row.articleSlug}`,
+      returnPath: articlePath(row.journalCode, row.issueSlug, row.articleSlug),
     };
   }
 
   const [row] = await db
     .select({
       slug: schema.issues.slug,
-      journalSlug: schema.issues.journalSlug,
+      journalCode: schema.journals.urlCode,
       volume: schema.issues.volume,
       issue: schema.issues.issue,
       year: schema.issues.year,
@@ -169,6 +170,6 @@ async function describeItem(
   return {
     name: `${row.journalTitle} — Vol. ${row.volume} Issue ${row.issue} (${row.year})`,
     description: "Full issue PDF",
-    returnPath: `/journals/${row.journalSlug}/issues/${row.slug}`,
+    returnPath: issuePath(row.journalCode, row.slug),
   };
 }

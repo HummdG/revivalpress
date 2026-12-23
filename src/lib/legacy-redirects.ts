@@ -4,8 +4,10 @@
  * next.config.ts. Matching is case-insensitive (the old site mixed LTIMS/ltims
  * and the misspelling "ltmis").
  */
-const LTIMS = "/journals/legal-transformation-in-muslim-societies";
-const IILGA = "/journals/islamic-international-law-and-global-affairs";
+// Straight to the current short addresses (src/lib/urls.ts), so an old
+// Framer link costs one redirect, not two.
+const LTIMS = "/journals/ltims";
+const IILGA = "/journals/iilga";
 
 const to = (destination: string, ...sources: string[]) =>
   sources.map((source) => ({ source, destination, permanent: true }));
@@ -18,12 +20,12 @@ const ltimsIssues = [
 
 export const legacyRedirects = [
   // The old site published Vol 3 Issue 2's articles at this odd address.
-  ...to(`${LTIMS}/issues/v3-i2`, "/ltims-vol3-issue1-articles-2"),
+  ...to(`${LTIMS}/v3-i2`, "/ltims-vol3-issue1-articles-2"),
 
   ...ltimsIssues.flatMap(([v, i]) => {
     const names = [`vol${v}-issue${i}`, ...(v === 1 ? [`issue${i}`] : [])];
     return to(
-      `${LTIMS}/issues/v${v}-i${i}`,
+      `${LTIMS}/v${v}-i${i}`,
       ...names.flatMap((n) => [
         ...["ltims", "ltmis"].flatMap((j) => [
           `/${j}-${n}`,
@@ -37,7 +39,7 @@ export const legacyRedirects = [
 
   ...[1, 2, 3, 4].flatMap((i) =>
     to(
-      `${IILGA}/issues/v1-i${i}`,
+      `${IILGA}/v1-i${i}`,
       `/iilga-vol1-issue${i}`,
       `/iilga-issue${i}-articles`,
       `/iilga-issue${i}-locked`,

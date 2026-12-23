@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import {
-  getJournal,
+  getJournalByCode,
   findIssueBySlug,
   findArticleBySlug,
+  findArticleByPreviousSlug,
   getArticlesForIssue,
   issueLabel,
 } from "@/lib/content";
@@ -13,6 +14,8 @@ import { verifySession } from "@/lib/dal";
 import { isStripeConfigured } from "@/lib/stripe";
 import { PRICES, SUBSCRIPTION_PRICE, formatPrice } from "@/lib/purchases";
 import { AccessGate } from "@/components/journal/access-gate";
+import { requireJournal } from "@/lib/journal-route";
+import { issuePath, articlePath } from "@/lib/urls";
 
 export const dynamic = "force-dynamic";
 
@@ -20,14 +23,14 @@ export async function generateMetadata({
   params,
 }: {
   params: Promise<{
-    slug: string;
+    code: string;
     issueSlug: string;
     articleSlug: string;
   }>;
 }) {
-  const { slug, issueSlug: iSlug, articleSlug } = await params;
-  const journal = await getJournal(slug);
-  const issue = journal ? await findIssueBySlug(slug, iSlug) : undefined;
+  const { code, issueSlug: iSlug, articleSlug } = await params;
+  const journal = await getJournalByCode(code);
+  const issue = journal ? await findIssueBySlug(journal.slug, iSlug) : undefined;
   const article =
     journal && issue
       ? await findArticleBySlug(issue.id, articleSlug)
@@ -43,18 +46,22 @@ export default async function ArticlePage({
   params,
 }: {
   params: Promise<{
-    slug: string;
+    code: string;
     issueSlug: string;
     articleSlug: string;
   }>;
 }) {
-  const { slug, issueSlug: iSlug, articleSlug } = await params;
-  const journal = await getJournal(slug);
-  if (!journal) notFound();
-  const issue = await findIssueBySlug(slug, iSlug);
+  const { code, issueSlug: iSlug, articleSlug } = await params;
+  const journal = await requireJournal(code, `/${iSlug}/${articleSlug}`);
+  const issue = await findIssueBySlug(journal.slug, iSlug);
   if (!issue) notFound();
   const article = await findArticleBySlug(issue.id, articleSlug);
-  if (!article) notFound();
+  if (!article) {
+    // An address the article used to have: send it to the current one.
+    const moved = await findArticleByPreviousSlug(issue.id, articleSlug);
+    if (moved) permanentRedirect(articlePath(journal.code, iSlug, moved.slug));
+    notFound();
+  }
 
   const allInIssue = await getArticlesForIssue(issue.id);
   const idx = allInIssue.findIndex((a) => a.id === article.id);
@@ -71,13 +78,13 @@ export default async function ArticlePage({
     verifySession(),
   ]);
   const stripeReady = isStripeConfigured();
-  const returnTo = `/journals/${journal.slug}/issues/${iSlug}/articles/${articleSlug}`;
+  const returnTo = articlePath(journal.code, iSlug, article.slug);
 
   return (
     <article className="border-b border-border">
       <div className="container-prose pt-20 pb-24 md:pt-28">
         <Link
-          href={`/journals/${journal.slug}/issues/${iSlug}`}
+          href={issuePath(journal.code, iSlug)}
           className="eyebrow inline-flex items-center gap-1.5 hover:text-foreground"
           style={{ fontFamily: "var(--font-sans)" }}
         >
@@ -157,7 +164,7 @@ export default async function ArticlePage({
                 {/* Buying a single article does not include the whole issue. */}
                 {issue.hasPdf && access.via !== "purchase" && (
                   <a
-                    href={`/journals/${journal.slug}/issues/${iSlug}/download`}
+                    href={`${issuePath(journal.code, iSlug)}/download`}
                     className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
                     style={{ fontFamily: "var(--font-sans)" }}
                   >
@@ -209,7 +216,7 @@ export default async function ArticlePage({
           >
             {prev ? (
               <Link
-                href={`/journals/${journal.slug}/issues/${iSlug}/articles/${prev.slug}`}
+                href={articlePath(journal.code, iSlug, prev.slug)}
                 className="group block"
               >
                 <span className="eyebrow">← Previous</span>
@@ -223,7 +230,7 @@ export default async function ArticlePage({
             ) : <span />}
             {next ? (
               <Link
-                href={`/journals/${journal.slug}/issues/${iSlug}/articles/${next.slug}`}
+                href={articlePath(journal.code, iSlug, next.slug)}
                 className="group block sm:text-right"
               >
                 <span className="eyebrow">Next →</span>

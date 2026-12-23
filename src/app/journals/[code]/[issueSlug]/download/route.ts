@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
-import { getJournal, findIssueBySlug } from "@/lib/content";
+import { getJournalByCode, findIssueBySlug } from "@/lib/content";
+import { issuePath } from "@/lib/urls";
 import { canAccessIssuePdf } from "@/lib/access";
 import { verifySession } from "@/lib/dal";
 import { presignDownload, isStorageConfigured } from "@/lib/storage/r2";
@@ -22,12 +23,14 @@ export const runtime = "nodejs";
 
 export async function GET(
   _request: Request,
-  ctx: RouteContext<"/journals/[slug]/issues/[issueSlug]/download">,
+  ctx: RouteContext<"/journals/[code]/[issueSlug]/download">,
 ) {
-  const { slug, issueSlug } = await ctx.params;
+  const { code, issueSlug } = await ctx.params;
 
-  const journal = await getJournal(slug);
-  const issue = journal ? await findIssueBySlug(slug, issueSlug) : undefined;
+  const journal = await getJournalByCode(code);
+  const issue = journal
+    ? await findIssueBySlug(journal.slug, issueSlug)
+    : undefined;
   if (!journal || !issue || !issue.hasPdf) {
     return new NextResponse("Not found", { status: 404 });
   }
@@ -38,7 +41,7 @@ export async function GET(
     const session = await verifySession();
     if (!session) {
       // Not signed in: send them to sign in and come back.
-      const next = `/journals/${slug}/issues/${issueSlug}`;
+      const next = issuePath(journal.code, issueSlug);
       return NextResponse.redirect(
         new URL(
           `/sign-in?next=${encodeURIComponent(next)}`,

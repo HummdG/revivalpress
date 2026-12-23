@@ -5,8 +5,8 @@ const footerColumns = [
   {
     title: "Journals",
     links: [
-      { href: "/journals/legal-transformation-in-muslim-societies", label: "LTIMS" },
-      { href: "/journals/islamic-international-law-and-global-affairs", label: "IILGA" },
+      { href: "/journals/ltims", label: "LTIMS" },
+      { href: "/journals/iilga", label: "IILGA" },
       { href: "/journals", label: "All journals" },
     ],
   },

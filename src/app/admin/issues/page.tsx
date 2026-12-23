@@ -8,6 +8,7 @@ import {
   LinkButton,
   SavedCell,
 } from "@/components/admin/ui";
+import { issuePath } from "@/lib/urls";
 
 export const metadata = { title: "Issues" };
 
@@ -49,7 +50,7 @@ export default async function AdminIssuesPage({
       </div>
 
       <DataTable head={["Issue", "Journal", "Year", "PDF", "Status", "Last saved", ""]}>
-        {rows.map(({ issue, journalShortCode, pdfStatus }) => (
+        {rows.map(({ issue, journalShortCode, journalCode, pdfStatus }) => (
           <tr key={issue.id}>
             <td className="px-4 py-3">
               <Link
@@ -87,7 +88,7 @@ export default async function AdminIssuesPage({
             <SavedCell row={issue} />
             <td className="px-4 py-3 text-right">
               <Link
-                href={`/journals/${issue.journalSlug}/issues/${issue.slug}`}
+                href={issuePath(journalCode, issue.slug)}
                 className="text-xs text-muted-foreground underline underline-offset-4"
               >
                 view

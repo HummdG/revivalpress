@@ -7,7 +7,8 @@ import { requireAdmin } from "@/lib/dal";
 import { stamp } from "@/lib/admin/stamp";
 import { afterIssueChange } from "@/lib/admin/revalidate";
 import { warmCover } from "@/lib/admin/warm-cover";
-import { slugifyTitle, uniqueSlug } from "@/lib/admin/form";
+import { uniqueSlug } from "@/lib/admin/form";
+import { issuePath, shortArticleSlug } from "@/lib/urls";
 import {
   contentHash,
   deleteObject,
@@ -172,7 +173,10 @@ export async function publishIssue(
   const data = checked.data;
 
   const [journal] = await db
-    .select({ shortCode: schema.journals.shortCode })
+    .select({
+      shortCode: schema.journals.shortCode,
+      urlCode: schema.journals.urlCode,
+    })
     .from(schema.journals)
     .where(eq(schema.journals.slug, data.journalSlug))
     .limit(1);
@@ -207,12 +211,13 @@ export async function publishIssue(
     return { ok: false, error: "Upload not found. Please start again." };
   }
 
-  // Same id and slug conventions as every existing article.
+  // Same id convention as every existing article; short slugs as in
+  // src/lib/urls.ts.
   const taken = new Set<string>();
   const counts = { a: 0, r: 0 };
   const rows = data.articles.map((article, position) => {
     const prefix = article.type === "book-review" ? "r" : "a";
-    const slug = uniqueSlug(slugifyTitle(article.title) || "article", taken);
+    const slug = uniqueSlug(shortArticleSlug(article.title), taken);
     taken.add(slug);
     return {
       ...article,
@@ -364,7 +369,7 @@ export async function publishIssue(
   return {
     ok: true,
     issueId,
-    url: `/journals/${data.journalSlug}/issues/${issueSlug}`,
+    url: issuePath(journal.urlCode, issueSlug),
     articleCount: rows.length,
     hasCover: cover !== null,
   };

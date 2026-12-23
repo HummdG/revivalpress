@@ -5,20 +5,19 @@ import {
   getSite,
   getJournals,
   getFeaturedBook,
-  getFeaturedEditors,
   getPrize,
   getLatestIssue,
   issueSlug,
   issueLabel,
   type Issue,
 } from "@/lib/content";
+import { journalPath, issuePath } from "@/lib/urls";
 
 export default async function HomePage() {
   const [
     site,
     journals,
     featuredBook,
-    editorialTeam,
     prize,
     ltimsLatest,
     iilgaLatest,
@@ -26,7 +25,6 @@ export default async function HomePage() {
     getSite(),
     getJournals(),
     getFeaturedBook(),
-    getFeaturedEditors(),
     getPrize(),
     getLatestIssue("legal-transformation-in-muslim-societies"),
     getLatestIssue("islamic-international-law-and-global-affairs"),
@@ -37,60 +35,6 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* ---------- HERO ---------- */}
-      <section className="border-b border-border">
-        <div className="container-wide pt-16 pb-20 md:pt-24 md:pb-28">
-          <h1
-            className="heading-display max-w-[24ch] text-balance text-[clamp(2.5rem,6vw,4.5rem)]"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            Shaping the future of Islamic research through{" "}
-            innovation{" "}
-            and critical insight.
-          </h1>
-
-          <div className="mt-12 grid gap-12 md:mt-14 md:grid-cols-12 md:items-center md:gap-14">
-            <div className="md:col-span-7 flex flex-col">
-              <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
-                {site.mission[0]}
-              </p>
-              <div
-                className="mt-10 flex flex-wrap items-center gap-3"
-                style={{ fontFamily: "var(--font-sans)" }}
-              >
-                <Link
-                  href="/author-info"
-                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-opacity hover:opacity-90"
-                >
-                  Submit a manuscript
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/journals"
-                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-border-strong px-6 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
-                >
-                  Browse the journals
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="md:col-span-5">
-              <div className="overflow-hidden rounded-xl border border-border">
-                <Image
-                  src="/images/hero-notebook.png"
-                  alt="Hand-painted Islamic geometric pattern on a sketchbook"
-                  width={760}
-                  height={760}
-                  priority
-                  className="h-auto w-full"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ---------- LATEST ISSUES STRIP ---------- */}
       {latestIssues.length > 0 && (
         <section className="border-b border-border bg-surface-muted">
@@ -107,7 +51,7 @@ export default async function HomePage() {
                 return (
                   <Link
                     key={issue.id}
-                    href={`/journals/${journal.slug}/issues/${issueSlug(issue)}`}
+                    href={issuePath(journal.code, issueSlug(issue))}
                     className="group inline-flex items-baseline gap-2.5 text-sm text-foreground/85 transition-colors hover:text-foreground"
                   >
                     <span className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
@@ -153,74 +97,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ---------- EDITORIAL ---------- */}
-      <section className="border-b border-border">
-        <div className="container-wide py-20">
-          <div className="grid gap-14 md:grid-cols-12">
-            <div className="md:col-span-5">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border md:aspect-auto md:h-full">
-                <Image
-                  src="/images/library-study.jpeg"
-                  alt="A quiet study with bookshelves — watercolour by Frederic Schuler Briggs"
-                  fill
-                  sizes="(min-width: 768px) 40vw, 100vw"
-                  className="object-cover object-bottom"
-                />
-              </div>
-            </div>
-
-            <div className="md:col-span-7">
-              <p className="eyebrow mb-3">The editorial board</p>
-              <h2
-                className="heading-display text-4xl md:text-5xl"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                Scholarly Perspectives Across Diverse Geographical Contexts
-              </h2>
-              <p className="mt-6 text-base leading-relaxed text-muted-foreground">
-                Our editors lead the peer review and editorial direction of
-                Revival Press, drawing on a wide range of scholarly expertise
-                and perspectives.
-              </p>
-              <Link
-                href="/books#editorial-team"
-                className="mt-6 inline-flex items-center gap-1 text-sm text-foreground underline underline-offset-4 transition-colors hover:text-primary"
-                style={{ fontFamily: "var(--font-sans)" }}
-              >
-                Meet the team
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            <ul className="mt-10 divide-y divide-border border-y border-border">
-              {editorialTeam.map((e) => (
-                <li
-                  key={e.name}
-                  className="grid gap-2 py-6 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-8"
-                >
-                  <div>
-                    <p
-                      className="text-xl leading-tight"
-                      style={{ fontFamily: "var(--font-display)" }}
-                    >
-                      {e.name}
-                    </p>
-                    <p
-                      className="mt-1.5 text-xs uppercase tracking-[0.14em] text-muted-foreground"
-                      style={{ fontFamily: "var(--font-sans)" }}
-                    >
-                      {e.role}
-                    </p>
-                  </div>
-                  <p className="text-sm text-muted-foreground sm:text-right">
-                    {e.affiliation}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ---------- JOURNALS ---------- */}
       <section className="border-b border-border bg-surface-muted">
         <div className="container-wide py-20">
@@ -248,7 +124,7 @@ export default async function HomePage() {
             {journals.map((j) => (
               <Link
                 key={j.slug}
-                href={`/journals/${j.slug}`}
+                href={journalPath(j.code)}
                 className="group flex flex-col rounded-xl border border-border bg-surface p-8 transition-colors hover:border-border-strong"
               >
                 <div

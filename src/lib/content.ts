@@ -1,8 +1,9 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { db, schema } from "./db/client";
 import { tags, CONTENT_REVALIDATE_SECONDS } from "./cache-tags";
+import { articlePath } from "./urls";
 import type {
   Journal,
   Issue,
@@ -90,7 +91,9 @@ export const getJournals = (): Promise<Journal[]> =>
         .orderBy(asc(schema.journals.position));
       return rows.map(({ j, assetKey }) => toJournal(j, assetKey));
     },
-    ["journals"],
+    // "v2": the Journal shape gained `code`. A new key, so no entry cached
+    // before that change (without it) can be served to code that needs it.
+    ["journals", "v2"],
     { tags: [tags.journals()], revalidate: CONTENT_REVALIDATE_SECONDS },
   )();
 
@@ -105,11 +108,27 @@ export const getJournal = (slug: string): Promise<Journal | undefined> =>
         .limit(1);
       return row ? toJournal(row.j, row.assetKey) : undefined;
     },
-    ["journal", slug],
+    ["journal", "v2", slug],
     {
       tags: [tags.journals(), tags.journal(slug)],
       revalidate: CONTENT_REVALIDATE_SECONDS,
     },
+  )();
+
+/** The journal at /journals/<code>. */
+export const getJournalByCode = (code: string): Promise<Journal | undefined> =>
+  unstable_cache(
+    async () => {
+      const [row] = await db
+        .select({ j: schema.journals, assetKey: schema.assets.key })
+        .from(schema.journals)
+        .leftJoin(schema.assets, eq(schema.journals.heroImageAssetId, schema.assets.id))
+        .where(eq(schema.journals.urlCode, code))
+        .limit(1);
+      return row ? toJournal(row.j, row.assetKey) : undefined;
+    },
+    ["journal-by-code", code],
+    { tags: [tags.journals()], revalidate: CONTENT_REVALIDATE_SECONDS },
   )();
 
 export async function getJournalBySlugOrThrow(slug: string): Promise<Journal> {
@@ -124,6 +143,7 @@ function toJournal(
 ): Journal {
   return {
     slug: j.slug,
+    code: j.urlCode,
     shortCode: j.shortCode,
     title: j.title,
     tagline: j.tagline,
@@ -309,6 +329,28 @@ export const findArticleBySlug = (
     { tags: [tags.articles(issueId)], revalidate: CONTENT_REVALIDATE_SECONDS },
   )();
 
+/**
+ * The article that used to live at `slug`, for redirecting an old address.
+ * Uncached: only old links reach it, and a stale miss here would 404 a
+ * citation.
+ */
+export async function findArticleByPreviousSlug(
+  issueId: string,
+  slug: string,
+): Promise<Article | undefined> {
+  const [row] = await db
+    .select()
+    .from(schema.articles)
+    .where(
+      and(
+        eq(schema.articles.issueId, issueId),
+        sql`${schema.articles.previousSlugs} @> ${JSON.stringify([slug])}::jsonb`,
+      ),
+    )
+    .limit(1);
+  return row ? toArticle(row) : undefined;
+}
+
 // --- Books ---------------------------------------------------------------
 
 function toBook(
@@ -485,11 +527,12 @@ export const getPrize = (): Promise<{
           w: schema.prizeWinners,
           articleSlug: schema.articles.slug,
           issueSlugValue: schema.issues.slug,
-          journalSlug: schema.issues.journalSlug,
+          journalCode: schema.journals.urlCode,
         })
         .from(schema.prizeWinners)
         .leftJoin(schema.articles, eq(schema.prizeWinners.articleId, schema.articles.id))
         .leftJoin(schema.issues, eq(schema.articles.issueId, schema.issues.id))
+        .leftJoin(schema.journals, eq(schema.issues.journalSlug, schema.journals.slug))
         .orderBy(desc(schema.prizeWinners.year));
 
       return {
@@ -500,7 +543,7 @@ export const getPrize = (): Promise<{
           description: meta.description,
         },
         winners: winnerRows.map(
-          ({ w, articleSlug, issueSlugValue, journalSlug }) => ({
+          ({ w, articleSlug, issueSlugValue, journalCode }) => ({
             year: w.year,
             authors: w.authors,
             articleTitle: w.articleTitle,
@@ -508,8 +551,8 @@ export const getPrize = (): Promise<{
             // Built from the FK join, so it cannot rot the way the previously
             // hand-assembled path could.
             articleHref:
-              articleSlug && issueSlugValue && journalSlug
-                ? `/journals/${journalSlug}/issues/${issueSlugValue}/articles/${articleSlug}`
+              articleSlug && issueSlugValue && journalCode
+                ? articlePath(journalCode, issueSlugValue, articleSlug)
                 : undefined,
           }),
         ),

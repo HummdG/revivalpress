@@ -1,11 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { COVER_HEIGHT, COVER_WIDTH } from "@/lib/cover-size";
-import { notFound } from "next/navigation";
+import { requireJournal } from "@/lib/journal-route";
+import { issuePath, articlePath } from "@/lib/urls";
 import { ArrowUpRight, Lock } from "lucide-react";
 import {
   getJournals,
-  getJournal,
+  getJournalByCode,
   getIssuesForJournal,
   editorsForJournalByRole,
   getArticlesForIssue,
@@ -21,7 +22,7 @@ const GUIDELINES_PAGE = "/journals/journal-author-guidelines";
 export async function generateStaticParams() {
   try {
     const journals = await getJournals();
-    return journals.map((j) => ({ slug: j.slug }));
+    return journals.map((j) => ({ code: j.code }));
   } catch (err) {
     console.warn("[build] journals generateStaticParams fell back:", err);
     return [];
@@ -31,10 +32,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ code: string }>;
 }) {
-  const { slug } = await params;
-  const journal = await getJournal(slug);
+  const { code } = await params;
+  const journal = await getJournalByCode(code);
   if (!journal) return {};
   return {
     title: journal.title,
@@ -89,13 +90,12 @@ function SectionHeader({
 export default async function JournalPage({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ code: string }>;
 }) {
-  const { slug } = await params;
-  const journal = await getJournal(slug);
-  if (!journal) notFound();
+  const { code } = await params;
+  const journal = await requireJournal(code);
 
-  const issuesList = await getIssuesForJournal(slug);
+  const issuesList = await getIssuesForJournal(journal.slug);
   const [latest, ...rest] = issuesList;
   const [latestArticles, teamByRole] = await Promise.all([
     latest ? getArticlesForIssue(latest.id) : Promise.resolve([]),
@@ -307,7 +307,7 @@ export default async function JournalPage({
                 price: formatPrice(PRICES.article),
                 body: "A one-time purchase of a single article PDF.",
                 href: latest
-                  ? `/journals/${journal.slug}/issues/${latest.slug}`
+                  ? issuePath(journal.code, latest.slug)
                   : "#archive",
                 cta: "Browse articles",
               },
@@ -366,7 +366,7 @@ export default async function JournalPage({
               >
                 {latest.coverImagePath && (
                   <Link
-                    href={`/journals/${journal.slug}/issues/${latest.slug}`}
+                    href={issuePath(journal.code, latest.slug)}
                     className="relative block transition-transform duration-500 hover:-translate-y-0.5"
                   >
                     <div
@@ -410,7 +410,7 @@ export default async function JournalPage({
                       : "Contents forthcoming"}
                   </p>
                   <Link
-                    href={`/journals/${journal.slug}/issues/${latest.slug}`}
+                    href={issuePath(journal.code, latest.slug)}
                     className="group inline-flex items-center gap-2 text-sm font-semibold"
                     style={{ fontFamily: "var(--font-sans)" }}
                   >
@@ -426,7 +426,7 @@ export default async function JournalPage({
                     {latestArticles.map((a, i) => (
                       <li key={a.id}>
                         <Link
-                          href={`/journals/${journal.slug}/issues/${latest.slug}/articles/${a.slug}`}
+                          href={articlePath(journal.code, latest.slug, a.slug)}
                           className="group grid grid-cols-12 items-baseline gap-4 py-5 transition-colors hover:bg-[var(--surface-muted)] -mx-3 px-3"
                         >
                           <span
@@ -495,7 +495,7 @@ export default async function JournalPage({
               {rest.map((issue) => (
                 <li key={issue.id} className="bg-background">
                   <Link
-                    href={`/journals/${journal.slug}/issues/${issue.slug}`}
+                    href={issuePath(journal.code, issue.slug)}
                     className="group relative flex h-full flex-col p-7 transition-colors hover:bg-[var(--surface-muted)]"
                   >
                     <div className="flex items-baseline justify-between">

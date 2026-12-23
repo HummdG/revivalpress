@@ -19,7 +19,10 @@ import type {
  */
 
 export type Journal = {
+  /** Internal identity: editor ids, cache tags, indexer config. */
   slug: string;
+  /** The journal's part of its public URLs; see src/lib/urls.ts. */
+  code: string;
   shortCode: string;
   title: string;
   tagline: string;

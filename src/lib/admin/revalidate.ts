@@ -34,7 +34,7 @@ export function afterJournalChange(slug: string, mode: RevalidateMode = "soft") 
   bump(tags.journals(), mode);
   bump(tags.journal(slug), mode);
   revalidatePath("/journals");
-  revalidatePath("/journals/[slug]", "page");
+  revalidatePath("/journals/[code]", "page");
   revalidatePath("/");
   revalidatePath("/sitemap.xml");
 }
@@ -46,8 +46,8 @@ export function afterIssueChange(
 ) {
   bump(tags.issues(journalSlug), mode);
   bump(tags.issue(issueId), mode);
-  revalidatePath("/journals/[slug]/issues/[issueSlug]", "page");
-  revalidatePath("/journals/[slug]", "page");
+  revalidatePath("/journals/[code]/[issueSlug]", "page");
+  revalidatePath("/journals/[code]", "page");
   revalidatePath("/"); // homepage shows the latest issue of each journal
   revalidatePath("/sitemap.xml");
 }
@@ -58,12 +58,13 @@ export function afterArticleChange(
 ) {
   bump(tags.articles(issueId), mode);
   bump(tags.issue(issueId), mode);
-  revalidatePath("/journals/[slug]/issues/[issueSlug]", "page");
-  revalidatePath("/journals/[slug]", "page"); // current-issue table of contents
+  revalidatePath("/journals/[code]/[issueSlug]", "page");
+  revalidatePath("/journals/[code]", "page"); // current-issue table of contents
   revalidatePath(
-    "/journals/[slug]/issues/[issueSlug]/articles/[articleSlug]",
+    "/journals/[code]/[issueSlug]/[articleSlug]",
     "page",
   );
+  revalidatePath("/sitemap.xml"); // lists every article
 }
 
 export function afterBookChange(slug: string, mode: RevalidateMode = "soft") {
@@ -80,7 +81,7 @@ export function afterEditorChange(
   mode: RevalidateMode = "soft",
 ) {
   bump(tags.editors(journalSlug), mode);
-  revalidatePath("/journals/[slug]", "page");
+  revalidatePath("/journals/[code]", "page");
 }
 
 export function afterFeaturedEditorChange(mode: RevalidateMode = "soft") {

@@ -61,6 +61,7 @@ export function listIssues() {
       issue: schema.issues,
       journalTitle: schema.journals.title,
       journalShortCode: schema.journals.shortCode,
+      journalCode: schema.journals.urlCode,
       pdfKey: schema.assets.key,
       pdfStatus: schema.assets.status,
     })
@@ -83,8 +84,10 @@ export async function getIssueRow(id: string) {
       pdfStatus: schema.assets.status,
       pdfSize: schema.assets.sizeBytes,
       pdfFilename: schema.assets.originalFilename,
+      journalCode: schema.journals.urlCode,
     })
     .from(schema.issues)
+    .innerJoin(schema.journals, eq(schema.issues.journalSlug, schema.journals.slug))
     .leftJoin(schema.assets, eq(schema.issues.pdfAssetId, schema.assets.id))
     .where(eq(schema.issues.id, id))
     .limit(1);
