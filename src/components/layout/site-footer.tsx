@@ -9,11 +9,9 @@ function footerColumns(featuredBook: { slug: string } | undefined): FooterColumn
     {
       title: "Journals",
       links: [
+        { href: "/journals", label: "All journals" },
         { href: "/journals/ltims", label: "LTIMS" },
         { href: "/journals/iilga", label: "IILGA" },
-        { href: "/journals", label: "All journals" },
-        { href: "/author-info", label: "Submission guide" },
-        { href: "/prize", label: "Annual Prize" },
       ],
     },
     {
@@ -24,8 +22,6 @@ function footerColumns(featuredBook: { slug: string } | undefined): FooterColumn
           : []),
         { href: "/books", label: "All books" },
         { href: "/books#publish-a-book", label: "Publish a book" },
-        { href: "/books#editorial-team", label: "Editorial team" },
-        { href: "mailto:a.a.ghouri@outlook.com", label: "Contact the editor" },
       ],
     },
     {
@@ -33,6 +29,7 @@ function footerColumns(featuredBook: { slug: string } | undefined): FooterColumn
       links: [
         { href: "/sign-in", label: "Log in" },
         { href: "/account", label: "My account and subscription" },
+        { href: "mailto:a.a.ghouri@outlook.com", label: "Contact the editor" },
       ],
     },
   ];

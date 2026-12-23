@@ -202,3 +202,16 @@ body {
   border-top: 1px solid var(--border);
   margin-block: 2.5rem;
 }
+
+/* The logo hexagon turns as it did on the Framer site: clockwise, one turn
+   every 3 seconds, without stopping. Still for anyone who asks for less
+   motion. */
+@keyframes rp-logo-spin {
+  to { transform: rotate(360deg); }
+}
+.rp-logo-hexagon {
+  animation: rp-logo-spin 3s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp-logo-hexagon { animation: none; }
+}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { AccountButton } from "./account-button";
 
@@ -15,23 +15,10 @@ export function SiteHeader() {
       <div className="container-wide flex h-[72px] items-center justify-between">
         <Link
           href="/"
-          className="group flex items-center gap-2.5"
+          className="flex items-center"
           aria-label="Revival Press home"
         >
-          <Image
-            src="/images/logo-mark.png"
-            alt=""
-            width={28}
-            height={28}
-            priority
-            className="h-8 w-8"
-          />
-          <span
-            className="text-lg tracking-tight"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            Revival Press
-          </span>
+          <Logo />
         </Link>
 
         <nav

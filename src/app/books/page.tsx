@@ -15,7 +15,7 @@ export default async function BooksPage() {
   return (
     <>
       <section className="border-b border-border">
-        <div className="container-wide pt-20 pb-12 md:pt-28 grid gap-10 md:grid-cols-12 items-end">
+        <div className="container-wide pt-20 pb-12 md:pt-28 grid gap-10 md:grid-cols-12 md:items-center">
           <div className="md:col-span-7">
             <p
               className="eyebrow mb-6"
@@ -29,15 +29,6 @@ export default async function BooksPage() {
             >
               Books on Islamic Law, Reform, and Contemporary Legal Inquiry.
             </h1>
-            <p
-              className="mt-8 max-w-2xl text-lg leading-relaxed text-muted-foreground"
-              style={{ fontFamily: "var(--font-serif)" }}
-            >
-              Our book programme publishes monographs and edited collections at
-              the leading edge of Islamic legal scholarship. Each title is
-              developed in close collaboration with the editorial committee and
-              reviewed by two independent external reviewers before publication.
-            </p>
           </div>
           <div className="md:col-span-5 hidden md:block">
             <div className="overflow-hidden rounded-2xl">
@@ -149,16 +140,27 @@ export default async function BooksPage() {
             className="grid scroll-mt-24 gap-10 pt-16 md:grid-cols-12 md:items-center md:gap-14"
           >
             <div className="md:col-span-7">
-              {/* The first line of the mission, edited under Site settings
-                  in admin. */}
-              {site.mission[0] && (
-                <p
-                  className="mb-8 max-w-xl text-xl leading-relaxed text-foreground/80 md:text-2xl"
-                  style={{ fontFamily: "var(--font-serif)" }}
-                >
-                  {site.mission[0]}
+              <h2
+                className="heading-display text-4xl md:text-5xl"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                Publish with us
+              </h2>
+              <div
+                className="mt-6 mb-8 max-w-xl space-y-4 text-lg leading-relaxed text-muted-foreground"
+                style={{ fontFamily: "var(--font-serif)" }}
+              >
+                {/* The first line of the mission, edited under Site
+                    settings in admin. */}
+                {site.mission[0] && <p>{site.mission[0]}</p>}
+                <p>
+                  Our book programme publishes monographs and edited
+                  collections at the leading edge of Islamic legal
+                  scholarship. Each title is developed in close collaboration
+                  with the editorial committee and reviewed by two independent
+                  external reviewers before publication.
                 </p>
-              )}
+              </div>
               <Link
                 href="/author-info"
                 className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-opacity hover:opacity-90"
