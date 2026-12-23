@@ -6,12 +6,8 @@ import {
   getJournals,
   getFeaturedBook,
   getPrize,
-  getLatestIssue,
-  issueSlug,
-  issueLabel,
-  type Issue,
 } from "@/lib/content";
-import { journalPath, issuePath } from "@/lib/urls";
+import { journalPath } from "@/lib/urls";
 
 export default async function HomePage() {
   const [
@@ -19,62 +15,17 @@ export default async function HomePage() {
     journals,
     featuredBook,
     prize,
-    ltimsLatest,
-    iilgaLatest,
   ] = await Promise.all([
     getSite(),
     getJournals(),
     getFeaturedBook(),
     getPrize(),
-    getLatestIssue("legal-transformation-in-muslim-societies"),
-    getLatestIssue("islamic-international-law-and-global-affairs"),
   ]);
 
   const latestPrize = prize.winners[0];
-  const latestIssues = [ltimsLatest, iilgaLatest].filter(Boolean) as Issue[];
 
   return (
     <>
-      {/* ---------- LATEST ISSUES STRIP ---------- */}
-      {latestIssues.length > 0 && (
-        <section className="border-b border-border bg-surface-muted">
-          <div className="container-wide py-5">
-            <div
-              className="flex flex-wrap items-baseline gap-x-10 gap-y-3"
-              style={{ fontFamily: "var(--font-sans)" }}
-            >
-              <p className="eyebrow shrink-0">Latest issues</p>
-              {latestIssues.map((issue) => {
-                const journal = journals.find(
-                  (j) => j.slug === issue.journalSlug,
-                )!;
-                return (
-                  <Link
-                    key={issue.id}
-                    href={issuePath(journal.code, issueSlug(issue))}
-                    className="group inline-flex items-baseline gap-2.5 text-sm text-foreground/85 transition-colors hover:text-foreground"
-                  >
-                    <span className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                      {journal.shortCode}
-                    </span>
-                    <span
-                      className="text-foreground"
-                      style={{ fontFamily: "var(--font-display)" }}
-                    >
-                      {issueLabel(issue)}
-                    </span>
-                    <span className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                      {issue.year}
-                    </span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* ---------- MISSION ---------- */}
       <section className="border-b border-border">
         <div className="container-wide py-20">

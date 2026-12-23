@@ -6,7 +6,7 @@ export async function EditorialTeamSection() {
   const editorialTeam = await getFeaturedEditors();
   return (
     <section id="editorial-team" className="scroll-mt-24 border-t border-border">
-      <div className="container-wide pt-20 pb-12 md:pt-28 grid gap-10 md:grid-cols-12 items-end">
+      <div className="container-wide grid gap-10 pt-16 pb-10 md:grid-cols-12 md:items-center md:gap-14 md:pt-20">
         <div className="md:col-span-7">
           <p
             className="eyebrow mb-6"
@@ -30,13 +30,13 @@ export async function EditorialTeamSection() {
           </p>
         </div>
         <div className="md:col-span-5 hidden md:block">
-          <div className="relative aspect-square overflow-hidden rounded-2xl border border-border">
+          <div className="relative aspect-[3/2] overflow-hidden rounded-xl border border-border">
             <Image
               src="/images/community-watercolor.png"
               alt="Watercolour of scholars in conversation near a mosque"
               fill
               sizes="40vw"
-              className="object-cover object-top"
+              className="object-cover object-[center_30%]"
             />
           </div>
         </div>

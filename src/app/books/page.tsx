@@ -144,13 +144,13 @@ export default async function BooksPage() {
             ))}
           </ul>
 
-          <div className="grid gap-12 pt-16 md:grid-cols-12 md:items-center md:gap-14 md:pt-20">
+          <div className="grid gap-10 pt-16 md:grid-cols-12 md:items-center md:gap-14">
             <div className="md:col-span-7">
               {/* The first line of the mission, edited under Site settings
                   in admin. */}
               {site.mission[0] && (
                 <p
-                  className="mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground"
+                  className="mb-8 max-w-xl text-xl leading-relaxed text-foreground/80 md:text-2xl"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
                   {site.mission[0]}
@@ -166,13 +166,13 @@ export default async function BooksPage() {
               </Link>
             </div>
             <div className="md:col-span-5">
-              <div className="overflow-hidden rounded-xl border border-border">
+              <div className="relative aspect-[3/2] overflow-hidden rounded-xl border border-border">
                 <Image
                   src="/images/hero-notebook.png"
                   alt="Hand-painted Islamic geometric pattern on a sketchbook"
-                  width={760}
-                  height={760}
-                  className="h-auto w-full"
+                  fill
+                  sizes="(min-width: 768px) 40vw, 100vw"
+                  className="object-cover"
                 />
               </div>
             </div>
