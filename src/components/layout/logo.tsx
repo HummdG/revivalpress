@@ -23,7 +23,7 @@ export function Logo({ className = "" }: { className?: string }) {
       </svg>
       <span
         aria-hidden="true"
-        className="block h-[24px] w-[164px] md:h-[30px] md:w-[205px] bg-foreground"
+        className="block h-[27px] w-[184px] md:h-[36px] md:w-[245px] bg-foreground"
         style={{
           maskImage: "url(/images/wordmark-mask.png)",
           WebkitMaskImage: "url(/images/wordmark-mask.png)",

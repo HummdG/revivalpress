@@ -197,9 +197,8 @@ export default async function JournalPage({
             <a
               key={s.id}
               href={`#${s.id}`}
-              // Capitals in the accent gold, like the navbar and the small
-              // labels; text-sm keeps the size it had.
-              className="eyebrow group relative shrink-0 whitespace-nowrap py-3 text-sm md:py-4 transition-opacity hover:opacity-70"
+              // Capitals in the accent gold at the navbar links' size.
+              className="eyebrow group relative shrink-0 whitespace-nowrap py-3 text-[13px] md:py-4 transition-opacity hover:opacity-70"
               style={{ color: "var(--accent)" }}
             >
               {s.label}
@@ -518,14 +517,6 @@ export default async function JournalPage({
                     >
                       {issueLabel(issue)}
                     </p>
-                    {issue.title && (
-                      <p
-                        className="mt-3 text-sm italic leading-relaxed text-muted-foreground"
-                        style={{ fontFamily: "var(--font-serif)" }}
-                      >
-                        {italicizeArabic(issue.title)}
-                      </p>
-                    )}
                     <span
                       className="mt-auto pt-4 inline-flex md:pt-8 items-center gap-1.5 text-xs text-foreground/85 transition-colors group-hover:text-[var(--primary)]"
                       style={{ fontFamily: "var(--font-sans)" }}
