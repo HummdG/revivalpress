@@ -1,6 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getPrize } from "@/lib/content";
+import { SectionNav } from "@/components/section-nav";
+
+const SECTIONS = [
+  { id: "about", label: "About" },
+  { id: "past-winners", label: "Past winners" },
+] as const;
 
 export async function generateMetadata() {
   const { meta } = await getPrize();
@@ -32,23 +38,6 @@ export default async function PrizePage() {
               Legal Transformation in Muslim Societies during the previous
               volume year.
             </p>
-            <div
-              className="mt-8 flex flex-wrap gap-3"
-              style={{ fontFamily: "var(--font-sans)" }}
-            >
-              <a
-                href="#about"
-                className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-opacity hover:opacity-90"
-              >
-                About
-              </a>
-              <a
-                href="#past-winners"
-                className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
-              >
-                Past winners
-              </a>
-            </div>
           </div>
           {/* Shown on phones too, below the text. */}
           <div className="md:col-span-5">
@@ -66,7 +55,9 @@ export default async function PrizePage() {
         </div>
       </section>
 
-      <section id="about" className="scroll-mt-24 border-b border-border">
+      <SectionNav sections={SECTIONS} />
+
+      <section id="about" className="scroll-mt-32 border-b border-border">
         <div className="container-prose py-16 prose-rp">
           {meta.description.map((p, i) => (
             <p key={i}>{p}</p>
@@ -74,7 +65,7 @@ export default async function PrizePage() {
         </div>
       </section>
 
-      <section id="past-winners" className="scroll-mt-24">
+      <section id="past-winners" className="scroll-mt-32">
         <div className="container-wide py-16">
           {/* Same capitals, size and gold as the navbar links. */}
           <h2 className="eyebrow text-[13px]" style={{ color: "var(--accent)" }}>
