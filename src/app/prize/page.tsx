@@ -32,8 +32,26 @@ export default async function PrizePage() {
               Legal Transformation in Muslim Societies during the previous
               volume year.
             </p>
+            <div
+              className="mt-8 flex flex-wrap gap-3"
+              style={{ fontFamily: "var(--font-sans)" }}
+            >
+              <a
+                href="#about"
+                className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-opacity hover:opacity-90"
+              >
+                About
+              </a>
+              <a
+                href="#past-winners"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
+              >
+                Past winners
+              </a>
+            </div>
           </div>
-          <div className="md:col-span-5 hidden md:block">
+          {/* Shown on phones too, below the text. */}
+          <div className="md:col-span-5">
             <div className="overflow-hidden rounded-2xl border border-border">
               <Image
                 src="/images/mosque-dome-square.jpeg"
@@ -48,7 +66,7 @@ export default async function PrizePage() {
         </div>
       </section>
 
-      <section className="border-b border-border">
+      <section id="about" className="scroll-mt-24 border-b border-border">
         <div className="container-prose py-16 prose-rp">
           {meta.description.map((p, i) => (
             <p key={i}>{p}</p>
@@ -56,12 +74,10 @@ export default async function PrizePage() {
         </div>
       </section>
 
-      <section>
+      <section id="past-winners" className="scroll-mt-24">
         <div className="container-wide py-16">
-          <h2
-            className="text-3xl md:text-4xl tracking-tight"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
+          {/* Same capitals, size and gold as the navbar links. */}
+          <h2 className="eyebrow text-[13px]" style={{ color: "var(--accent)" }}>
             Past winners
           </h2>
 

@@ -25,7 +25,7 @@ export default async function BooksPage() {
               Books on Islamic Law, Reform, and Contemporary Legal Inquiry.
             </h1>
           </div>
-          <div className="md:col-span-5 hidden md:block">
+          <div className="md:col-span-5">
             <div className="overflow-hidden rounded-2xl">
               <Image
                 src="/images/books-stack.jpg"

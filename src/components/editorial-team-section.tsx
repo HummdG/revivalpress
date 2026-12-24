@@ -23,7 +23,7 @@ export async function EditorialTeamSection() {
             perspectives.
           </p>
         </div>
-        <div className="md:col-span-5 hidden md:block">
+        <div className="md:col-span-5">
           <div className="relative aspect-[3/2] overflow-hidden rounded-xl border border-border">
             <Image
               src="/images/community-watercolor.png"

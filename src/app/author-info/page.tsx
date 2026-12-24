@@ -41,7 +41,7 @@ export default async function AuthorInfoPage() {
               </a>
             </div>
           </div>
-          <div className="md:col-span-5 hidden md:block">
+          <div className="md:col-span-5">
             <div className="relative aspect-square overflow-hidden rounded-2xl border border-border">
               <Image
                 src="/images/mosque-pink-flowers.jpeg"
