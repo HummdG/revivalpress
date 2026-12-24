@@ -41,14 +41,15 @@ export default async function PrizePage() {
           </div>
           {/* Shown on phones too, below the text. */}
           <div className="md:col-span-5">
-            <div className="overflow-hidden rounded-2xl border border-border">
+            {/* 4:3, cut from the bottom only: the top of the minaret stays. */}
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border">
               <Image
                 src="/images/mosque-dome-square.jpeg"
                 alt="Watercolour of a mosque dome and minaret in soft light"
-                width={760}
-                height={760}
+                fill
+                sizes="(min-width: 768px) 40vw, 100vw"
                 priority
-                className="h-auto w-full"
+                className="object-cover object-top"
               />
             </div>
           </div>
