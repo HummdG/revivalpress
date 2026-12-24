@@ -6,7 +6,8 @@
  *
  * The wordmark is drawn as a mask in the current text colour, so it suits
  * the light header; wordmark-mask.png is the Framer wordmark.png with its
- * white background made transparent.
+ * white background made transparent. The mask itself is inlined in
+ * globals.css (.rp-wordmark) so it paints with the stylesheet.
  */
 export function Logo({ className = "" }: { className?: string }) {
   return (
@@ -23,15 +24,7 @@ export function Logo({ className = "" }: { className?: string }) {
       </svg>
       <span
         aria-hidden="true"
-        className="block h-[27px] w-[184px] max-[359px]:h-[24px] max-[359px]:w-[164px] lg:h-[36px] lg:w-[245px] bg-foreground"
-        style={{
-          maskImage: "url(/images/wordmark-mask.png)",
-          WebkitMaskImage: "url(/images/wordmark-mask.png)",
-          maskSize: "contain",
-          WebkitMaskSize: "contain",
-          maskRepeat: "no-repeat",
-          WebkitMaskRepeat: "no-repeat",
-        }}
+        className="rp-wordmark block h-[27px] w-[184px] max-[359px]:h-[24px] max-[359px]:w-[164px] lg:h-[36px] lg:w-[245px] bg-foreground"
       />
     </span>
   );

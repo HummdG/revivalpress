@@ -90,8 +90,18 @@ export function scoreRecord(r: SearchRecord, p: ParsedQuery): number {
   } else if (p.words.length > 1 && p.words.every((w) => wordMatch(r.titleHay, w))) {
     score += 4;
   }
-  return score;
+  return score * (KIND_BOOST[r.kind] ?? 1);
 }
+
+/**
+ * There are a few journals and books and a great many articles, so a
+ * journal or book that matches as well as an article is the likelier thing
+ * to be looking for, and is lifted above it.
+ */
+const KIND_BOOST: Partial<Record<SearchKind, number>> = {
+  journal: 1.5,
+  book: 1.4,
+};
 
 // --- Highlighting ----------------------------------------------------------
 

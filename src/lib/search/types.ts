@@ -74,3 +74,10 @@ export type SearchSuggestion = {
   href: string;
   locked: boolean;
 };
+
+/** Suggestions of one kind, and how many of that kind match in all. */
+export type SuggestionGroup = {
+  kind: SearchKind;
+  total: number;
+  items: SearchSuggestion[];
+};

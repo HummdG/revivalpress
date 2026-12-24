@@ -101,8 +101,13 @@ async function build(): Promise<SearchCorpus> {
     ]);
 
   const records: SearchRecord[] = [];
-  const add = (r: Omit<SearchRecord, "order" | "titleHay">) =>
-    records.push({ ...r, titleHay: toHay(r.title), order: records.length });
+  // `ownTitle`: the record's own name, when its displayed title carries
+  // something else (an issue's title starts with its journal's), so typing
+  // a journal's name does not lift every one of its issues to the top.
+  const add = (
+    r: Omit<SearchRecord, "order" | "titleHay">,
+    ownTitle: string = r.title,
+  ) => records.push({ ...r, titleHay: toHay(ownTitle), order: records.length });
 
   for (const a of articleRows) {
     const label = issueLabel(a.i);
@@ -143,7 +148,7 @@ async function build(): Promise<SearchCorpus> {
       ],
       journal: j.urlCode,
       year: i.year,
-    });
+    }, i.title ? `${label}: ${i.title}` : label);
   }
 
   for (const j of journalRows) {

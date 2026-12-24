@@ -4,17 +4,49 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { UserRound } from "lucide-react";
+import { ACCOUNT_HINT_KEY as HINT_KEY } from "./account-hint";
 
 type SessionUser = { name?: string | null; email?: string | null };
 
 /**
- * Who is signed in, read in the browser from /api/auth/session (which
- * returns only named fields; see the session callback in src/lib/auth.ts).
+ * The header's account button knows who is signed in only once the browser
+ * has asked /api/auth/session (asked here, not on the server, so every
+ * public page can stay static). Waiting for that answer made the button
+ * appear late on every load, and a long name then pushed the nav aside.
  *
- * Asked here rather than on the server so the header, and with it every
- * public page, can stay static. Re-checked on each navigation, so signing in
- * or out shows up as soon as the next page loads. `undefined` means "not
- * known yet", `null` means signed out.
+ * So the name last shown is remembered in localStorage, and ACCOUNT_HINT_SCRIPT
+ * (./account-hint.ts, inlined in <head> by the root layout) applies it before the first paint:
+ * `data-account="in"` on <html> picks which button shows, and the name
+ * itself is a CSS variable the button prints with ::before. The server's
+ * HTML holds both buttons; CSS shows the right one at once, at its real
+ * width. When the session answer arrives it replaces the guess and updates
+ * the hint — a stale hint (signed out elsewhere) is corrected then.
+ *
+ * Only the display name is stored, on the reader's own device. Never the
+ * email or anything from the session beyond that.
+ */
+
+function rememberAccount(name: string | null) {
+  const d = document.documentElement;
+  try {
+    if (name) localStorage.setItem(HINT_KEY, name);
+    else localStorage.removeItem(HINT_KEY);
+  } catch {
+    // Storage may be disabled; the button still works, it just waits.
+  }
+  if (name) {
+    d.dataset.account = "in";
+    d.style.setProperty("--rp-account-name", JSON.stringify(name));
+  } else {
+    delete d.dataset.account;
+    d.style.removeProperty("--rp-account-name");
+  }
+}
+
+/**
+ * Who is signed in, from /api/auth/session (which returns only named
+ * fields; see the session callback in src/lib/auth.ts). Re-checked on each
+ * navigation. `undefined` means "not known yet", `null` means signed out.
  */
 function useSessionUser() {
   const pathname = usePathname();
@@ -25,7 +57,10 @@ function useSessionUser() {
     fetch("/api/auth/session", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { user?: SessionUser } | null) => {
-        if (current) setUser(data?.user ?? null);
+        if (!current) return;
+        const u = data?.user ?? null;
+        rememberAccount(u ? displayName(u) : null);
+        setUser(u);
       })
       .catch(() => {
         if (current) setUser(null);
@@ -46,28 +81,43 @@ function displayName(user: SessionUser) {
 const pill =
   "inline-flex max-w-[9rem] lg:max-w-[14rem] items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-[15px] font-semibold text-background transition-opacity hover:opacity-90";
 
+function SignedIn({ name }: { name?: string }) {
+  return (
+    <Link href="/account" className={pill} title="Your account">
+      <UserRound className="h-4 w-4 shrink-0" />
+      {name !== undefined ? (
+        <span className="truncate">{name}</span>
+      ) : (
+        // Before the session answer: the remembered name, printed by CSS.
+        <span className="rp-account-name truncate" />
+      )}
+    </Link>
+  );
+}
+
+function SignedOut() {
+  return (
+    <Link href="/sign-in" className={pill}>
+      Log in
+    </Link>
+  );
+}
+
 /** Desktop header: "Log in" when signed out, the person's name when in. */
 export function AccountButton() {
   const user = useSessionUser();
-
-  if (user) {
-    return (
-      <Link href="/account" className={pill} title="Your account">
-        <UserRound className="h-4 w-4 shrink-0" />
-        <span className="truncate">{displayName(user)}</span>
-      </Link>
-    );
-  }
+  if (user) return <SignedIn name={displayName(user)} />;
+  if (user === null) return <SignedOut />;
+  // Not known yet: both, and the hint on <html> shows one (globals.css).
   return (
-    <Link
-      href="/sign-in"
-      className={pill}
-      // Kept in place but hidden until the session is known, so a signed-in
-      // reader does not see "Log in" flash before their name.
-      style={user === undefined ? { visibility: "hidden" } : undefined}
-    >
-      Log in
-    </Link>
+    <>
+      <span className="rp-account-out contents">
+        <SignedOut />
+      </span>
+      <span className="rp-account-in contents">
+        <SignedIn />
+      </span>
+    </>
   );
 }
 
