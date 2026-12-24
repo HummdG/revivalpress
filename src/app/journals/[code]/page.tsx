@@ -109,7 +109,7 @@ export default async function JournalPage({
             opacity: 0.5,
           }}
         />
-        <div className="container-wide pt-10 pb-16 md:pt-28 md:pb-20">
+        <div className="container-wide pt-10 pb-8 md:pt-28">
           <Link
             href="/journals"
             className="tap-target inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
@@ -147,7 +147,7 @@ export default async function JournalPage({
           </p>
 
           <dl
-            className="mt-12 flex flex-wrap gap-x-12 gap-y-5 border-t border-border pt-6"
+            className="mt-8 flex flex-wrap gap-x-12 gap-y-5 border-t border-border pt-6"
             style={{ fontFamily: "var(--font-sans)" }}
           >
             {journal.printIssn && (
