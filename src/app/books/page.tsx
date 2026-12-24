@@ -17,14 +17,8 @@ export default async function BooksPage() {
       <section className="border-b border-border">
         <div className="container-wide pt-20 pb-12 md:pt-28 grid gap-10 md:grid-cols-12 md:items-center">
           <div className="md:col-span-7">
-            <p
-              className="eyebrow mb-6"
-              style={{ fontFamily: "var(--font-sans)" }}
-            >
-              Books
-            </p>
             <h1
-              className="heading-display text-[clamp(2.5rem,6vw,4.5rem)]"
+              className="heading-display text-4xl md:text-5xl"
               style={{ fontFamily: "var(--font-display)" }}
             >
               Books on Islamic Law, Reform, and Contemporary Legal Inquiry.
@@ -144,7 +138,7 @@ export default async function BooksPage() {
                 className="heading-display text-4xl md:text-5xl"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                Publish with us
+                Publish with us.
               </h2>
               <div
                 className="mt-6 mb-8 max-w-xl space-y-4 text-lg leading-relaxed text-muted-foreground"

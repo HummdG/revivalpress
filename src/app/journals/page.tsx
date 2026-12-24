@@ -40,21 +40,8 @@ export default async function JournalsPage() {
           }}
         />
         <div className="container-wide pt-16 pb-14 md:pt-24 md:pb-16">
-          <div className="flex items-center gap-3">
-            <span
-              aria-hidden
-              className="block h-px w-10 bg-[var(--accent)]"
-            />
-            <p
-              className="eyebrow"
-              style={{ fontFamily: "var(--font-sans)", color: "var(--accent)" }}
-            >
-              The Journals
-            </p>
-          </div>
-
           <h1
-            className="heading-display mt-6 text-[clamp(2.5rem,6vw,4.75rem)] max-w-4xl"
+            className="heading-display text-4xl md:text-5xl max-w-4xl"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Creating Intellectual Spaces for{" "}

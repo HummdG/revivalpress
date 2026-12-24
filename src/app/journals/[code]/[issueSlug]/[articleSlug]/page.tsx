@@ -94,7 +94,7 @@ export default async function ArticlePage({
 
         <header className="mt-8 border-b border-border pb-10">
           <h1
-            className="heading-display text-[clamp(1.875rem,4.5vw,3.25rem)] leading-[1.1]"
+            className="heading-display text-[clamp(1.875rem,4.5vw,3rem)] leading-[1.1]"
             style={{ fontFamily: "var(--font-display)" }}
           >
             {article.title}

@@ -83,14 +83,8 @@ export default async function AccountPage({
   return (
     <section className="border-b border-border">
       <div className="container-prose pt-20 pb-24 md:pt-28">
-        <p
-          className="eyebrow mb-6"
-          style={{ fontFamily: "var(--font-sans)" }}
-        >
-          My account
-        </p>
         <h1
-          className="heading-display text-[clamp(2.25rem,5vw,3.75rem)]"
+          className="heading-display text-4xl md:text-5xl"
           style={{ fontFamily: "var(--font-display)" }}
         >
           {user ? "Subscriptions" : "Sign in to subscribe"}

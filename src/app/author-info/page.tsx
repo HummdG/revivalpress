@@ -16,14 +16,8 @@ export default async function AuthorInfoPage() {
       <section className="border-b border-border">
         <div className="container-wide pt-20 pb-12 md:pt-28 grid gap-10 md:grid-cols-12 items-end">
           <div className="md:col-span-7">
-            <p
-              className="eyebrow mb-6"
-              style={{ fontFamily: "var(--font-sans)" }}
-            >
-              Submissions
-            </p>
             <h1
-              className="heading-display text-[clamp(2.5rem,6vw,4.5rem)]"
+              className="heading-display text-4xl md:text-5xl"
               style={{ fontFamily: "var(--font-display)" }}
             >
               Author information.

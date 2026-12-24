@@ -31,7 +31,6 @@ export default async function HomePage() {
         <div className="container-wide py-20">
           <div className="grid gap-12 md:grid-cols-12">
             <div className="md:col-span-5">
-              <p className="eyebrow mb-4">What we offer</p>
               <h2
                 className="heading-display text-4xl md:text-5xl"
                 style={{ fontFamily: "var(--font-display)" }}
@@ -53,7 +52,6 @@ export default async function HomePage() {
         <div className="container-wide py-20">
           <div className="mb-12 flex items-end justify-between gap-8">
             <div>
-              <p className="eyebrow mb-3">The journals</p>
               <h2
                 className="heading-display text-4xl md:text-5xl"
                 style={{ fontFamily: "var(--font-display)" }}

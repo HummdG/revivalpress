@@ -4,14 +4,8 @@ export default function NotFound() {
   return (
     <section className="flex-1 flex items-center">
       <div className="container-prose py-32 text-center">
-        <p
-          className="eyebrow mb-6"
-          style={{ fontFamily: "var(--font-sans)" }}
-        >
-          404 — Not found
-        </p>
         <h1
-          className="heading-display text-[clamp(2.5rem,6vw,4.5rem)]"
+          className="heading-display text-4xl md:text-5xl"
           style={{ fontFamily: "var(--font-display)" }}
         >
           We couldn&apos;t find that page.

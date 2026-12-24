@@ -17,14 +17,8 @@ export default async function PrizePage() {
       <section className="border-b border-border">
         <div className="container-wide pt-20 pb-16 md:pt-28 grid gap-10 md:grid-cols-12 items-end">
           <div className="md:col-span-7">
-            <p
-              className="eyebrow mb-6"
-              style={{ color: "var(--accent)", fontFamily: "var(--font-sans)" }}
-            >
-              Annual Prize · awarded by {meta.awardedBy}
-            </p>
             <h1
-              className="heading-display text-[clamp(2.5rem,6vw,4.5rem)]"
+              className="heading-display text-4xl md:text-5xl"
               style={{ fontFamily: "var(--font-display)" }}
             >
               The Imran Ahsan Khan Nyazee Prize.
@@ -63,12 +57,6 @@ export default async function PrizePage() {
 
       <section>
         <div className="container-wide py-16">
-          <p
-            className="eyebrow mb-2"
-            style={{ fontFamily: "var(--font-sans)" }}
-          >
-            Recipients
-          </p>
           <h2
             className="text-3xl md:text-4xl tracking-tight"
             style={{ fontFamily: "var(--font-display)" }}

@@ -83,14 +83,8 @@ export default async function IssuePage({
                 issue.coverImagePath ? "md:col-span-8" : "md:col-span-12"
               }
             >
-              <p
-                className="eyebrow"
-                style={{ fontFamily: "var(--font-sans)" }}
-              >
-                {journal.title}
-              </p>
               <h1
-                className="heading-display mt-3 text-[clamp(2.25rem,5vw,4rem)]"
+                className="heading-display mt-3 text-4xl md:text-5xl"
                 style={{ fontFamily: "var(--font-display)" }}
               >
                 {issueLabel(issue)}{" "}

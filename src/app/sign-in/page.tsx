@@ -41,12 +41,6 @@ export default async function SignInPage({
     <section className="flex-1 flex items-center">
       <div className="container-prose py-24">
         <div className="mx-auto max-w-md">
-          <p
-            className="eyebrow text-center mb-4"
-            style={{ fontFamily: "var(--font-sans)" }}
-          >
-            Sign in to Revival Press
-          </p>
           <h1
             className="heading-display text-center text-4xl md:text-5xl"
             style={{ fontFamily: "var(--font-display)" }}

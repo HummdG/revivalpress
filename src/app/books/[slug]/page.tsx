@@ -167,7 +167,7 @@ export default async function BookPage({
               {book.status === "forthcoming" ? "Forthcoming" : "Available"}
             </p>
             <h1
-              className="heading-display mt-4 text-[clamp(2.25rem,5vw,3.75rem)]"
+              className="heading-display mt-4 text-4xl md:text-5xl"
               style={{ fontFamily: "var(--font-display)" }}
             >
               {book.title}

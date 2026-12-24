@@ -30,7 +30,10 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="text-[15px] font-semibold text-foreground/85 transition-colors hover:text-foreground"
+              // Same capitals, font and gold as the small accent labels
+              // (eyebrow + --accent), a touch larger so they read as links.
+              className="eyebrow text-[13px] transition-opacity hover:opacity-70"
+              style={{ color: "var(--accent)" }}
             >
               {item.label}
             </Link>

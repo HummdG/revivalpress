@@ -8,12 +8,6 @@ export default function VerifyRequestPage() {
   return (
     <section className="flex-1 flex items-center">
       <div className="container-prose py-24 text-center">
-        <p
-          className="eyebrow mb-4"
-          style={{ fontFamily: "var(--font-sans)" }}
-        >
-          Almost there
-        </p>
         <h1
           className="heading-display text-4xl md:text-5xl"
           style={{ fontFamily: "var(--font-display)" }}

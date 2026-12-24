@@ -60,7 +60,7 @@ export default async function JournalGuidelinesPage() {
             ← Journals
           </Link>
           <h1
-            className="heading-display mt-6 max-w-[20ch] text-[clamp(2.5rem,6vw,4.5rem)]"
+            className="heading-display mt-6 max-w-[20ch] text-4xl md:text-5xl"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Detailed Guidelines for Journal Contributors

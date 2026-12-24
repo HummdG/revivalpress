@@ -53,37 +53,19 @@ const SECTIONS = [
 ] as const;
 
 function SectionHeader({
-  eyebrow,
   title,
   align = "left",
 }: {
-  eyebrow: string;
   title: string;
   align?: "left" | "center";
 }) {
   return (
-    <div className={align === "center" ? "text-center" : ""}>
-      <div
-        className={`flex items-center gap-3 ${align === "center" ? "justify-center" : ""}`}
-      >
-        <span aria-hidden className="block h-px w-8 bg-[var(--accent)]" />
-        <p
-          className="text-[10px] font-medium uppercase tracking-[0.24em]"
-          style={{
-            fontFamily: "var(--font-sans)",
-            color: "var(--accent)",
-          }}
-        >
-          {eyebrow}
-        </p>
-      </div>
-      <h2
-        className="mt-5 text-[2rem] leading-[1.1] tracking-tight md:text-[2.5rem]"
-        style={{ fontFamily: "var(--font-display)" }}
-      >
-        {title}
-      </h2>
-    </div>
+    <h2
+      className={`text-[2rem] leading-[1.1] tracking-tight md:text-[2.5rem] ${align === "center" ? "text-center" : ""}`}
+      style={{ fontFamily: "var(--font-display)" }}
+    >
+      {title}
+    </h2>
   );
 }
 
@@ -149,7 +131,7 @@ export default async function JournalPage({
           </div>
 
           <h1
-            className="heading-display mt-6 text-[clamp(2.25rem,5.5vw,4.25rem)] max-w-5xl"
+            className="heading-display mt-6 text-4xl md:text-5xl max-w-5xl"
             style={{ fontFamily: "var(--font-display)" }}
           >
             {journal.title}
@@ -229,7 +211,7 @@ export default async function JournalPage({
       <section id="about" className="scroll-mt-32 border-b border-border">
         <div className="container-wide grid gap-14 py-20 md:grid-cols-12 md:gap-x-16">
           <div className="md:col-span-7">
-            <SectionHeader eyebrow="About the journal" title="About" />
+            <SectionHeader title="About" />
             <div
               className="mt-10 space-y-6 text-[1.0625rem] leading-[1.8] text-foreground/90"
               style={{ fontFamily: "var(--font-serif)" }}
@@ -281,7 +263,7 @@ export default async function JournalPage({
       {/* ---------- Access ---------- */}
       <section id="access" className="scroll-mt-32 border-b border-border">
         <div className="container-wide py-20">
-          <SectionHeader eyebrow="Ways to read" title="Access the journal" />
+          <SectionHeader title="Access the journal" />
           <ul className="mt-12 grid gap-10 md:grid-cols-3">
             {[
               ...(journal.subscriptionTier
@@ -351,10 +333,7 @@ export default async function JournalPage({
           className="scroll-mt-32 border-b border-border"
         >
           <div className="container-wide py-20">
-            <SectionHeader
-              eyebrow={`${issueLabel(latest)} · ${latest.year}`}
-              title="Current issue"
-            />
+            <SectionHeader title={`Current issue: ${issueLabel(latest)}`} />
 
             <div className="mt-14 grid gap-12 md:grid-cols-12 md:items-start md:gap-x-16">
               <div
@@ -489,7 +468,7 @@ export default async function JournalPage({
       {rest.length > 0 && (
         <section id="archive" className="scroll-mt-32 border-b border-border bg-[var(--surface-muted)]">
           <div className="container-wide py-20">
-            <SectionHeader eyebrow="Archive" title="Past issues" />
+            <SectionHeader title="Past issues" />
 
             <ul className="mt-14 grid gap-px overflow-hidden rounded-sm border border-border bg-border md:grid-cols-2 lg:grid-cols-3">
               {rest.map((issue) => (
@@ -549,10 +528,7 @@ export default async function JournalPage({
         className="scroll-mt-32 border-b border-border"
       >
         <div className="container-wide py-20">
-          <SectionHeader
-            eyebrow={`The team behind ${journal.shortCode}`}
-            title="Editorial team"
-          />
+          <SectionHeader title="Editorial team" />
 
           <div className="mt-14 space-y-14">
             {EDITOR_ROLE_ORDER.map((role) => {
@@ -613,10 +589,7 @@ export default async function JournalPage({
       >
         <div className="container-wide grid gap-14 py-20 md:grid-cols-12 md:gap-x-16">
           <div className="md:col-span-7">
-            <SectionHeader
-              eyebrow="Author & submission guidelines"
-              title={`Submit to ${journal.shortCode}`}
-            />
+            <SectionHeader title={`Submit to ${journal.shortCode}`} />
             <div
               className="mt-10 space-y-5 text-[1.0625rem] leading-[1.8] text-foreground/90"
               style={{ fontFamily: "var(--font-serif)" }}

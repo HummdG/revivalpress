@@ -37,14 +37,8 @@ export default function GlobalError({
   return (
     <section className="flex-1 flex items-center">
       <div className="container-prose py-32 text-center">
-        <p
-          className="eyebrow mb-6"
-          style={{ fontFamily: "var(--font-sans)" }}
-        >
-          Error
-        </p>
         <h1
-          className="heading-display text-[clamp(2.25rem,5vw,3.75rem)]"
+          className="heading-display text-4xl md:text-5xl"
           style={{ fontFamily: "var(--font-display)" }}
         >
           Something went wrong.

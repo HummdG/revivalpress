@@ -8,14 +8,8 @@ export async function EditorialTeamSection() {
     <section id="editorial-team" className="scroll-mt-24 border-t border-border">
       <div className="container-wide grid gap-10 pt-16 pb-10 md:grid-cols-12 md:items-center md:gap-14 md:pt-20">
         <div className="md:col-span-7">
-          <p
-            className="eyebrow mb-6"
-            style={{ fontFamily: "var(--font-sans)" }}
-          >
-            Editorial team
-          </p>
           <h2
-            className="heading-display text-[clamp(2.5rem,6vw,4.5rem)]"
+            className="heading-display text-4xl md:text-5xl"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Our editorial team.
