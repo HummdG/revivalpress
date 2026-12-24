@@ -82,7 +82,6 @@ export function MobileNav({ items }: { items: Item[] }) {
             className="md:hidden fixed inset-x-0 bottom-0 top-[72px] z-[35] overflow-y-auto overscroll-contain bg-background outline-none"
           >
             <div className="container-wide flex flex-col py-4">
-              <SiteSearch variant="menu" />
               {items.map((item) => (
                 <Link
                   key={item.href}
@@ -94,9 +93,12 @@ export function MobileNav({ items }: { items: Item[] }) {
                   {item.label}
                 </Link>
               ))}
+              {/* Where it sits on the desktop: after the links, beside
+                  (here above) the account button. */}
+              <SiteSearch variant="menu" />
               <AccountMenuItem
                 onNavigate={() => setOpen(false)}
-                className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-foreground px-6 text-[15px] font-semibold text-background transition-opacity hover:opacity-90"
+                className="mt-3 inline-flex h-12 items-center justify-center rounded-full bg-foreground px-6 text-[15px] font-semibold text-background transition-opacity hover:opacity-90"
                 style={{ fontFamily: "var(--font-sans)" }}
               />
             </div>
