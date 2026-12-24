@@ -14,7 +14,7 @@ export function Logo({ className = "" }: { className?: string }) {
       <svg
         viewBox="40 40 140 140"
         aria-hidden="true"
-        className="rp-logo-hexagon h-10 w-10 md:h-12 md:w-12 shrink-0"
+        className="rp-logo-hexagon h-10 w-10 lg:h-12 lg:w-12 shrink-0"
       >
         <path
           fill="#EA6B2B"
@@ -23,7 +23,7 @@ export function Logo({ className = "" }: { className?: string }) {
       </svg>
       <span
         aria-hidden="true"
-        className="block h-[27px] w-[184px] md:h-[36px] md:w-[245px] bg-foreground"
+        className="block h-[27px] w-[184px] max-[359px]:h-[24px] max-[359px]:w-[164px] lg:h-[36px] lg:w-[245px] bg-foreground"
         style={{
           maskImage: "url(/images/wordmark-mask.png)",
           WebkitMaskImage: "url(/images/wordmark-mask.png)",

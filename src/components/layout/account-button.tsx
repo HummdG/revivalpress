@@ -44,7 +44,7 @@ function displayName(user: SessionUser) {
 }
 
 const pill =
-  "inline-flex max-w-[14rem] items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-[15px] font-semibold text-background transition-opacity hover:opacity-90";
+  "inline-flex max-w-[9rem] lg:max-w-[14rem] items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-[15px] font-semibold text-background transition-opacity hover:opacity-90";
 
 /** Desktop header: "Log in" when signed out, the person's name when in. */
 export function AccountButton() {

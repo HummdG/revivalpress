@@ -23,7 +23,7 @@ export function SiteHeader() {
 
         <nav
           aria-label="Primary"
-          className="hidden md:flex items-center gap-8"
+          className="hidden md:flex items-center gap-5 lg:gap-8"
           style={{ fontFamily: "var(--font-sans)" }}
         >
           {nav.map((item) => (

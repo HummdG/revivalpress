@@ -192,7 +192,7 @@ export default async function JournalPage({
       >
         {/* One row at every width: it scrolls sideways on phones, with the
             right edge faded to show there is more. */}
-        <div className="container-wide flex items-center gap-x-7 overflow-x-auto text-sm [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] md:gap-x-8 [&::-webkit-scrollbar]:hidden">
+        <div className="container-wide flex items-center gap-x-7 overflow-x-auto text-sm [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] md:gap-x-6 lg:gap-x-8 [&::-webkit-scrollbar]:hidden">
           {SECTIONS.map((s) => (
             <a
               key={s.id}
@@ -217,7 +217,7 @@ export default async function JournalPage({
           <div className="md:col-span-7">
             <SectionHeader title="About" />
             <div
-              className="mt-6 space-y-6 md:mt-10 text-justify hyphens-auto text-[1.0625rem] leading-[1.8] text-foreground/90"
+              className="mt-6 space-y-6 md:mt-10 md:text-justify hyphens-auto text-[1.0625rem] leading-[1.8] text-foreground/90"
               style={{ fontFamily: "var(--font-serif)" }}
             >
               <p>{italicizeArabic(journal.about[0])}</p>
