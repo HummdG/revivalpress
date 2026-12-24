@@ -39,14 +39,14 @@ export default async function JournalsPage() {
             opacity: 0.5,
           }}
         />
-        <div className="container-wide pt-16 pb-14 md:pt-24 md:pb-16">
+        <div className="container-wide pt-10 pb-10 md:pt-24 md:pb-16">
           <h1
             className="heading-display text-4xl md:text-5xl max-w-4xl"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Creating Intellectual Spaces for{" "}
             Islamic Legal{" "}
-            Thought
+            Thought.
           </h1>
 
           <p
@@ -79,7 +79,7 @@ export default async function JournalsPage() {
             return (
               <article
                 key={j.slug}
-                className="grid gap-10 border-b border-border py-16 last:border-0 md:grid-cols-12 md:gap-x-14 md:py-20"
+                className="grid gap-10 border-b border-border py-12 last:border-0 md:grid-cols-12 md:gap-x-14 md:py-20"
               >
                 {j.heroImagePath && (
                   <Link
@@ -150,7 +150,7 @@ export default async function JournalsPage() {
                     <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-border pt-6 text-sm">
                       <Link
                         href={journalPath(j.code)}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground px-5 font-semibold text-background transition-opacity hover:opacity-90"
+                        className="inline-flex h-11 items-center gap-1.5 rounded-full bg-foreground px-5 font-semibold text-background transition-opacity hover:opacity-90"
                       >
                         Visit the journal
                         <ArrowUpRight className="h-4 w-4" />
@@ -158,7 +158,7 @@ export default async function JournalsPage() {
                       {latest && (
                         <Link
                           href={issuePath(j.code, issueSlug(latest))}
-                          className="underline-offset-4 hover:underline"
+                          className="tap-target underline-offset-4 hover:underline"
                         >
                           Latest: {issueLabel(latest)}
                         </Link>
