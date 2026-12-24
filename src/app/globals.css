@@ -227,3 +227,16 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .rp-logo-hexagon { animation: none; }
 }
+
+/* Body text is justified site-wide, hyphenated so the word gaps stay even
+   (html is lang="en"). Paragraphs that are really titles or interface text
+   (set in the display or sans face, or small-caps labels) keep their
+   alignment. In the base layer, so text-center and other alignment
+   utilities still win. Only lines that wrap are affected: a one-line
+   paragraph looks the same either way. */
+@layer base {
+  p:not(.eyebrow):not([style*="--font-display"]):not([style*="--font-sans"]) {
+    text-align: justify;
+    hyphens: auto;
+  }
+}

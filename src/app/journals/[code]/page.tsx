@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { COVER_HEIGHT, COVER_WIDTH } from "@/lib/cover-size";
 import { requireJournal } from "@/lib/journal-route";
-import { issuePath, articlePath } from "@/lib/urls";
+import { journalPath, issuePath, articlePath } from "@/lib/urls";
 import { ArrowUpRight, Lock } from "lucide-react";
 import {
   getJournals,
@@ -41,6 +41,7 @@ export async function generateMetadata({
   return {
     title: journal.title,
     description: journal.tagline,
+    alternates: { canonical: journalPath(journal.code) },
   };
 }
 
@@ -214,7 +215,9 @@ export default async function JournalPage({
       {/* ---------- About ---------- */}
       <section id="about" className="scroll-mt-32 border-b border-border">
         <div className="container-wide grid gap-14 py-14 md:py-20 md:grid-cols-12 md:gap-x-16">
-          <div className="md:col-span-7">
+          {/* 46rem: the width of the section links above, so the text ends
+              where they do. */}
+          <div className="md:col-span-8 md:max-w-[46rem]">
             <SectionHeader title="About" />
             <div
               className="mt-6 space-y-6 md:mt-10 md:text-justify hyphens-auto text-[1.0625rem] leading-[1.8] text-foreground/90"
