@@ -29,6 +29,7 @@ function footerColumns(featuredBook: { slug: string } | undefined): FooterColumn
       links: [
         { href: "/sign-in", label: "Log in" },
         { href: "/account", label: "My account and subscription" },
+        { href: "/institutions", label: "Institutions" },
         { href: "mailto:a.a.ghouri@outlook.com", label: "Contact the editor" },
       ],
     },

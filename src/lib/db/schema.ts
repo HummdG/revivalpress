@@ -162,6 +162,70 @@ export const subscriptions = pgTable(
   (s) => [index("subscription_userId_status_idx").on(s.userId, s.status)],
 );
 
+// --- Institutions --------------------------------------------------------
+//
+// A university or library whose people read by signing in with an address at
+// its domain. Separate from `subscription`, whose userId means one person.
+
+/** "pending" until Stripe's webhook confirms the trial; then Stripe's status. */
+export type InstitutionStatus = "pending" | SubscriptionStatus | "paused";
+
+export const institutions = pgTable("institution", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  type: text("type").notNull(),
+  country: text("country").notNull(),
+  website: text("website"),
+  department: text("department"),
+  estimatedReaders: integer("estimatedReaders"),
+  contactUserId: text("contactUserId").references(() => users.id, {
+    onDelete: "set null",
+  }),
+  contactEmail: text("contactEmail").notNull(),
+  contactName: text("contactName").notNull(),
+  contactRole: text("contactRole").notNull(),
+  contactPhone: text("contactPhone"),
+  tier: text("tier").$type<SubscriptionTier>().notNull().default("all"),
+  stripeCustomerId: text("stripeCustomerId"),
+  stripeSubscriptionId: text("stripeSubscriptionId").unique(),
+  status: text("status").$type<InstitutionStatus>().notNull().default("pending"),
+  trialEndsAt: timestamp("trialEndsAt", { mode: "date", withTimezone: true }),
+  /** Recorded by an admin once a price is agreed. Turns on downloads. */
+  paidUntil: timestamp("paidUntil", { mode: "date", withTimezone: true }),
+  createdAt: timestamp("createdAt", { mode: "date", withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updatedAt", { mode: "date", withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedBy: text("updatedBy"),
+});
+
+/** The primary key is what limits a domain to one institution, and one trial. */
+export const institutionDomains = pgTable(
+  "institution_domain",
+  {
+    domain: text("domain").primaryKey(), // lowercase
+    institutionId: uuid("institutionId")
+      .notNull()
+      .references(() => institutions.id, { onDelete: "cascade" }),
+  },
+  (d) => [index("institution_domain_institution_idx").on(d.institutionId)],
+);
+
+/** Which trial emails have gone out, so none is ever sent twice. */
+export const trialEmails = pgTable(
+  "trial_email",
+  {
+    stripeSubscriptionId: text("stripeSubscriptionId").notNull(),
+    kind: text("kind").notNull(),
+    sentAt: timestamp("sentAt", { mode: "date", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.stripeSubscriptionId, t.kind] })],
+);
+
 // --- One-off purchases ---------------------------------------------------
 //
 // Separate from `subscription`: a subscription grants a whole journal for as
@@ -577,6 +641,7 @@ export const pageSections = pgTable(
 
 export type User = typeof users.$inferSelect;
 export type Subscription = typeof subscriptions.$inferSelect;
+export type Institution = typeof institutions.$inferSelect;
 export type Purchase = typeof purchases.$inferSelect;
 export type Asset = typeof assets.$inferSelect;
 export type JournalRow = typeof journals.$inferSelect;

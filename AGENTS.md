@@ -71,6 +71,25 @@ Vercel, which overwrites `x-real-ip` / `x-forwarded-for`; anywhere else those
 headers are client-controlled, so the check fails closed. Never use an
 indexer match for anything but reading.
 
+## Reading and downloading are separate permissions
+
+`checkArticleAccess()` returns `allowed` (may read on the site) and
+`canDownload` (may have the PDF). Anyone on a free trial, their own or their
+institution's, gets the first and not the second. Never send a PDF, or a signed
+URL to one, without checking `canDownload`. The on-site reader
+(`.../<article>/read`) therefore sends pictures of the pages, drawn by
+`src/lib/pdf/pages.ts`, and never the file.
+
+## Institutions
+
+An institution's readers get in by the domain of their email address
+(`src/lib/institutions.ts`). That needs `user.emailVerified`: most accounts were
+imported with a password and have never proved they own their inbox. The domain
+always comes from a confirmed address or an admin, never from a form.
+
+Trials are zero-price Stripe subscriptions with `metadata.kind = "institution"`.
+They start and end through the webhook. `paidUntil` is set by an admin.
+
 ## Passwords
 
 Hashes live in the `password` table, **never** on `user`: Auth.js loads that
@@ -93,9 +112,9 @@ success page proves nothing about whether money moved.
 Prices are read server-side from `ARTICLE_PRICE_PENCE` / `ISSUE_PRICE_PENCE`.
 The client sends only which item it wants, never an amount.
 
-Three independent grants exist and any one is sufficient: an active
-subscription covering the journal, a paid `purchase` row, or a running
-`access_grant` (complimentary access). Buying an issue includes its articles;
+Four independent grants exist and any one is sufficient: an active
+subscription covering the journal, a paid `purchase` row, a running
+`access_grant` (complimentary access), or an institution with access. Buying an issue includes its articles;
 buying an article does **not** include the issue.
 
 `access_grant` rows are created only by admin actions (`requireAdmin()`) and

@@ -3,7 +3,12 @@ import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { stripe, isStripeConfigured } from "@/lib/stripe";
 import { SUBSCRIPTION_PRICE, CURRENCY } from "@/lib/purchases";
-import { getActiveSubscriptionsForUser } from "@/lib/subscriptions";
+import {
+  canTryJournal,
+  getActiveSubscriptionsForUser,
+  getTriedTiers,
+} from "@/lib/subscriptions";
+import { READER_TRIAL_DAYS } from "@/lib/trials";
 import { getJournals } from "@/lib/content";
 import { db, schema } from "@/lib/db/client";
 import type { SubscriptionTier } from "@/lib/db/schema";
@@ -51,6 +56,9 @@ export async function POST(req: Request) {
     );
   }
 
+  // Decided here from our own records, never from anything the browser sends.
+  const offerTrial = canTryJournal(await getTriedTiers(session.user.id), tier);
+
   const [user] = await db
     .select()
     .from(schema.users)
@@ -94,6 +102,8 @@ export async function POST(req: Request) {
     cancel_url: `${origin}/account?checkout=cancelled`,
     allow_promotion_codes: true,
     subscription_data: {
+      // Checkout still takes a card; Stripe charges it when the trial ends.
+      ...(offerTrial ? { trial_period_days: READER_TRIAL_DAYS } : {}),
       metadata: { userId: session.user.id, tier },
     },
     metadata: { userId: session.user.id, tier },

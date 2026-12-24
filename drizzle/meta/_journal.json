@@ -57,6 +57,13 @@
       "when": 1798067063964,
       "tag": "0007_short_urls",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798106240812,
+      "tag": "0008_institutions",
+      "breakpoints": true
     }
   ]
 }

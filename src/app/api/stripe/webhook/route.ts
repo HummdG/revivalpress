@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { eq } from "drizzle-orm";
 import { stripe } from "@/lib/stripe";
+import { syncInstitution } from "@/lib/institution-trial";
 import { db, schema } from "@/lib/db/client";
 import type { SubscriptionStatus, SubscriptionTier } from "@/lib/db/schema";
 
@@ -12,6 +13,11 @@ const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 const TIERS: readonly SubscriptionTier[] = ["ltims", "iilga", "all"];
 
 async function upsertSubscription(sub: Stripe.Subscription) {
+  // An institution's trial belongs to no single reader; see institution-trial.
+  if (sub.metadata?.kind === "institution") {
+    await syncInstitution(sub.id);
+    return;
+  }
   const item = sub.items.data[0];
   if (!item) return;
   const priceId = item.price.id;

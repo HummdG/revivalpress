@@ -148,6 +148,24 @@ In local dev, use the Stripe CLI:
 stripe listen --forward-to http://localhost:3000/api/stripe/webhook
 ```
 
+### Free trials
+
+- **Readers** get 7 days free per journal, once. Checkout takes a card and
+  Stripe charges it when the trial ends.
+- **Institutions** sign up at `/institutions` and get 3 months free with no
+  card. Everyone with a confirmed address at the institution's domain can read.
+  Afterwards they contact us; record what was agreed at `/admin/institutions`.
+
+Anyone on a trial reads on the site and cannot download. The Stripe key needs
+write access to Customers, Products and Subscriptions as well as Checkout.
+
+`/api/cron/trial-emails` sends the reminders. Vercel runs it daily (see
+`vercel.json`) and needs `CRON_SECRET` set. To run it by hand:
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/trial-emails
+```
+
 ## Configuring Resend (magic-link auth)
 
 1. Add and verify your domain in the Resend dashboard.
@@ -221,6 +239,7 @@ npm run dev            # next dev
 npm run build          # next build (needs DATABASE_URL — it prerenders from the DB)
 npm run start          # next start
 npm run typecheck      # tsc --noEmit
+npm test               # trial, reminder and email-domain rules
 npm run db:generate    # regenerate SQL migrations after a schema change
 npm run db:migrate     # apply migrations
 npm run db:seed        # import src/content/* into Postgres (one-time)

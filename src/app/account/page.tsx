@@ -14,9 +14,13 @@ import {
 import { BuyButton } from "@/components/billing/buy-button";
 import { isStaffRole } from "@/lib/roles";
 import {
+  canTryJournal,
   getActiveGrantsForUser,
   getActiveSubscriptionsForUser,
+  getTriedTiers,
 } from "@/lib/subscriptions";
+import { READER_TRIAL_DAYS, formatDay, readerTrialEnd } from "@/lib/trials";
+import { InstitutionPanel } from "@/components/institution/institution-panel";
 import { isStripeConfigured } from "@/lib/stripe";
 import { SubscribeButton } from "@/components/billing/subscribe-button";
 import { ManageBillingButton } from "@/components/billing/manage-billing-button";
@@ -44,6 +48,7 @@ export default async function AccountPage({
     checkout?: string;
     purchase?: string;
     issue?: string;
+    download?: string;
   }>;
 }) {
   const session = await auth();
@@ -54,10 +59,12 @@ export default async function AccountPage({
 
   let subscriptions: Subscription[] = [];
   let grants: AccessGrant[] = [];
+  let tried = new Set<SubscriptionTier>();
   if (user?.id) {
-    [subscriptions, grants] = await Promise.all([
+    [subscriptions, grants, tried] = await Promise.all([
       getActiveSubscriptionsForUser(user.id),
       getActiveGrantsForUser(user.id),
+      getTriedTiers(user.id),
     ]);
   }
 
@@ -163,6 +170,21 @@ export default async function AccountPage({
               </div>
             )}
 
+            {sp.download === "trial" && (
+              <div
+                className="mt-8 flex items-start gap-3 rounded-xl border border-border bg-surface-muted p-5"
+                style={{ fontFamily: "var(--font-sans)" }}
+              >
+                <AlertCircle className="h-5 w-5 shrink-0 text-muted-foreground" />
+                <p className="text-sm text-muted-foreground">
+                  A free trial lets you read articles on the site. PDF
+                  downloads open with a paid subscription.
+                </p>
+              </div>
+            )}
+
+            <InstitutionPanel userId={user.id} />
+
             {/* Active subscriptions */}
             {subscriptions.length > 0 && (
               <div className="mt-12">
@@ -189,16 +211,22 @@ export default async function AccountPage({
                           className="mt-1 text-xs text-muted-foreground"
                           style={{ fontFamily: "var(--font-sans)" }}
                         >
-                          Status:{" "}
-                          <span className="text-foreground">{s.status}</span>
-                          {s.currentPeriodEnd && (
+                          {s.status === "trialing" ? (
                             <>
-                              {s.cancelAtPeriodEnd ? " · Ends " : " · Renews "}
-                              {s.currentPeriodEnd.toLocaleDateString("en-GB", {
-                                day: "numeric",
-                                month: "short",
-                                year: "numeric",
-                              })}
+                              <span className="text-foreground">
+                                Free trial
+                              </span>
+                              {s.currentPeriodEnd &&
+                                (s.cancelAtPeriodEnd
+                                  ? ` · Ends ${formatDay(s.currentPeriodEnd)}. You won't be charged.`
+                                  : ` · Your card is charged on ${formatDay(s.currentPeriodEnd)} unless you cancel. Downloads open then.`)}
+                            </>
+                          ) : (
+                            <>
+                              Status:{" "}
+                              <span className="text-foreground">Active</span>
+                              {s.currentPeriodEnd &&
+                                ` · ${s.cancelAtPeriodEnd ? "Ends" : "Renews"} ${formatDay(s.currentPeriodEnd)}`}
                             </>
                           )}
                         </p>
@@ -391,10 +419,11 @@ export default async function AccountPage({
                   const tier = j.subscriptionTier;
                   if (!tier) return null;
                   const owned = hasTier(tier);
+                  const trial = !owned && canTryJournal(tried, tier);
                   return (
                     <li
                       key={j.slug}
-                      className="grid items-center gap-4 pt-6 first:pt-0 sm:grid-cols-[1fr_auto]"
+                      className="grid items-center gap-4 pb-6 last:pb-0 sm:grid-cols-[1fr_auto]"
                     >
                       <div>
                         <p
@@ -407,8 +436,9 @@ export default async function AccountPage({
                           className="mt-1 text-sm text-muted-foreground"
                           style={{ fontFamily: "var(--font-sans)" }}
                         >
-                          {formatPrice(SUBSCRIPTION_PRICE)} a year. Full access
-                          to all {j.shortCode} issues, articles, and PDFs.
+                          {trial
+                            ? `Free for ${READER_TRIAL_DAYS} days, then ${formatPrice(SUBSCRIPTION_PRICE)} a year from ${formatDay(readerTrialEnd())} unless you cancel. A card is needed to start. Read every ${j.shortCode} article online during the trial; PDF downloads open with the paid year.`
+                            : `${formatPrice(SUBSCRIPTION_PRICE)} a year. Full access to all ${j.shortCode} issues, articles, and PDFs.`}
                         </p>
                       </div>
                       {owned ? (
@@ -422,7 +452,7 @@ export default async function AccountPage({
                       ) : (
                         <SubscribeButton
                           tier={tier}
-                          label="Subscribe"
+                          label={trial ? "Start free trial" : "Subscribe"}
                           disabledReason={
                             stripeReady
                               ? undefined

@@ -17,6 +17,7 @@ import {
 import { italicizeArabic } from "@/lib/italicize-arabic";
 import { MobileMore } from "@/components/mobile-disclosure";
 import { PRICES, SUBSCRIPTION_PRICE, formatPrice } from "@/lib/purchases";
+import { READER_TRIAL_DAYS } from "@/lib/trials";
 import { SectionNav } from "@/components/section-nav";
 
 const GUIDELINES_PAGE = "/journals/journal-author-guidelines";
@@ -654,7 +655,7 @@ export default async function JournalPage({
                     {
                       title: "Subscribe",
                       price: `${formatPrice(SUBSCRIPTION_PRICE)} a year`,
-                      body: `Every issue and article of ${journal.title}.`,
+                      body: `Every issue and article of ${journal.title}. New subscribers start with ${READER_TRIAL_DAYS} days free.`,
                       href: `/account?subscribe=${journal.slug}`,
                       cta: "Subscribe",
                     },

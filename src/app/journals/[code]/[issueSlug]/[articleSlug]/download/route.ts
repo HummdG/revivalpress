@@ -49,7 +49,7 @@ export async function GET(
   ) {
     const session = await verifySession();
     const target = session
-      ? here // signed in but hasn't paid — the page offers the buy options
+      ? here // hasn't paid, or is on a trial — the page says what to do
       : `/sign-in?next=${encodeURIComponent(here)}`;
     return NextResponse.redirect(new URL(target, site), { status: 302 });
   }

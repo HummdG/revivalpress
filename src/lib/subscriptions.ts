@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, and, inArray, gt, isNull, lte, or } from "drizzle-orm";
+import { eq, and, inArray, gt, isNull, lte, notInArray, or } from "drizzle-orm";
 import { db, schema } from "./db/client";
 import type {
   SubscriptionStatus,
@@ -41,13 +41,32 @@ export async function getActiveGrantsForUser(userId: string) {
     );
 }
 
-export async function userHasAccessTo(
+/**
+ * The journals this reader has already subscribed to or tried. Each gives one
+ * free trial per person, so these go straight to paying. A checkout that never
+ * finished does not count.
+ */
+export async function getTriedTiers(
   userId: string,
+): Promise<Set<SubscriptionTier>> {
+  const rows = await db
+    .select({ tier: schema.subscriptions.tier })
+    .from(schema.subscriptions)
+    .where(
+      and(
+        eq(schema.subscriptions.userId, userId),
+        notInArray(schema.subscriptions.status, [
+          "incomplete",
+          "incomplete_expired",
+        ]),
+      ),
+    );
+  return new Set(rows.map((r) => r.tier));
+}
+
+export function canTryJournal(
+  tried: Set<SubscriptionTier>,
   tier: SubscriptionTier,
-): Promise<boolean> {
-  const [subs, grants] = await Promise.all([
-    getActiveSubscriptionsForUser(userId),
-    getActiveGrantsForUser(userId),
-  ]);
-  return [...subs, ...grants].some((s) => s.tier === "all" || s.tier === tier);
+): boolean {
+  return !tried.has(tier) && !tried.has("all");
 }

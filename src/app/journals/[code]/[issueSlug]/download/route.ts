@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { getJournalByCode, findIssueBySlug } from "@/lib/content";
 import { issuePath } from "@/lib/urls";
-import { canAccessIssuePdf } from "@/lib/access";
+import { checkIssuePdfAccess } from "@/lib/access";
 import { verifySession } from "@/lib/dal";
 import { presignDownload, isStorageConfigured } from "@/lib/storage/r2";
 
@@ -37,7 +37,8 @@ export async function GET(
 
   // Authorization is re-checked here, in the handler. The proxy matcher does
   // not cover this route and must never be relied on for it.
-  if (!(await canAccessIssuePdf(journal.slug, issue.id))) {
+  const access = await checkIssuePdfAccess(journal.slug, issue.id);
+  if (!access.canDownload) {
     const session = await verifySession();
     if (!session) {
       // Not signed in: send them to sign in and come back.
@@ -55,7 +56,9 @@ export async function GET(
     // issue page itself stays statically rendered because of this.
     return NextResponse.redirect(
       new URL(
-        `/account?subscribe=${journal.slug}&issue=${encodeURIComponent(issue.id)}`,
+        `/account?subscribe=${journal.slug}&issue=${encodeURIComponent(issue.id)}${
+          access.allowed ? "&download=trial" : ""
+        }`,
         process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
       ),
       { status: 302 },

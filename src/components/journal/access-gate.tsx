@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Lock } from "lucide-react";
+import { READER_TRIAL_DAYS } from "@/lib/trials";
 import { BuyButton } from "@/components/billing/buy-button";
 
 type BuyOption = {
@@ -31,6 +32,7 @@ export function AccessGate({
   signedIn,
   buyOptions = [],
   stripeReady = false,
+  trialOffered = false,
 }: {
   journalShortCode: string;
   journalTitle: string;
@@ -42,6 +44,8 @@ export function AccessGate({
   /** One-off purchases offered alongside subscribing. */
   buyOptions?: BuyOption[];
   stripeReady?: boolean;
+  /** Whether this reader could still start a free trial of the journal. */
+  trialOffered?: boolean;
 }) {
   const subscribeHref = `/account?subscribe=${journalSlug}`;
   const signInHref = `/sign-in?next=${encodeURIComponent(returnTo)}`;
@@ -69,15 +73,18 @@ export function AccessGate({
             className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground"
             style={{ fontFamily: "var(--font-serif)" }}
           >
-            Subscribe to {journalTitle} for {subscriptionPrice} a year to read
-            every issue and article, or buy just this one.
+            {trialOffered
+              ? `Try ${journalTitle} free for ${READER_TRIAL_DAYS} days, then ${subscriptionPrice} a year unless you cancel. You can read every article online during the trial; PDF downloads open when the paid year starts. Or buy just this one.`
+              : `Subscribe to ${journalTitle} for ${subscriptionPrice} a year to read every issue and article, or buy just this one.`}
           </p>
           <div
             className="mt-7 flex flex-wrap items-start gap-3"
             style={{ fontFamily: "var(--font-sans)" }}
           >
             <Link href={subscribeHref} className={primary}>
-              Subscribe to {journalShortCode} ({subscriptionPrice} a year)
+              {trialOffered
+                ? `Start a ${READER_TRIAL_DAYS}-day free trial`
+                : `Subscribe to ${journalShortCode} (${subscriptionPrice} a year)`}
             </Link>
             {buyable.map((opt) => (
               <BuyButton
@@ -125,6 +132,8 @@ export function AccessGate({
             <li>
               {journalShortCode} subscription, every issue:{" "}
               <span className="font-semibold">{subscriptionPrice} a year</span>
+              {trialOffered &&
+                `, with ${READER_TRIAL_DAYS} days free for new subscribers`}
             </li>
             {buyable.map((opt) => (
               <li key={`${opt.itemType}-${opt.itemId}`}>
@@ -145,6 +154,18 @@ export function AccessGate({
           </div>
         </>
       )}
+      <p
+        className="mt-6 border-t border-border pt-5 text-sm text-muted-foreground"
+        style={{ fontFamily: "var(--font-sans)" }}
+      >
+        At a university or library?{" "}
+        <Link
+          href="/institutions"
+          className="underline underline-offset-2 hover:text-foreground"
+        >
+          Read through your institution
+        </Link>
+      </p>
     </div>
   );
 }

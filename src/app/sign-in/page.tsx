@@ -51,6 +51,19 @@ export default async function SignInPage({
           <SignInForm next={safeNext(sp.next) ?? ""} error={error} />
 
           <p
+            className="mt-6 text-center text-sm text-muted-foreground"
+            style={{ fontFamily: "var(--font-sans)" }}
+          >
+            At a university or library?{" "}
+            <Link
+              href="/institutions"
+              className="tap-target text-foreground underline underline-offset-2"
+            >
+              Institutional access
+            </Link>
+          </p>
+
+          <p
             className="mt-8 text-center text-xs"
             style={{ fontFamily: "var(--font-sans)" }}
           >

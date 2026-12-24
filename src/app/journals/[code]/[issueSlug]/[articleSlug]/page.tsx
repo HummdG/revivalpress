@@ -13,6 +13,7 @@ import { checkArticleAccess } from "@/lib/access";
 import { verifySession } from "@/lib/dal";
 import { isStripeConfigured } from "@/lib/stripe";
 import { PRICES, SUBSCRIPTION_PRICE, formatPrice } from "@/lib/purchases";
+import { canTryJournal, getTriedTiers } from "@/lib/subscriptions";
 import { AccessGate } from "@/components/journal/access-gate";
 import { requireJournal } from "@/lib/journal-route";
 import { issuePath, articlePath } from "@/lib/urls";
@@ -82,6 +83,13 @@ export default async function ArticlePage({
     verifySession(),
   ]);
   const stripeReady = isStripeConfigured();
+  const tier = journal.subscriptionTier;
+  // Signed out, we can't know yet; checkout decides once they sign in.
+  const trialOffered =
+    !access.allowed &&
+    stripeReady &&
+    Boolean(tier) &&
+    (!session || canTryJournal(await getTriedTiers(session.userId), tier!));
   const returnTo = articlePath(journal.code, iSlug, article.slug);
 
   return (
@@ -153,20 +161,35 @@ export default async function ArticlePage({
                 className="text-base text-muted-foreground"
                 style={{ fontFamily: "var(--font-serif)" }}
               >
-                The full text of this article is delivered as a PDF.
+                {access.canDownload
+                  ? "Read the full article here, or keep it as a PDF."
+                  : access.via === "institution"
+                    ? "Your institution's free trial lets you read this article on the site. PDF downloads come with a paid subscription."
+                    : "Your free trial lets you read this article on the site. PDF downloads open when your paid subscription starts."}
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 {article.hasPdf && (
+                  // Not prefetched: opening it may have to prepare the pages.
+                  <Link
+                    href={`${returnTo}/read`}
+                    prefetch={false}
+                    className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-opacity hover:opacity-90"
+                    style={{ fontFamily: "var(--font-sans)" }}
+                  >
+                    Read online
+                  </Link>
+                )}
+                {article.hasPdf && access.canDownload && (
                   <a
                     href={`${returnTo}/download`}
-                    className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-opacity hover:opacity-90"
+                    className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
                     style={{ fontFamily: "var(--font-sans)" }}
                   >
                     Download this article
                   </a>
                 )}
                 {/* Buying a single article does not include the whole issue. */}
-                {issue.hasPdf && access.via !== "purchase" && (
+                {issue.hasPdf && access.canDownload && access.via !== "purchase" && (
                   <a
                     href={`${issuePath(journal.code, iSlug)}/download`}
                     className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
@@ -186,6 +209,7 @@ export default async function ArticlePage({
               returnTo={returnTo}
               signedIn={Boolean(session)}
               stripeReady={stripeReady}
+              trialOffered={trialOffered}
               buyOptions={[
                 // Only what can actually be delivered: no PDF, nothing to sell.
                 ...(article.hasPdf

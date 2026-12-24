@@ -4,6 +4,7 @@ import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/dal";
+import { deleteReaderPages } from "@/lib/pdf/pages";
 import {
   presignUpload,
   headObject,
@@ -223,6 +224,7 @@ export async function deleteAsset(assetId: string): Promise<{ ok: boolean }> {
   if (!asset) return { ok: false };
 
   try {
+    if (asset.visibility === "private") await deleteReaderPages(asset.id);
     await deleteObject(asset.visibility, asset.key);
   } catch (err) {
     // Delete the row regardless: an orphaned object costs a little storage,

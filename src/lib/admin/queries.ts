@@ -1,6 +1,7 @@
 import "server-only";
-import { asc, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
+import { asc, desc, eq, gt, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { db, schema } from "../db/client";
+import { coveringDomains } from "../email-domains";
 
 /**
  * Admin reads — deliberately UNCACHED.
@@ -296,4 +297,33 @@ export async function listUsers() {
     ...u,
     grants: grants.filter((g) => g.userId === u.id),
   }));
+}
+
+/** Newest first, each with its domains and how many confirmed readers it has. */
+export async function listInstitutions() {
+  const [institutions, domains, readers] = await Promise.all([
+    db
+      .select()
+      .from(schema.institutions)
+      .orderBy(desc(schema.institutions.createdAt)),
+    db
+      .select()
+      .from(schema.institutionDomains)
+      .orderBy(asc(schema.institutionDomains.domain)),
+    db
+      .select({ email: schema.users.email })
+      .from(schema.users)
+      .where(isNotNull(schema.users.emailVerified)),
+  ]);
+  const covering = readers.map((r) => coveringDomains(r.email ?? ""));
+  return institutions.map((i) => {
+    const own = domains
+      .filter((d) => d.institutionId === i.id)
+      .map((d) => d.domain);
+    return {
+      ...i,
+      domains: own,
+      members: covering.filter((c) => c.some((d) => own.includes(d))).length,
+    };
+  });
 }

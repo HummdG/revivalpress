@@ -1,6 +1,11 @@
 import "server-only";
 import { auth } from "./auth";
-import { userHasAccessTo } from "./subscriptions";
+import { getInstitutionsForUser } from "./institutions";
+import {
+  getActiveGrantsForUser,
+  getActiveSubscriptionsForUser,
+} from "./subscriptions";
+import { bestEntitlement, institutionState, type Entitlement } from "./trials";
 import { getJournal } from "./content";
 import { hasPurchased, hasArticleAccessByPurchase } from "./purchases";
 import { isStaffRole } from "./roles";
@@ -15,10 +20,20 @@ export type AccessInput = {
 };
 
 export type AccessResult = {
+  /** May read it on the site. */
   allowed: boolean;
+  /** May also have the PDF file. False for anyone who is only on a trial. */
+  canDownload: boolean;
   /** Why they got in — drives what the UI offers next. */
-  via: "open" | "staff" | "indexer" | "subscription" | "purchase" | "none";
+  via: "open" | "staff" | "indexer" | Entitlement["via"] | "none";
 };
+
+const full = (via: AccessResult["via"]): AccessResult => ({
+  allowed: true,
+  canDownload: true,
+  via,
+});
+const NONE: AccessResult = { allowed: false, canDownload: false, via: "none" };
 
 /**
  * Which subscription tier unlocks a journal.
@@ -32,52 +47,81 @@ async function tierForJournal(journalSlug: string) {
   return journal?.subscriptionTier;
 }
 
-async function subscriptionGrants(
+/**
+ * Everything that lets this reader into the journal. A list rather than the
+ * first match, because someone on a trial may also hold something that allows
+ * downloads.
+ */
+async function journalEntitlements(
   userId: string,
   journalSlug: string,
-): Promise<boolean> {
+): Promise<Entitlement[]> {
   const tier = await tierForJournal(journalSlug);
-  if (!tier) return false;
-  return userHasAccessTo(userId, tier);
+  if (!tier) return [];
+  const covers = (row: { tier: string }) =>
+    row.tier === "all" || row.tier === tier;
+
+  const [subs, grants, institutions] = await Promise.all([
+    getActiveSubscriptionsForUser(userId),
+    getActiveGrantsForUser(userId),
+    getInstitutionsForUser(userId),
+  ]);
+  return [
+    ...grants
+      .filter(covers)
+      .map(() => ({ via: "subscription" as const, canDownload: true })),
+    ...subs.filter(covers).map((s) =>
+      s.status === "trialing"
+        ? { via: "trial" as const, canDownload: false }
+        : { via: "subscription" as const, canDownload: true },
+    ),
+    ...institutions.filter(covers).flatMap((i) => {
+      const state = institutionState(i);
+      return state === "paid" || state === "trial"
+        ? [{ via: "institution" as const, canDownload: state === "paid" }]
+        : [];
+    }),
+  ];
+}
+
+function resultFrom(entitlements: Entitlement[]): AccessResult {
+  const best = bestEntitlement(entitlements);
+  return best ? { allowed: true, ...best } : NONE;
 }
 
 /**
  * Full access decision for an article. Routes in: the article is open, the
  * request comes from a whitelisted indexing service (see indexers.ts), the
- * reader is staff, subscribes to the journal, or has bought either the article
- * itself or the issue containing it.
+ * reader is staff, subscribes to the journal or is trying it, belongs to an
+ * institution with access, or has bought either the article itself or the issue
+ * containing it.
  */
 export async function checkArticleAccess(
   input: AccessInput,
 ): Promise<AccessResult> {
-  if (input.accessLevel === "open") return { allowed: true, via: "open" };
+  if (input.accessLevel === "open") return full("open");
 
   // Checked before the session: indexing crawlers never sign in.
-  if (await indexerForJournal(input.journalSlug)) {
-    return { allowed: true, via: "indexer" };
-  }
+  if (await indexerForJournal(input.journalSlug)) return full("indexer");
 
   const session = await auth();
   const userId = session?.user?.id;
-  if (!userId) return { allowed: false, via: "none" };
+  if (!userId) return NONE;
 
   // Editorial staff read everything, no subscription and no purchase. This is
   // the replacement for the old site's separate Editor Login.
-  if (isStaffRole(session.user.role)) return { allowed: true, via: "staff" };
+  if (isStaffRole(session.user.role)) return full("staff");
 
-  if (await subscriptionGrants(userId, input.journalSlug)) {
-    return { allowed: true, via: "subscription" };
-  }
-
+  const entitlements = await journalEntitlements(userId, input.journalSlug);
   if (
+    !entitlements.some((e) => e.canDownload) &&
     input.articleId &&
     input.issueId &&
     (await hasArticleAccessByPurchase(userId, input.articleId, input.issueId))
   ) {
-    return { allowed: true, via: "purchase" };
+    entitlements.push({ via: "purchase", canDownload: true });
   }
-
-  return { allowed: false, via: "none" };
+  return resultFrom(entitlements);
 }
 
 /** Kept for callers that only need the boolean. */
@@ -86,7 +130,7 @@ export async function canAccessArticle(input: AccessInput): Promise<boolean> {
 }
 
 /**
- * Whether the current visitor may download a full issue PDF.
+ * What the current visitor may do with a full issue PDF.
  *
  * Always subscriber-or-buyer regardless of any individual article's
  * accessLevel: the issue PDF bundles every article, including gated ones.
@@ -96,35 +140,27 @@ export async function checkIssuePdfAccess(
   journalSlug: string,
   issueId: string,
 ): Promise<AccessResult> {
-  if (await indexerForJournal(journalSlug)) {
-    return { allowed: true, via: "indexer" };
-  }
+  if (await indexerForJournal(journalSlug)) return full("indexer");
 
   const session = await auth();
   const userId = session?.user?.id;
-  if (!userId) return { allowed: false, via: "none" };
+  if (!userId) return NONE;
 
-  if (isStaffRole(session.user.role)) return { allowed: true, via: "staff" };
+  if (isStaffRole(session.user.role)) return full("staff");
 
-  if (await subscriptionGrants(userId, journalSlug)) {
-    return { allowed: true, via: "subscription" };
+  const entitlements = await journalEntitlements(userId, journalSlug);
+  if (
+    !entitlements.some((e) => e.canDownload) &&
+    (await hasPurchased(userId, "issue", issueId))
+  ) {
+    entitlements.push({ via: "purchase", canDownload: true });
   }
-  if (await hasPurchased(userId, "issue", issueId)) {
-    return { allowed: true, via: "purchase" };
-  }
-  return { allowed: false, via: "none" };
-}
-
-export async function canAccessIssuePdf(
-  journalSlug: string,
-  issueId: string,
-): Promise<boolean> {
-  return (await checkIssuePdfAccess(journalSlug, issueId)).allowed;
+  return resultFrom(entitlements);
 }
 
 /**
- * Whether the visitor may download one article's PDF. Same rule as reading the
- * article, since the PDF is the full text.
+ * Whether the visitor may download one article's PDF. Stricter than reading
+ * it: a trial lets someone read on the site but not keep the file.
  */
 export async function canDownloadArticlePdf(
   journalSlug: string,
@@ -138,5 +174,5 @@ export async function canDownloadArticlePdf(
       articleId,
       issueId,
     })
-  ).allowed;
+  ).canDownload;
 }

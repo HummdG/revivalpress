@@ -116,6 +116,9 @@ export const keys = {
     `editors/${safeSegment(editorId)}-${hash}${ext}`,
   /** Private. No hash — the key is stable and never publicly exposed. */
   issuePdf: (issueId: string) => `issues/${safeSegment(issueId)}.pdf`,
+  /** Private. Page images for the on-site reader, made from a PDF asset. */
+  readerPage: (assetId: string, page: number) => `reader/${assetId}/${page}.webp`,
+  readerManifest: (assetId: string) => `reader/${assetId}/manifest.json`,
 };
 
 // --- URLs ---------------------------------------------------------------
@@ -190,6 +193,22 @@ export async function headObject(bucket: Bucket, key: string) {
   return client().send(
     new HeadObjectCommand({ Bucket: bucketName(bucket), Key: key }),
   );
+}
+
+/** Whether an object is there. Any other failure is thrown, not hidden. */
+export async function objectExists(bucket: Bucket, key: string): Promise<boolean> {
+  try {
+    await headObject(bucket, key);
+    return true;
+  } catch (err) {
+    if (isMissingObject(err)) return false;
+    throw err;
+  }
+}
+
+export function isMissingObject(err: unknown): boolean {
+  const e = err as { name?: string; $metadata?: { httpStatusCode?: number } };
+  return e?.name === "NoSuchKey" || e?.$metadata?.httpStatusCode === 404;
 }
 
 /**
