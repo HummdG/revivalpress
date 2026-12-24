@@ -23,7 +23,9 @@ export function MobileNav({ items }: { items: Item[] }) {
     );
     behind.forEach((el) => (el.inert = true));
     document.body.style.overflow = "hidden";
-    menuRef.current?.querySelector("a")?.focus();
+    // Focus the menu itself, not its first link: browsers would draw the
+    // focus ring around that link even when the menu was opened by touch.
+    menuRef.current?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -75,7 +77,8 @@ export function MobileNav({ items }: { items: Item[] }) {
             ref={menuRef}
             id="mobile-menu"
             aria-label="Menu"
-            className="md:hidden fixed inset-x-0 bottom-0 top-[72px] z-[35] overflow-y-auto overscroll-contain bg-background"
+            tabIndex={-1}
+            className="md:hidden fixed inset-x-0 bottom-0 top-[72px] z-[35] overflow-y-auto overscroll-contain bg-background outline-none"
           >
             <div className="container-wide flex flex-col py-4">
               {items.map((item) => (

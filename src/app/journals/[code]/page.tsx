@@ -48,11 +48,11 @@ export async function generateMetadata({
 
 const SECTIONS = [
   { id: "about", label: "About" },
-  { id: "access", label: "Access" },
   { id: "current-issue", label: "Current issue" },
   { id: "archive", label: "Archive" },
   { id: "editorial", label: "Editorial team" },
   { id: "submissions", label: "Submissions" },
+  { id: "access", label: "Access" },
 ] as const;
 
 function SectionHeader({
@@ -249,72 +249,6 @@ export default async function JournalPage({
               </ul>
             </div>
           </aside>
-        </div>
-      </section>
-
-      {/* ---------- Access ---------- */}
-      <section id="access" className="scroll-mt-32 border-b border-border">
-        <div className="container-wide py-14 md:py-20">
-          <SectionHeader title="Access the journal" />
-          <ul className="mt-8 grid gap-10 md:mt-12 md:grid-cols-3">
-            {[
-              ...(journal.subscriptionTier
-                ? [
-                    {
-                      title: "Subscribe",
-                      price: `${formatPrice(SUBSCRIPTION_PRICE)} a year`,
-                      body: `Every issue and article of ${journal.title}.`,
-                      href: `/account?subscribe=${journal.slug}`,
-                      cta: "Subscribe",
-                    },
-                  ]
-                : []),
-              {
-                title: "Buy an issue",
-                price: formatPrice(PRICES.issue),
-                body: "A one-time purchase of any issue of your choice.",
-                href: "#archive",
-                cta: "Choose an issue",
-              },
-              {
-                title: "Buy an article",
-                price: formatPrice(PRICES.article),
-                body: "A one-time purchase of a single article PDF.",
-                href: latest
-                  ? issuePath(journal.code, latest.slug)
-                  : "#archive",
-                cta: "Browse articles",
-              },
-            ].map((o) => (
-              <li key={o.title} className="border-t border-border-strong pt-6">
-                <h3
-                  className="text-xl tracking-tight"
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  {o.title}
-                </h3>
-                <p
-                  className="mt-2 text-lg tabular-nums"
-                  style={{ fontFamily: "var(--font-sans)" }}
-                >
-                  {o.price}
-                </p>
-                <p
-                  className="mt-3 text-base leading-relaxed text-muted-foreground"
-                  style={{ fontFamily: "var(--font-serif)" }}
-                >
-                  {o.body}
-                </p>
-                <Link
-                  href={o.href}
-                  className="mt-5 inline-flex h-11 items-center rounded-full border border-border-strong px-5 text-sm font-semibold transition-colors hover:bg-surface-muted"
-                  style={{ fontFamily: "var(--font-sans)" }}
-                >
-                  {o.cta}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
@@ -706,6 +640,72 @@ export default async function JournalPage({
               </dl>
             </div>
           </aside>
+        </div>
+      </section>
+
+      {/* ---------- Access: always last, just above the footer ---------- */}
+      <section id="access" className="scroll-mt-32">
+        <div className="container-wide py-14 md:py-20">
+          <SectionHeader title="Access the journal" />
+          <ul className="mt-8 grid gap-10 md:mt-12 md:grid-cols-3">
+            {[
+              ...(journal.subscriptionTier
+                ? [
+                    {
+                      title: "Subscribe",
+                      price: `${formatPrice(SUBSCRIPTION_PRICE)} a year`,
+                      body: `Every issue and article of ${journal.title}.`,
+                      href: `/account?subscribe=${journal.slug}`,
+                      cta: "Subscribe",
+                    },
+                  ]
+                : []),
+              {
+                title: "Buy an issue",
+                price: formatPrice(PRICES.issue),
+                body: "A one-time purchase of any issue of your choice.",
+                href: "#archive",
+                cta: "Choose an issue",
+              },
+              {
+                title: "Buy an article",
+                price: formatPrice(PRICES.article),
+                body: "A one-time purchase of a single article PDF.",
+                href: latest
+                  ? issuePath(journal.code, latest.slug)
+                  : "#archive",
+                cta: "Browse articles",
+              },
+            ].map((o) => (
+              <li key={o.title} className="border-t border-border-strong pt-6">
+                <h3
+                  className="text-xl tracking-tight"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  {o.title}
+                </h3>
+                <p
+                  className="mt-2 text-lg tabular-nums"
+                  style={{ fontFamily: "var(--font-sans)" }}
+                >
+                  {o.price}
+                </p>
+                <p
+                  className="mt-3 text-base leading-relaxed text-muted-foreground"
+                  style={{ fontFamily: "var(--font-serif)" }}
+                >
+                  {o.body}
+                </p>
+                <Link
+                  href={o.href}
+                  className="mt-5 inline-flex h-11 items-center rounded-full border border-border-strong px-5 text-sm font-semibold transition-colors hover:bg-surface-muted"
+                  style={{ fontFamily: "var(--font-sans)" }}
+                >
+                  {o.cta}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </>
