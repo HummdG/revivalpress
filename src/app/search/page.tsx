@@ -111,6 +111,8 @@ export default async function SearchPage({ searchParams }: Props) {
                 type="search"
                 name="q"
                 defaultValue={state.q}
+                // Reached from the header's search icon: ready to type.
+                autoFocus={!state.q}
                 maxLength={200}
                 placeholder="Title, author, keyword, DOI…"
                 aria-label="Search the site"

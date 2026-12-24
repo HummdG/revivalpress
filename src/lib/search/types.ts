@@ -1,7 +1,6 @@
 /**
  * Shapes shared by the search corpus (built on the server, cached as JSON),
- * the query engine and the result pages. No `server-only`: the dropdown's
- * client component imports the suggestion type.
+ * the query engine and the result pages.
  */
 import type { AccessLevel, ArticleType } from "../db/schema";
 
@@ -64,20 +63,4 @@ export type SearchJournal = { code: string; title: string; shortCode: string };
 export type SearchCorpus = {
   records: SearchRecord[];
   journals: SearchJournal[];
-};
-
-/** What the header dropdown receives for each suggestion. */
-export type SearchSuggestion = {
-  kind: SearchKind;
-  title: string;
-  where?: string;
-  href: string;
-  locked: boolean;
-};
-
-/** Suggestions of one kind, and how many of that kind match in all. */
-export type SuggestionGroup = {
-  kind: SearchKind;
-  total: number;
-  items: SearchSuggestion[];
 };

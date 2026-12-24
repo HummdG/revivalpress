@@ -82,7 +82,7 @@ export function MobileNav({ items }: { items: Item[] }) {
             className="md:hidden fixed inset-x-0 bottom-0 top-[72px] z-[35] overflow-y-auto overscroll-contain bg-background outline-none"
           >
             <div className="container-wide flex flex-col py-4">
-              <SiteSearch variant="menu" onNavigate={() => setOpen(false)} />
+              <SiteSearch variant="menu" />
               {items.map((item) => (
                 <Link
                   key={item.href}
