@@ -78,7 +78,7 @@ export default async function IssuePage({
             ← {journal.shortCode}
           </Link>
 
-          <div className="mt-8 grid gap-10 md:grid-cols-12 md:items-end">
+          <div className="mt-8 grid gap-10 md:grid-cols-12 md:items-center">
             <div
               className={
                 issue.coverImagePath ? "md:col-span-8" : "md:col-span-12"

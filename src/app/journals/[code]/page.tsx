@@ -217,7 +217,7 @@ export default async function JournalPage({
           <div className="md:col-span-7">
             <SectionHeader title="About" />
             <div
-              className="mt-6 space-y-6 md:mt-10 text-[1.0625rem] leading-[1.8] text-foreground/90"
+              className="mt-6 space-y-6 md:mt-10 text-justify hyphens-auto text-[1.0625rem] leading-[1.8] text-foreground/90"
               style={{ fontFamily: "var(--font-serif)" }}
             >
               <p>{italicizeArabic(journal.about[0])}</p>
