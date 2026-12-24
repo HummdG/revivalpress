@@ -4,14 +4,11 @@
  */
 import type { AccessLevel, ArticleType } from "../db/schema";
 
-export const SEARCH_KINDS = [
-  "article",
-  "issue",
-  "journal",
-  "book",
-  "prize",
-  "editor",
-] as const;
+/**
+ * Publications only: what Revival Press publishes. Editors and prize winners
+ * have their own pages and are not search results.
+ */
+export const SEARCH_KINDS = ["article", "issue", "journal", "book"] as const;
 export type SearchKind = (typeof SEARCH_KINDS)[number];
 
 export const KIND_LABEL: Record<SearchKind, string> = {
@@ -19,8 +16,6 @@ export const KIND_LABEL: Record<SearchKind, string> = {
   issue: "Issue",
   journal: "Journal",
   book: "Book",
-  prize: "Prize winner",
-  editor: "Editor",
 };
 
 export const KIND_LABEL_PLURAL: Record<SearchKind, string> = {
@@ -28,8 +23,6 @@ export const KIND_LABEL_PLURAL: Record<SearchKind, string> = {
   issue: "Issues",
   journal: "Journals",
   book: "Books",
-  prize: "Prize winners",
-  editor: "Editors",
 };
 
 /** One searchable text, already normalised, padded with spaces at both ends. */
@@ -42,7 +35,7 @@ export type SearchRecord = {
   href: string;
   /** Where it lives: "LTIMS · Vol. 3, Issue 4 · 2023". */
   where?: string;
-  /** Authors, editors, or an editor's affiliation. */
+  /** Authors, or a book's editors. */
   byline?: string;
   /** The text a snippet is cut from: an abstract, overview or citation. */
   snippetSource?: string;

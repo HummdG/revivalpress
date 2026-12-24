@@ -31,7 +31,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const { q } = parseSearchParams(await searchParams);
   return {
     title: q ? `Search: ${q}` : "Search",
-    description: "Search Revival Press journals, articles, issues, books and editors.",
+    description: "Search Revival Press journals, articles, issues and books.",
     // Endless parameter combinations of pages that already exist elsewhere.
     robots: { index: false, follow: true },
   };
@@ -131,7 +131,7 @@ export default async function SearchPage({ searchParams }: Props) {
             className="mt-4 text-sm text-muted-foreground"
             style={{ fontFamily: "var(--font-sans)" }}
           >
-            Searches titles, authors, abstracts and editors. Put words in
+            Searches journals, issues, articles and books by title, author and abstract. Put words in
             &ldquo;quotes&rdquo; to find them together.
           </p>
         </div>

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { CheckCircle2, AlertCircle } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { signOutToHome } from "@/lib/actions/auth";
-import { withNext } from "@/lib/safe-next";
 import { getJournals, getJournal, findIssueById } from "@/lib/content";
 import {
   hasPurchased,
@@ -23,6 +22,7 @@ import { READER_TRIAL_DAYS, formatDay, readerTrialEnd } from "@/lib/trials";
 import { InstitutionPanel } from "@/components/institution/institution-panel";
 import { isStripeConfigured } from "@/lib/stripe";
 import { SubscribeButton } from "@/components/billing/subscribe-button";
+import { SignInForm } from "@/components/auth/sign-in-form";
 import { ManageBillingButton } from "@/components/billing/manage-billing-button";
 import type {
   AccessGrant,
@@ -94,29 +94,69 @@ export default async function AccountPage({
           className="heading-display text-4xl md:text-5xl"
           style={{ fontFamily: "var(--font-display)" }}
         >
-          {user ? "Subscriptions" : "Sign in to subscribe"}
+          {user ? "Subscriptions" : "Individual account and subscription"}
         </h1>
 
         {!user ? (
+          // Signed out: what an individual subscription is, the free trial,
+          // and the sign-in form itself, so this one page is where a reader
+          // starts (the footer's "Individual account and subscription").
           <>
             <p
               className="mt-6 text-lg leading-relaxed text-muted-foreground"
               style={{ fontFamily: "var(--font-serif)" }}
             >
-              Sign in with your email to manage your subscription, view your
-              invoices, and access all journal issues and articles.
+              Read our journals on your own account. Each journal starts with a{" "}
+              {READER_TRIAL_DAYS}-day free trial. Sign in below, or create an
+              account with your email, and you can start a trial from this page.
             </p>
-            <Link
-              href={withNext(
-                "/sign-in",
-                sp.subscribe &&
-                  `/account?subscribe=${encodeURIComponent(sp.subscribe)}`,
-              )}
-              className="mt-8 inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-semibold text-background hover:opacity-90"
+
+            <ul
+              className="mt-8 divide-y divide-border rounded-2xl border border-border bg-surface px-6"
               style={{ fontFamily: "var(--font-sans)" }}
             >
-              Sign in
-            </Link>
+              {journals
+                .filter((j) => j.subscriptionTier)
+                .map((j) => (
+                  <li key={j.slug} className="py-5">
+                    <p
+                      className="text-lg tracking-tight"
+                      style={{ fontFamily: "var(--font-display)" }}
+                    >
+                      {j.title}
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {READER_TRIAL_DAYS} days free, then{" "}
+                      {formatPrice(SUBSCRIPTION_PRICE)} a year unless you cancel.
+                      Read every article online during the trial; PDF downloads
+                      open with the paid year.
+                    </p>
+                  </li>
+                ))}
+            </ul>
+
+            <div className="mx-auto mt-4 max-w-md">
+              <SignInForm
+                next={
+                  sp.subscribe
+                    ? `/account?subscribe=${encodeURIComponent(sp.subscribe)}`
+                    : "/account"
+                }
+              />
+            </div>
+
+            <p
+              className="mt-8 text-center text-sm text-muted-foreground"
+              style={{ fontFamily: "var(--font-sans)" }}
+            >
+              At a university or library?{" "}
+              <Link
+                href="/institutions"
+                className="tap-target text-foreground underline underline-offset-2"
+              >
+                Institutional access
+              </Link>
+            </p>
           </>
         ) : (
           <>

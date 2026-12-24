@@ -263,7 +263,7 @@ export function search(
     const ya = a.record.year;
     const yb = b.record.year;
     if (ya === yb) return 0;
-    // Undated records (journals, editors) go last either way.
+    // Undated records (journals) go last either way.
     if (ya === undefined) return 1;
     if (yb === undefined) return -1;
     return dir * (ya - yb);

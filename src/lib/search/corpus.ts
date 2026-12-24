@@ -4,18 +4,21 @@ import { asc, desc, eq } from "drizzle-orm";
 import { db, schema } from "../db/client";
 import { tags, CONTENT_REVALIDATE_SECONDS } from "../cache-tags";
 import { articlePath, bookPath, issuePath, journalPath } from "../urls";
-import { EDITOR_ROLE_LABEL, issueLabel } from "../content-types";
+import { issueLabel } from "../content-types";
 import { toHay } from "./query";
 import type { SearchCorpus, SearchField, SearchRecord } from "./types";
 
 /**
  * Every searchable thing on the public site, as one flat list.
  *
- * Metadata only: titles, names, abstracts, overviews, citations. Article and
- * issue PDFs are never read, so a snippet can never show paywalled text.
+ * Publications only: journals, issues, articles and books. Editors and prize
+ * winners are not searched.
  *
- * Only journals with `published = true` are included, with their issues,
- * articles and editors. The corpus is cached under the single `search` tag,
+ * Metadata only: titles, authors, abstracts, overviews. Article and issue
+ * PDFs are never read, so a snippet can never show paywalled text.
+ *
+ * Only journals with `published = true` are included, with their issues and
+ * articles. The corpus is cached under the single `search` tag,
  * which every content change in src/lib/admin/revalidate.ts bumps — with the
  * same hard/soft mode, so a deleted or unpublished item leaves results as
  * promptly as it leaves its page.
@@ -40,7 +43,7 @@ const list = (names: string[] | null | undefined) =>
 async function build(): Promise<SearchCorpus> {
   const published = eq(schema.journals.published, true);
 
-  const [journalRows, issueRows, articleRows, editorRows, featuredRows, bookRows, prizeRows] =
+  const [journalRows, issueRows, articleRows, bookRows] =
     await Promise.all([
       db
         .select()
@@ -72,32 +75,9 @@ async function build(): Promise<SearchCorpus> {
           asc(schema.articles.position),
         ),
       db
-        .select({ e: schema.editors, j: schema.journals })
-        .from(schema.editors)
-        .innerJoin(schema.journals, eq(schema.editors.journalSlug, schema.journals.slug))
-        .where(published)
-        .orderBy(asc(schema.journals.position), asc(schema.editors.position)),
-      db
-        .select()
-        .from(schema.featuredEditors)
-        .orderBy(asc(schema.featuredEditors.position)),
-      db
         .select()
         .from(schema.books)
         .orderBy(desc(schema.books.featured), asc(schema.books.position)),
-      db
-        .select({
-          w: schema.prizeWinners,
-          articleSlug: schema.articles.slug,
-          issueSlug: schema.issues.slug,
-          journalCode: schema.journals.urlCode,
-          journalPublished: schema.journals.published,
-        })
-        .from(schema.prizeWinners)
-        .leftJoin(schema.articles, eq(schema.prizeWinners.articleId, schema.articles.id))
-        .leftJoin(schema.issues, eq(schema.articles.issueId, schema.issues.id))
-        .leftJoin(schema.journals, eq(schema.issues.journalSlug, schema.journals.slug))
-        .orderBy(desc(schema.prizeWinners.year), asc(schema.prizeWinners.position)),
     ]);
 
   const records: SearchRecord[] = [];
@@ -191,62 +171,6 @@ async function build(): Promise<SearchCorpus> {
     });
   }
 
-  for (const p of prizeRows) {
-    // Linked to an article in a published journal: go to the article.
-    // Otherwise the list of past winners.
-    const linked =
-      p.articleSlug && p.issueSlug && p.journalCode && p.journalPublished;
-    add({
-      kind: "prize",
-      id: p.w.id,
-      title: p.w.articleTitle,
-      href: linked
-        ? articlePath(p.journalCode!, p.issueSlug!, p.articleSlug!)
-        : "/prize#past-winners",
-      where: `Annual Prize · ${p.w.year}`,
-      byline: list(p.w.authors),
-      snippetSource: p.w.citation,
-      fields: [
-        ...field(W.title, p.w.articleTitle),
-        ...field(W.name, ...p.w.authors),
-        ...field(W.sub, "annual prize winner", String(p.w.year)),
-        ...field(W.body, p.w.citation),
-      ],
-      journal: linked ? p.journalCode! : undefined,
-      year: p.w.year,
-    });
-  }
-
-  for (const { e, j } of editorRows) {
-    const name = [e.honorific, e.name].filter(Boolean).join(" ");
-    add({
-      kind: "editor",
-      id: e.id,
-      title: name,
-      href: `${journalPath(j.urlCode)}#editorial`,
-      where: `${EDITOR_ROLE_LABEL[e.role]} · ${j.title}`,
-      byline: [e.title, e.affiliation, e.country].filter(Boolean).join(", "),
-      fields: [
-        ...field(W.name, e.name),
-        ...field(W.sub, e.affiliation, e.title, EDITOR_ROLE_LABEL[e.role], e.country),
-        ...field(W.body, e.bio, j.shortCode),
-      ],
-      journal: j.urlCode,
-    });
-  }
-
-  for (const f of featuredRows) {
-    add({
-      kind: "editor",
-      id: `featured-${f.id}`,
-      title: f.name,
-      href: "/editorial-team",
-      where: `${f.role} · Revival Press`,
-      byline: f.affiliation,
-      fields: [...field(W.name, f.name), ...field(W.sub, f.role, f.affiliation)],
-    });
-  }
-
   return {
     records,
     journals: journalRows.map((j) => ({
@@ -258,7 +182,7 @@ async function build(): Promise<SearchCorpus> {
 }
 
 export const getSearchCorpus = (): Promise<SearchCorpus> =>
-  unstable_cache(build, ["search-corpus", "v1"], {
+  unstable_cache(build, ["search-corpus", "v2"], {
     tags: [tags.search()],
     revalidate: CONTENT_REVALIDATE_SECONDS,
   })();

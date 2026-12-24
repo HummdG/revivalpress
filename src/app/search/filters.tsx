@@ -67,6 +67,10 @@ export function SearchFilters({
               href={searchHref(state, { journal: j.code })}
               selected={state.journal === j.code}
               count={facets.journals[j.code] ?? 0}
+              // A journal's results mix its articles, issues and the journal
+              // itself, so a number here could never add up to the Type
+              // counts above. Shown greyed out when nothing matches, unnumbered.
+              showCount={false}
               title={j.title}
             >
               {j.title}
@@ -186,6 +190,7 @@ function Option({
   selected,
   count,
   multi = false,
+  showCount = true,
   title,
   children,
 }: {
@@ -194,6 +199,8 @@ function Option({
   count?: number;
   /** A checkbox (several may be chosen) rather than a radio. */
   multi?: boolean;
+  /** False: the count only decides whether the option is greyed out. */
+  showCount?: boolean;
   title?: string;
   children: React.ReactNode;
 }) {
@@ -219,7 +226,7 @@ function Option({
     <>
       {box}
       <span className="min-w-0 flex-1 leading-snug">{children}</span>
-      {count !== undefined && (
+      {count !== undefined && showCount && (
         <span className="pt-0.5 tabular-nums text-xs text-muted">{count}</span>
       )}
     </>
