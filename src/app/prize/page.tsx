@@ -15,7 +15,7 @@ export default async function PrizePage() {
   return (
     <>
       <section className="border-b border-border">
-        <div className="container-wide pt-20 pb-16 md:pt-28 grid gap-10 md:grid-cols-12 items-end">
+        <div className="container-wide pt-10 pb-16 md:pt-28 grid gap-10 md:grid-cols-12 md:items-center">
           <div className="md:col-span-7">
             <h1
               className="heading-display text-4xl md:text-5xl"
@@ -100,7 +100,7 @@ export default async function PrizePage() {
                   {w.articleHref && (
                     <Link
                       href={w.articleHref}
-                      className="mt-4 inline-block text-sm text-foreground underline underline-offset-4 hover:text-primary"
+                      className="tap-target mt-4 inline-block text-sm text-foreground underline underline-offset-4 hover:text-primary"
                       style={{ fontFamily: "var(--font-sans)" }}
                     >
                       Read the article →

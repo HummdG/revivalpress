@@ -51,10 +51,10 @@ export default async function JournalGuidelinesPage() {
   return (
     <article className="border-b border-border">
       <section className="border-b border-border">
-        <div className="container-wide pt-20 pb-12 md:pt-28">
+        <div className="container-wide pt-10 pb-12 md:pt-28">
           <Link
             href="/journals"
-            className="eyebrow inline-flex items-center gap-1 hover:text-foreground"
+            className="tap-target eyebrow inline-flex items-center gap-1 hover:text-foreground"
             style={{ fontFamily: "var(--font-sans)" }}
           >
             ← Journals
@@ -67,14 +67,14 @@ export default async function JournalGuidelinesPage() {
           </h1>
           <nav
             aria-label="Sections"
-            className="mt-10 flex max-w-4xl flex-wrap gap-x-6 gap-y-2 text-sm text-foreground/75"
+            className="mt-10 flex max-w-4xl flex-wrap gap-x-6 text-sm md:gap-y-2 text-foreground/75"
             style={{ fontFamily: "var(--font-sans)" }}
           >
             {journalGuidelines.map((s) => (
               <a
                 key={s.heading}
                 href={`#${anchor(s.heading)}`}
-                className="underline-offset-4 hover:text-foreground hover:underline"
+                className="py-3 underline-offset-4 hover:text-foreground hover:underline md:py-0"
               >
                 {s.heading}
               </a>

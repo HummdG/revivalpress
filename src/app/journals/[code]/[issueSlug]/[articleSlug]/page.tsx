@@ -82,10 +82,10 @@ export default async function ArticlePage({
 
   return (
     <article className="border-b border-border">
-      <div className="container-prose pt-20 pb-24 md:pt-28">
+      <div className="container-prose pt-10 pb-24 md:pt-28">
         <Link
           href={issuePath(journal.code, iSlug)}
-          className="eyebrow inline-flex items-center gap-1.5 hover:text-foreground"
+          className="tap-target eyebrow inline-flex items-center gap-1.5 hover:text-foreground"
           style={{ fontFamily: "var(--font-sans)" }}
         >
           <ArrowLeft className="h-3 w-3" />

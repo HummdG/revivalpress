@@ -39,7 +39,7 @@ export default async function SignInPage({
 
   return (
     <section className="flex-1 flex items-center">
-      <div className="container-prose py-24">
+      <div className="container-prose py-14 md:py-24">
         <div className="mx-auto max-w-md">
           <h1
             className="heading-display text-center text-4xl md:text-5xl"
@@ -56,7 +56,7 @@ export default async function SignInPage({
           >
             <Link
               href="/"
-              className="text-muted-foreground hover:text-foreground underline underline-offset-2"
+              className="tap-target text-muted-foreground hover:text-foreground underline underline-offset-2"
             >
               ← Back to home
             </Link>

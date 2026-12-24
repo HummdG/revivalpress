@@ -28,7 +28,7 @@ export default async function SetPasswordPage({
 
   return (
     <section className="flex-1 flex items-center">
-      <div className="container-prose py-24">
+      <div className="container-prose py-14 md:py-24">
         <div className="mx-auto max-w-md">
           <p
             className="eyebrow text-center mb-4"
@@ -78,7 +78,7 @@ export default async function SetPasswordPage({
           >
             <Link
               href={destinationFor(session.role, next)}
-              className="text-muted-foreground hover:text-foreground underline underline-offset-2"
+              className="tap-target text-muted-foreground hover:text-foreground underline underline-offset-2"
             >
               {hasPassword ? "Cancel" : "Skip for now"}
             </Link>

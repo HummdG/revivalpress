@@ -39,24 +39,25 @@ export async function SiteFooter() {
   const columns = footerColumns(await getFeaturedBook());
   return (
     <footer className="bg-surface-muted">
-      <div className="container-wide grid gap-12 py-16 text-center sm:grid-cols-3">
+      <div className="container-wide grid grid-cols-2 gap-x-4 gap-y-8 py-10 text-center sm:max-w-3xl sm:grid-cols-3 md:gap-12 md:py-16">
         {columns.map((col) => (
-          <div key={col.title}>
+          <div key={col.title} className="last:odd:col-span-2 sm:last:odd:col-span-1">
+            {/* Same capitals, size and gold as the navbar links. */}
             <h3
-              className="eyebrow mb-4"
-              style={{ fontFamily: "var(--font-sans)" }}
+              className="eyebrow mb-1 text-[13px] md:mb-4"
+              style={{ color: "var(--accent)" }}
             >
               {col.title}
             </h3>
             <ul
-              className="space-y-2.5 text-sm"
+              className="text-sm md:space-y-2.5"
               style={{ fontFamily: "var(--font-sans)" }}
             >
               {col.links.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="text-foreground/85 transition-colors hover:text-foreground"
+                    className="inline-block py-3 text-foreground/85 transition-colors hover:text-foreground md:inline md:py-0"
                   >
                     {link.label}
                   </Link>

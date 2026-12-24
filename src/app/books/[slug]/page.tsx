@@ -40,20 +40,70 @@ export default async function BookPage({
   const book = await getBook(slug);
   if (!book) notFound();
 
+  // Shown beside the title and again after the text.
+  const buyLink = book.buyUrl && book.status === "available" && (
+    <a
+      href={book.buyUrl}
+      className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-opacity hover:opacity-90"
+    >
+      {book.pricePounds !== undefined
+        ? `Buy (£${book.pricePounds.toFixed(2)})`
+        : "Buy"}
+    </a>
+  );
+
   return (
     <section className="border-b border-border">
-      <div className="container-wide pt-20 pb-24 md:pt-28">
+      <div className="container-wide pt-10 pb-24 md:pt-28">
         <Link
           href="/books"
-          className="eyebrow inline-flex items-center gap-1.5 hover:text-foreground"
+          className="tap-target eyebrow inline-flex items-center gap-1.5 hover:text-foreground"
           style={{ fontFamily: "var(--font-sans)" }}
         >
           <ArrowLeft className="h-3 w-3" />
           Books
         </Link>
 
-        <div className="mt-10 grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-4">
+        {/* On phones: title and price, then cover and details, then the
+            text. From `md` the cover column sits beside the other two. */}
+        <div className="mt-8 grid gap-10 md:mt-10 md:grid-cols-12 md:grid-rows-[auto_1fr] md:gap-x-12">
+          <div className="md:col-span-7 md:col-start-6 md:row-start-1">
+            <p
+              className="eyebrow"
+              style={{ fontFamily: "var(--font-sans)" }}
+            >
+              {book.status === "forthcoming" ? "Forthcoming" : "Available"}
+            </p>
+            <h1
+              className="heading-display mt-4 text-4xl md:text-5xl"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              {book.title}
+            </h1>
+            {book.subtitle && (
+              <p
+                className="mt-3 text-xl text-muted-foreground italic"
+                style={{ fontFamily: "var(--font-serif)" }}
+              >
+                {book.subtitle}
+              </p>
+            )}
+            {book.editors && (
+              <p
+                className="mt-4 text-base italic text-muted-foreground"
+                style={{ fontFamily: "var(--font-serif)" }}
+              >
+                Edited by {book.editors.join(" and ")}
+              </p>
+            )}
+            {buyLink && (
+              <div className="mt-6" style={{ fontFamily: "var(--font-sans)" }}>
+                {buyLink}
+              </div>
+            )}
+          </div>
+
+          <div className="md:col-span-4 md:col-start-1 md:row-span-2 md:row-start-1">
             {book.coverImagePath ? (
               <Image
                 src={book.coverImagePath}
@@ -61,7 +111,7 @@ export default async function BookPage({
                 width={520}
                 height={720}
                 priority
-                className="h-auto w-full max-w-[360px] rounded-sm shadow-md"
+                className="h-auto w-full max-w-[220px] md:max-w-[360px] rounded-sm shadow-md"
               />
             ) : (
               <div
@@ -159,37 +209,8 @@ export default async function BookPage({
             </dl>
           </div>
 
-          <div className="md:col-span-7 md:col-start-6">
-            <p
-              className="eyebrow"
-              style={{ fontFamily: "var(--font-sans)" }}
-            >
-              {book.status === "forthcoming" ? "Forthcoming" : "Available"}
-            </p>
-            <h1
-              className="heading-display mt-4 text-4xl md:text-5xl"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              {book.title}
-            </h1>
-            {book.subtitle && (
-              <p
-                className="mt-3 text-xl text-muted-foreground italic"
-                style={{ fontFamily: "var(--font-serif)" }}
-              >
-                {book.subtitle}
-              </p>
-            )}
-            {book.editors && (
-              <p
-                className="mt-4 text-base italic text-muted-foreground"
-                style={{ fontFamily: "var(--font-serif)" }}
-              >
-                Edited by {book.editors.join(" and ")}
-              </p>
-            )}
-
-            <div className="prose-rp mt-10">
+          <div className="md:col-span-7 md:col-start-6 md:row-start-2">
+            <div className="prose-rp">
               {book.overview.split(/\n{2,}/).map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
@@ -207,7 +228,7 @@ export default async function BookPage({
                   {book.contents.map((c, i) => (
                     <li key={i} className="flex gap-4 py-4">
                       <span
-                        className="w-6 shrink-0 pt-1 text-[11px] tabular-nums text-muted-foreground"
+                        className="w-6 shrink-0 pt-1 text-xs tabular-nums text-muted-foreground"
                         style={{ fontFamily: "var(--font-sans)" }}
                       >
                         {String(i + 1).padStart(2, "0")}
@@ -252,16 +273,7 @@ export default async function BookPage({
               className="mt-10 flex flex-wrap gap-3"
               style={{ fontFamily: "var(--font-sans)" }}
             >
-              {book.buyUrl && book.status === "available" && (
-                <a
-                  href={book.buyUrl}
-                  className="inline-flex h-11 items-center justify-center rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-opacity hover:opacity-90"
-                >
-                  {book.pricePounds !== undefined
-                    ? `Buy (£${book.pricePounds.toFixed(2)})`
-                    : "Buy"}
-                </a>
-              )}
+              {buyLink}
               <a
                 href="mailto:a.a.ghouri@outlook.com?subject=Book%20enquiry"
                 className="inline-flex h-11 items-center justify-center rounded-full border border-border-strong px-6 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"

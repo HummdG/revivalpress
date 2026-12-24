@@ -28,15 +28,15 @@ export default async function HomePage() {
     <>
       {/* ---------- MISSION ---------- */}
       <section className="border-b border-border">
-        <div className="container-wide py-20">
-          <div className="grid gap-12 md:grid-cols-12">
+        <div className="container-wide py-14 md:py-20">
+          <div className="grid gap-12 md:grid-cols-12 md:items-center">
             <div className="md:col-span-5">
-              <h2
+              <h1
                 className="heading-display text-4xl md:text-5xl"
                 style={{ fontFamily: "var(--font-display)" }}
               >
                 Advancing legal scholarship through measured and deliberate inquiry.
-              </h2>
+              </h1>
             </div>
             <div className="md:col-span-7 prose-rp">
               {site.mission.slice(1).map((p, i) => (
@@ -49,7 +49,7 @@ export default async function HomePage() {
 
       {/* ---------- JOURNALS ---------- */}
       <section className="border-b border-border bg-surface-muted">
-        <div className="container-wide py-20">
+        <div className="container-wide py-14 md:py-20">
           <div className="mb-12 flex items-end justify-between gap-8">
             <div>
               <h2
@@ -109,7 +109,7 @@ export default async function HomePage() {
 
       {/* ---------- FEATURED BOOK + PRIZE ---------- */}
       <section className="border-b border-border">
-        <div className="container-wide py-20">
+        <div className="container-wide py-14 md:py-20">
           <div className="grid gap-12 md:grid-cols-2 md:gap-16">
             {featuredBook && (
               <div className="flex flex-col">
@@ -146,7 +146,7 @@ export default async function HomePage() {
                     </p>
                     <Link
                       href={`/books/${featuredBook.slug}`}
-                      className="mt-5 inline-flex items-center gap-1.5 text-sm text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+                      className="tap-target mt-5 inline-flex items-center gap-1.5 text-sm text-foreground underline underline-offset-4 transition-colors hover:text-primary"
                       style={{ fontFamily: "var(--font-sans)" }}
                     >
                       Read about the book
@@ -182,7 +182,7 @@ export default async function HomePage() {
                 <div className="mt-auto pt-8">
                   <Link
                     href="/prize"
-                    className="inline-flex items-center gap-1.5 text-sm text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+                    className="tap-target inline-flex items-center gap-1.5 text-sm text-foreground underline underline-offset-4 transition-colors hover:text-primary"
                     style={{ fontFamily: "var(--font-sans)" }}
                   >
                     About the prize

@@ -19,7 +19,7 @@
   --primary: #0f4c3a;          /* deep emerald */
   --primary-foreground: #faf7f2;
 
-  --accent: #b08a3e;            /* muted gold */
+  --accent: #7b5d1d;            /* dark gold: 4.5:1+ as small text on every surface */
   --accent-foreground: #1a1814;
 
   --ring: #0f4c3a;
@@ -130,6 +130,18 @@ body {
   line-height: 1.05;
   text-wrap: balance;
   font-variation-settings: "opsz" 144, "SOFT" 0;
+}
+
+/* Grows the area a finger can hit around a small text link to about 44px
+   without moving anything. Not for links stacked close together: the areas
+   would overlap, so give those padding instead. */
+@utility tap-target {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -0.8rem -0.5rem;
+  }
 }
 
 /* Prose styles for long-form content (author info, prize description, book overview) */

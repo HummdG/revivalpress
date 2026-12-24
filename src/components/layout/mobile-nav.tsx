@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Menu, X } from "lucide-react";
 import { AccountMenuItem } from "./account-button";
 
@@ -9,59 +10,94 @@ type Item = { href: string; label: string };
 
 export function MobileNav({ items }: { items: Item[] }) {
   const [open, setOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+
+    // The page behind the menu can be neither scrolled, tabbed to nor read
+    // out. The header stays live: it holds the close button.
+    const behind = document.querySelectorAll<HTMLElement>(
+      "body > main, body > footer",
+    );
+    behind.forEach((el) => (el.inert = true));
+    document.body.style.overflow = "hidden";
+    menuRef.current?.querySelector("a")?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    // Any link closes it, including the logo in the header.
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element).closest("a")) setOpen(false);
+    };
+    // The menu is hidden from `md` up, so do not leave the page locked.
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const onWiden = () => {
+      if (desktop.matches) setOpen(false);
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("click", onClick);
+    desktop.addEventListener("change", onWiden);
     return () => {
+      behind.forEach((el) => (el.inert = false));
       document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("click", onClick);
+      desktop.removeEventListener("change", onWiden);
     };
   }, [open]);
 
   return (
     <>
       <button
+        ref={buttonRef}
         type="button"
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
-        className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-md border border-border"
+        aria-controls="mobile-menu"
+        className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-md border border-border"
         onClick={() => setOpen((v) => !v)}
       >
-        {open ? (
-          <X className="h-4 w-4" />
-        ) : (
-          <Menu className="h-4 w-4" />
-        )}
+        {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>
 
-      {open && (
-        <div
-          className="md:hidden fixed inset-0 top-[72px] z-30 bg-background border-t border-border"
-          role="dialog"
-          aria-modal="true"
-        >
+      {/* Rendered into <body>, not here: the header's backdrop-filter makes
+          it the containing block for fixed children, which would squash a
+          full-screen menu into the header. */}
+      {open &&
+        createPortal(
           <nav
-            className="container-wide py-10 flex flex-col gap-2"
-            style={{ fontFamily: "var(--font-sans)" }}
+            ref={menuRef}
+            id="mobile-menu"
+            aria-label="Menu"
+            className="md:hidden fixed inset-x-0 bottom-0 top-[72px] z-[35] overflow-y-auto overscroll-contain bg-background"
           >
-            {items.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="py-3 text-xl font-semibold border-b border-border last:border-0 text-foreground transition-colors hover:text-primary"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                {item.label}
-              </Link>
-            ))}
-            <AccountMenuItem
-              onNavigate={() => setOpen(false)}
-              className="py-3 text-xl font-semibold text-foreground transition-colors hover:text-primary"
-              style={{ fontFamily: "var(--font-display)" }}
-            />
-          </nav>
-        </div>
-      )}
+            <div className="container-wide flex flex-col py-4">
+              {items.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  // The desktop navbar's gold capitals, sized for a finger.
+                  className="eyebrow border-b border-border py-5 text-[15px] transition-opacity hover:opacity-70"
+                  style={{ color: "var(--accent)" }}
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <AccountMenuItem
+                onNavigate={() => setOpen(false)}
+                className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-foreground px-6 text-[15px] font-semibold text-background transition-opacity hover:opacity-90"
+                style={{ fontFamily: "var(--font-sans)" }}
+              />
+            </div>
+          </nav>,
+          document.body,
+        )}
     </>
   );
 }

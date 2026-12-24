@@ -15,6 +15,7 @@ import {
   EDITOR_ROLE_ORDER,
 } from "@/lib/content";
 import { italicizeArabic } from "@/lib/italicize-arabic";
+import { MobileMore } from "@/components/mobile-disclosure";
 import { PRICES, SUBSCRIPTION_PRICE, formatPrice } from "@/lib/purchases";
 
 const GUIDELINES_PAGE = "/journals/journal-author-guidelines";
@@ -107,10 +108,10 @@ export default async function JournalPage({
             opacity: 0.5,
           }}
         />
-        <div className="container-wide pt-20 pb-16 md:pt-28 md:pb-20">
+        <div className="container-wide pt-10 pb-16 md:pt-28 md:pb-20">
           <Link
             href="/journals"
-            className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
+            className="tap-target inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
             style={{ fontFamily: "var(--font-sans)" }}
           >
             ← All journals
@@ -119,7 +120,7 @@ export default async function JournalPage({
           <div className="mt-12 flex items-center gap-3">
             <span aria-hidden className="block h-px w-10 bg-[var(--accent)]" />
             <p
-              className="text-[10px] font-medium uppercase tracking-[0.24em]"
+              className="text-xs font-medium uppercase tracking-[0.16em]"
               style={{
                 fontFamily: "var(--font-sans)",
                 color: "var(--accent)",
@@ -150,7 +151,7 @@ export default async function JournalPage({
           >
             {journal.printIssn && (
               <div>
-                <dt className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+                <dt className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
                   Print ISSN
                 </dt>
                 <dd className="mt-1 text-sm tabular-nums">
@@ -160,7 +161,7 @@ export default async function JournalPage({
             )}
             {journal.onlineIssn && (
               <div>
-                <dt className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+                <dt className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
                   Online ISSN
                 </dt>
                 <dd className="mt-1 text-sm tabular-nums">
@@ -169,13 +170,13 @@ export default async function JournalPage({
               </div>
             )}
             <div>
-              <dt className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+              <dt className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
                 {editorLabel}
               </dt>
               <dd className="mt-1 text-sm">{editorName}</dd>
             </div>
             <div>
-              <dt className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+              <dt className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
                 Frequency
               </dt>
               <dd className="mt-1 text-sm">{journal.frequency}</dd>
@@ -189,18 +190,22 @@ export default async function JournalPage({
         aria-label="Section"
         className="sticky top-[72px] z-30 border-b border-border bg-background/85 backdrop-blur"
       >
-        <div className="container-wide flex flex-wrap items-center gap-x-8 gap-y-2 overflow-x-auto py-4 text-sm">
+        {/* One row at every width: it scrolls sideways on phones, with the
+            right edge faded to show there is more. */}
+        <div className="container-wide flex items-center gap-x-7 overflow-x-auto text-sm [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] md:gap-x-8 [&::-webkit-scrollbar]:hidden">
           {SECTIONS.map((s) => (
             <a
               key={s.id}
               href={`#${s.id}`}
-              className="group relative whitespace-nowrap font-semibold text-foreground/70 transition-colors hover:text-foreground"
-              style={{ fontFamily: "var(--font-sans)" }}
+              // Capitals in the accent gold, like the navbar and the small
+              // labels; text-sm keeps the size it had.
+              className="eyebrow group relative shrink-0 whitespace-nowrap py-3 text-sm md:py-4 transition-opacity hover:opacity-70"
+              style={{ color: "var(--accent)" }}
             >
               {s.label}
               <span
                 aria-hidden
-                className="absolute -bottom-1.5 left-0 h-px w-0 bg-[var(--accent)] transition-all duration-300 group-hover:w-full"
+                className="absolute bottom-2 left-0 md:bottom-2.5 h-px w-0 bg-[var(--accent)] transition-all duration-300 group-hover:w-full"
               />
             </a>
           ))}
@@ -209,16 +214,23 @@ export default async function JournalPage({
 
       {/* ---------- About ---------- */}
       <section id="about" className="scroll-mt-32 border-b border-border">
-        <div className="container-wide grid gap-14 py-20 md:grid-cols-12 md:gap-x-16">
+        <div className="container-wide grid gap-14 py-14 md:py-20 md:grid-cols-12 md:gap-x-16">
           <div className="md:col-span-7">
             <SectionHeader title="About" />
             <div
-              className="mt-10 space-y-6 text-[1.0625rem] leading-[1.8] text-foreground/90"
+              className="mt-6 space-y-6 md:mt-10 text-[1.0625rem] leading-[1.8] text-foreground/90"
               style={{ fontFamily: "var(--font-serif)" }}
             >
-              {journal.about.map((p, i) => (
-                <p key={i}>{italicizeArabic(p)}</p>
-              ))}
+              <p>{italicizeArabic(journal.about[0])}</p>
+              {journal.about.length > 1 && (
+                <MobileMore label="Read more about the journal">
+                  <div className="space-y-6">
+                    {journal.about.slice(1).map((p, i) => (
+                      <p key={i}>{italicizeArabic(p)}</p>
+                    ))}
+                  </div>
+                </MobileMore>
+              )}
             </div>
           </div>
 
@@ -230,7 +242,7 @@ export default async function JournalPage({
                   className="block h-px w-8 bg-[var(--accent)]"
                 />
                 <p
-                  className="text-[10px] font-medium uppercase tracking-[0.24em]"
+                  className="text-xs font-medium uppercase tracking-[0.16em]"
                   style={{
                     fontFamily: "var(--font-sans)",
                     color: "var(--accent)",
@@ -246,7 +258,7 @@ export default async function JournalPage({
                 {journal.scope.map((s, i) => (
                   <li key={s} className="flex gap-4">
                     <span
-                      className="shrink-0 text-[10px] tabular-nums uppercase tracking-[0.18em] text-muted-foreground"
+                      className="shrink-0 text-xs tabular-nums uppercase tracking-[0.16em] text-muted-foreground"
                       style={{ paddingTop: "0.15rem" }}
                     >
                       {String(i + 1).padStart(2, "0")}
@@ -262,9 +274,9 @@ export default async function JournalPage({
 
       {/* ---------- Access ---------- */}
       <section id="access" className="scroll-mt-32 border-b border-border">
-        <div className="container-wide py-20">
+        <div className="container-wide py-14 md:py-20">
           <SectionHeader title="Access the journal" />
-          <ul className="mt-12 grid gap-10 md:grid-cols-3">
+          <ul className="mt-8 grid gap-10 md:mt-12 md:grid-cols-3">
             {[
               ...(journal.subscriptionTier
                 ? [
@@ -315,7 +327,7 @@ export default async function JournalPage({
                 </p>
                 <Link
                   href={o.href}
-                  className="mt-5 inline-flex h-10 items-center rounded-full border border-border-strong px-5 text-sm font-semibold transition-colors hover:bg-surface-muted"
+                  className="mt-5 inline-flex h-11 items-center rounded-full border border-border-strong px-5 text-sm font-semibold transition-colors hover:bg-surface-muted"
                   style={{ fontFamily: "var(--font-sans)" }}
                 >
                   {o.cta}
@@ -332,10 +344,10 @@ export default async function JournalPage({
           id="current-issue"
           className="scroll-mt-32 border-b border-border"
         >
-          <div className="container-wide py-20">
+          <div className="container-wide py-14 md:py-20">
             <SectionHeader title={`Current issue: ${issueLabel(latest)}`} />
 
-            <div className="mt-14 grid gap-12 md:grid-cols-12 md:items-start md:gap-x-16">
+            <div className="mt-10 grid gap-12 md:mt-14 md:grid-cols-12 md:items-start md:gap-x-16">
               <div
                 className={
                   latest.coverImagePath
@@ -390,7 +402,7 @@ export default async function JournalPage({
                   </p>
                   <Link
                     href={issuePath(journal.code, latest.slug)}
-                    className="group inline-flex items-center gap-2 text-sm font-semibold"
+                    className="tap-target group inline-flex items-center gap-2 text-sm font-semibold"
                     style={{ fontFamily: "var(--font-sans)" }}
                   >
                     <span className="border-b border-foreground pb-0.5 transition-colors group-hover:border-[var(--accent)] group-hover:text-[var(--primary)]">
@@ -409,12 +421,12 @@ export default async function JournalPage({
                           className="group grid grid-cols-12 items-baseline gap-4 py-5 transition-colors hover:bg-[var(--surface-muted)] -mx-3 px-3"
                         >
                           <span
-                            className="col-span-1 text-[11px] tabular-nums uppercase tracking-[0.18em] text-muted-foreground"
+                            className="col-span-1 text-xs tabular-nums uppercase tracking-[0.16em] text-muted-foreground"
                             style={{ fontFamily: "var(--font-sans)" }}
                           >
                             {String(i + 1).padStart(2, "0")}
                           </span>
-                          <div className="col-span-11 md:col-span-9">
+                          <div className="col-span-11 md:col-span-8">
                             <p
                               className="text-base leading-snug text-foreground transition-colors group-hover:text-[var(--primary)] md:text-[1.0625rem]"
                               style={{ fontFamily: "var(--font-display)" }}
@@ -429,7 +441,7 @@ export default async function JournalPage({
                             </p>
                           </div>
                           <div
-                            className="col-span-11 col-start-2 flex items-center gap-3 text-[11px] uppercase tracking-[0.16em] md:col-span-2 md:col-start-auto md:justify-end"
+                            className="col-span-11 col-start-2 flex items-center gap-3 text-xs md:col-span-3 md:col-start-auto md:justify-end"
                             style={{ fontFamily: "var(--font-sans)" }}
                           >
                             {a.type !== "article" && (
@@ -442,7 +454,7 @@ export default async function JournalPage({
                             {a.accessLevel === "subscriber" && (
                               <span className="inline-flex items-center gap-1 text-muted-foreground">
                                 <Lock className="h-3 w-3" />
-                                Subs.
+                                Subscribers
                               </span>
                             )}
                           </div>
@@ -467,32 +479,41 @@ export default async function JournalPage({
       {/* ---------- Archive ---------- */}
       {rest.length > 0 && (
         <section id="archive" className="scroll-mt-32 border-b border-border bg-[var(--surface-muted)]">
-          <div className="container-wide py-20">
+          <div className="container-wide py-14 md:py-20">
             <SectionHeader title="Past issues" />
 
-            <ul className="mt-14 grid gap-px overflow-hidden rounded-sm border border-border bg-border md:grid-cols-2 lg:grid-cols-3">
-              {rest.map((issue) => (
-                <li key={issue.id} className="bg-background">
+            <ul className="mt-8 grid md:mt-14 gap-px overflow-hidden rounded-sm border border-border bg-border grid-cols-2 lg:grid-cols-4">
+              {rest.map((issue, i) => (
+                // Four to a row on wide screens, one volume (year) per row:
+                // each volume starts a new row.
+                <li
+                  key={issue.id}
+                  className={`bg-background max-lg:last:odd:col-span-2 ${
+                    i > 0 && rest[i - 1].volume !== issue.volume
+                      ? "lg:col-start-1"
+                      : ""
+                  }`}
+                >
                   <Link
                     href={issuePath(journal.code, issue.slug)}
-                    className="group relative flex h-full flex-col p-7 transition-colors hover:bg-[var(--surface-muted)]"
+                    className="group relative flex h-full flex-col p-4 md:p-7 transition-colors hover:bg-[var(--surface-muted)]"
                   >
                     <div className="flex items-baseline justify-between">
                       <span
-                        className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground"
+                        className="text-xs uppercase tracking-[0.16em] text-muted-foreground"
                         style={{ fontFamily: "var(--font-sans)" }}
                       >
                         {issue.year}
                       </span>
                       <span
-                        className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground"
+                        className="text-xs uppercase tracking-[0.16em] text-muted-foreground"
                         style={{ fontFamily: "var(--font-sans)" }}
                       >
                         Vol. {issue.volume}
                       </span>
                     </div>
                     <p
-                      className="mt-6 text-2xl leading-tight"
+                      className="mt-4 text-lg leading-tight md:mt-6 md:text-2xl"
                       style={{ fontFamily: "var(--font-display)" }}
                     >
                       {issueLabel(issue)}
@@ -506,7 +527,7 @@ export default async function JournalPage({
                       </p>
                     )}
                     <span
-                      className="mt-auto pt-8 inline-flex items-center gap-1.5 text-xs text-foreground/85 transition-colors group-hover:text-[var(--primary)]"
+                      className="mt-auto pt-4 inline-flex md:pt-8 items-center gap-1.5 text-xs text-foreground/85 transition-colors group-hover:text-[var(--primary)]"
                       style={{ fontFamily: "var(--font-sans)" }}
                     >
                       <span className="border-b border-transparent pb-0.5 transition-colors group-hover:border-[var(--accent)]">
@@ -527,18 +548,41 @@ export default async function JournalPage({
         id="editorial"
         className="scroll-mt-32 border-b border-border"
       >
-        <div className="container-wide py-20">
+        <div className="container-wide py-14 md:py-20">
           <SectionHeader title="Editorial team" />
 
-          <div className="mt-14 space-y-14">
+          <div className="mt-8 space-y-10 md:mt-14 md:space-y-14">
             {EDITOR_ROLE_ORDER.map((role) => {
               const members = teamByRole[role];
               if (!members || members.length === 0) return null;
+              const list = (
+              <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+                {members.map((e) => (
+                  <li key={e.id} className="group">
+                    <p
+                      className="text-base leading-tight text-foreground"
+                      style={{ fontFamily: "var(--font-display)" }}
+                    >
+                      {e.honorific ? `${e.honorific} ` : ""}
+                      {e.name}
+                    </p>
+                    <p
+                      className="mt-1.5 text-[13px] leading-snug text-muted-foreground"
+                      style={{ fontFamily: "var(--font-sans)" }}
+                    >
+                      {e.title ? `${e.title}, ` : ""}
+                      {e.affiliation}
+                      {e.country ? `, ${e.country}` : ""}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              );
               return (
                 <div key={role}>
                   <div className="mb-6 flex items-center gap-4">
                     <h3
-                      className="text-[10px] font-medium uppercase tracking-[0.24em] text-foreground/85"
+                      className="text-xs font-medium uppercase tracking-[0.16em] text-foreground/85"
                       style={{ fontFamily: "var(--font-sans)" }}
                     >
                       {EDITOR_ROLE_LABEL_PLURAL[role]}
@@ -548,33 +592,19 @@ export default async function JournalPage({
                       className="h-px flex-1 bg-border-strong/60"
                     />
                     <span
-                      className="text-[10px] tabular-nums uppercase tracking-[0.18em] text-muted-foreground"
+                      className="text-xs tabular-nums uppercase tracking-[0.16em] text-muted-foreground"
                       style={{ fontFamily: "var(--font-sans)" }}
                     >
                       {String(members.length).padStart(2, "0")}
                     </span>
                   </div>
-                  <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {members.map((e) => (
-                      <li key={e.id} className="group">
-                        <p
-                          className="text-base leading-tight text-foreground"
-                          style={{ fontFamily: "var(--font-display)" }}
-                        >
-                          {e.honorific ? `${e.honorific} ` : ""}
-                          {e.name}
-                        </p>
-                        <p
-                          className="mt-1.5 text-[13px] leading-snug text-muted-foreground"
-                          style={{ fontFamily: "var(--font-sans)" }}
-                        >
-                          {e.title ? `${e.title}, ` : ""}
-                          {e.affiliation}
-                          {e.country ? `, ${e.country}` : ""}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
+                  {members.length > 4 ? (
+                    <MobileMore label={`Show all ${members.length}`}>
+                      {list}
+                    </MobileMore>
+                  ) : (
+                    list
+                  )}
                 </div>
               );
             })}
@@ -587,11 +617,11 @@ export default async function JournalPage({
         id="submissions"
         className="scroll-mt-32 border-b border-border bg-[var(--surface-muted)]"
       >
-        <div className="container-wide grid gap-14 py-20 md:grid-cols-12 md:gap-x-16">
+        <div className="container-wide grid gap-14 py-14 md:py-20 md:grid-cols-12 md:gap-x-16">
           <div className="md:col-span-7">
             <SectionHeader title={`Submit to ${journal.shortCode}`} />
             <div
-              className="mt-10 space-y-5 text-[1.0625rem] leading-[1.8] text-foreground/90"
+              className="mt-6 space-y-5 md:mt-10 text-[1.0625rem] leading-[1.8] text-foreground/90"
               style={{ fontFamily: "var(--font-serif)" }}
             >
               <p>
@@ -634,7 +664,7 @@ export default async function JournalPage({
             >
               <Link
                 href={GUIDELINES_PAGE}
-                className="group inline-flex items-center gap-2 text-sm font-semibold text-foreground"
+                className="tap-target group inline-flex items-center gap-2 text-sm font-semibold text-foreground"
               >
                 <span className="border-b border-foreground pb-0.5 transition-colors group-hover:border-[var(--accent)] group-hover:text-[var(--primary)]">
                   Submission guide
@@ -644,7 +674,7 @@ export default async function JournalPage({
               <span aria-hidden className="h-px w-4 bg-border-strong" />
               <a
                 href={`mailto:${journal.contactEmail}?subject=${encodeURIComponent(`Manuscript submission — ${journal.shortCode}`)}`}
-                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                className="tap-target text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
                 Email the editor
               </a>
@@ -654,7 +684,7 @@ export default async function JournalPage({
           <aside className="md:col-span-4 md:col-start-9">
             <div className="border-t-2 border-foreground bg-background p-7">
               <p
-                className="text-[10px] font-medium uppercase tracking-[0.24em]"
+                className="text-xs font-medium uppercase tracking-[0.16em]"
                 style={{
                   fontFamily: "var(--font-sans)",
                   color: "var(--accent)",
@@ -667,7 +697,7 @@ export default async function JournalPage({
                 style={{ fontFamily: "var(--font-sans)" }}
               >
                 <div className="flex items-baseline justify-between gap-4 border-b border-border pb-4">
-                  <dt className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                  <dt className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
                     Length
                   </dt>
                   <dd className="text-right tabular-nums">
@@ -677,19 +707,19 @@ export default async function JournalPage({
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4 border-b border-border pb-4">
-                  <dt className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                  <dt className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
                     Review
                   </dt>
                   <dd className="text-right">Double-anonymous</dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4 border-b border-border pb-4">
-                  <dt className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                  <dt className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
                     {editorLabel}
                   </dt>
                   <dd className="text-right">{editorName}</dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                  <dt className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
                     Submissions
                   </dt>
                   <dd className="text-right">

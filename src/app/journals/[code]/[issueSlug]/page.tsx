@@ -16,6 +16,7 @@ import { requireJournal } from "@/lib/journal-route";
 import { journalPath, issuePath, articlePath } from "@/lib/urls";
 import { isStripeConfigured } from "@/lib/stripe";
 import { PRICES, formatPrice } from "@/lib/purchases";
+import { MobileAbstract } from "@/components/mobile-disclosure";
 import { BuyButton } from "@/components/billing/buy-button";
 
 export async function generateStaticParams() {
@@ -68,10 +69,10 @@ export default async function IssuePage({
   return (
     <>
       <section className="border-b border-border">
-        <div className="container-wide pt-20 pb-12 md:pt-28">
+        <div className="container-wide pt-10 pb-12 md:pt-28">
           <Link
             href={journalPath(journal.code)}
-            className="eyebrow inline-flex items-center gap-1 hover:text-foreground"
+            className="tap-target eyebrow inline-flex items-center gap-1 hover:text-foreground"
             style={{ fontFamily: "var(--font-sans)" }}
           >
             ← {journal.shortCode}
@@ -119,7 +120,7 @@ export default async function IssuePage({
                       visitor just to change one button. */}
                   <Link
                     href={`${issueHref}/download`}
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border-strong px-5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-border-strong px-5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
                   >
                     <FileText className="h-4 w-4" />
                     Download full issue
@@ -171,10 +172,10 @@ export default async function IssuePage({
             <ol className="mt-10 divide-y divide-border border-t border-border">
               {articles.map((a, i) => (
                 <li key={a.id}>
-                  <Link
-                    href={articlePath(journal.code, iSlug, a.slug)}
-                    className="grid grid-cols-12 gap-6 py-6 -mx-4 px-4 rounded-lg transition-colors hover:bg-surface-muted"
-                  >
+                  {/* The title's link is stretched over the whole row, so the
+                      abstract's button can sit above it: a button cannot
+                      nest inside an anchor. */}
+                  <div className="relative grid grid-cols-12 gap-x-6 gap-y-1 py-6 -mx-4 px-4 rounded-lg transition-colors hover:bg-surface-muted md:gap-6">
                     <span
                       className="col-span-1 text-sm text-muted-foreground tabular-nums pt-1"
                       style={{ fontFamily: "var(--font-sans)" }}
@@ -186,7 +187,12 @@ export default async function IssuePage({
                         className="text-lg md:text-xl leading-snug"
                         style={{ fontFamily: "var(--font-display)" }}
                       >
-                        {italicizeArabic(a.title)}
+                        <Link
+                          href={articlePath(journal.code, iSlug, a.slug)}
+                          className="after:absolute after:inset-0 after:rounded-lg"
+                        >
+                          {italicizeArabic(a.title)}
+                        </Link>
                       </p>
                       <p
                         className="mt-1 text-sm text-muted-foreground"
@@ -195,16 +201,13 @@ export default async function IssuePage({
                         {a.authors.join(", ")}
                       </p>
                       {a.abstract && (
-                        <p
-                          className="mt-3 text-sm leading-relaxed text-foreground/80"
-                          style={{ fontFamily: "var(--font-serif)" }}
-                        >
+                        <MobileAbstract>
                           {italicizeArabic(a.abstract)}
-                        </p>
+                        </MobileAbstract>
                       )}
                     </div>
                     <div
-                      className="col-span-12 md:col-span-3 flex items-start justify-end gap-3 text-xs"
+                      className="col-span-11 col-start-2 flex items-start gap-3 md:col-span-3 md:col-start-auto md:justify-end text-xs"
                       style={{ fontFamily: "var(--font-sans)" }}
                     >
                       {a.type !== "article" && (
@@ -219,8 +222,7 @@ export default async function IssuePage({
                         </span>
                       )}
                     </div>
-                  </Link>
-                  {/* Outside the link: a button cannot nest inside an anchor. */}
+                  </div>
                   {stripeReady && a.hasPdf && a.accessLevel === "subscriber" && (
                     <div className="grid grid-cols-12 gap-6 pb-6">
                       <div className="col-span-11 col-start-2">

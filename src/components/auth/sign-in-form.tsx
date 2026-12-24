@@ -11,7 +11,7 @@ import { AuthError, AuthField, AuthSubmit } from "./fields";
 type Mode = "password" | "reset" | "link";
 
 const LINK_BUTTON =
-  "underline underline-offset-2 text-muted-foreground hover:text-foreground";
+  "tap-target underline underline-offset-2 text-muted-foreground hover:text-foreground";
 
 export function SignInForm({ next, error }: { next: string; error?: string }) {
   const [mode, setMode] = useState<Mode>("password");
@@ -71,7 +71,7 @@ export function SignInForm({ next, error }: { next: string; error?: string }) {
           New here, or haven&apos;t chosen a password yet?{" "}
           <button
             type="button"
-            className="underline underline-offset-2 text-foreground"
+            className="tap-target underline underline-offset-2 text-foreground"
             onClick={() => setMode("reset")}
           >
             Set up a password

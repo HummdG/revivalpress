@@ -25,7 +25,7 @@ export default function GlobalError({
     return (
       <section className="flex-1 flex items-center" role="status">
         <p
-          className="container-prose py-32 text-center text-base text-muted-foreground"
+          className="container-prose py-20 md:py-32 text-center text-base text-muted-foreground"
           style={{ fontFamily: "var(--font-serif)" }}
         >
           The site was just updated. Refreshing…
@@ -36,7 +36,7 @@ export default function GlobalError({
 
   return (
     <section className="flex-1 flex items-center">
-      <div className="container-prose py-32 text-center">
+      <div className="container-prose py-20 md:py-32 text-center">
         <h1
           className="heading-display text-4xl md:text-5xl"
           style={{ fontFamily: "var(--font-display)" }}

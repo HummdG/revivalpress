@@ -14,7 +14,7 @@ export default async function AuthorInfoPage() {
   return (
     <article className="border-b border-border">
       <section className="border-b border-border">
-        <div className="container-wide pt-20 pb-12 md:pt-28 grid gap-10 md:grid-cols-12 items-end">
+        <div className="container-wide pt-10 pb-12 md:pt-28 grid gap-10 md:grid-cols-12 md:items-center">
           <div className="md:col-span-7">
             <h1
               className="heading-display text-4xl md:text-5xl"

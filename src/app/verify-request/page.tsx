@@ -7,7 +7,7 @@ export const metadata = {
 export default function VerifyRequestPage() {
   return (
     <section className="flex-1 flex items-center">
-      <div className="container-prose py-24 text-center">
+      <div className="container-prose py-14 md:py-24 text-center">
         <h1
           className="heading-display text-4xl md:text-5xl"
           style={{ fontFamily: "var(--font-display)" }}
@@ -27,7 +27,7 @@ export default function VerifyRequestPage() {
         >
           <Link
             href="/"
-            className="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
+            className="tap-target text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
           >
             ← Back to home
           </Link>

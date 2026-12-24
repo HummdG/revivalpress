@@ -82,7 +82,7 @@ export default async function AccountPage({
 
   return (
     <section className="border-b border-border">
-      <div className="container-prose pt-20 pb-24 md:pt-28">
+      <div className="container-prose pt-10 pb-24 md:pt-28">
         <h1
           className="heading-display text-4xl md:text-5xl"
           style={{ fontFamily: "var(--font-display)" }}

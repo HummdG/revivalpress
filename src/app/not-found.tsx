@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <section className="flex-1 flex items-center">
-      <div className="container-prose py-32 text-center">
+      <div className="container-prose py-20 md:py-32 text-center">
         <h1
           className="heading-display text-4xl md:text-5xl"
           style={{ fontFamily: "var(--font-display)" }}

@@ -15,7 +15,7 @@ export default async function BooksPage() {
   return (
     <>
       <section className="border-b border-border">
-        <div className="container-wide pt-20 pb-12 md:pt-28 grid gap-10 md:grid-cols-12 md:items-center">
+        <div className="container-wide pt-10 pb-12 md:pt-28 grid gap-10 md:grid-cols-12 md:items-center">
           <div className="md:col-span-7">
             <h1
               className="heading-display text-4xl md:text-5xl"
@@ -63,7 +63,7 @@ export default async function BooksPage() {
                         className="aspect-[3/4] w-full max-w-[180px] rounded-sm bg-primary text-primary-foreground p-4 flex flex-col justify-between shadow-sm"
                       >
                         <span
-                          className="text-[0.65rem] uppercase tracking-[0.16em] opacity-80"
+                          className="text-xs uppercase tracking-[0.16em] opacity-80"
                           style={{ fontFamily: "var(--font-sans)" }}
                         >
                           Revival Press
