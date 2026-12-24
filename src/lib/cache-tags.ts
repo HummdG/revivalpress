@@ -18,6 +18,8 @@ export const tags = {
   featuredEditors: () => "featured-editors",
   prize: () => "prize",
   page: (key: string) => `page:${key}`,
+  /** The whole site-search corpus: every admin change bumps it. */
+  search: () => "search",
 } as const;
 
 /** Safety net for a missed invalidation; correctness comes from the tags. */

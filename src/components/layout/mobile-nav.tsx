@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Menu, X } from "lucide-react";
 import { AccountMenuItem } from "./account-button";
+import { SiteSearch } from "./site-search";
 
 type Item = { href: string; label: string };
 
@@ -81,6 +82,7 @@ export function MobileNav({ items }: { items: Item[] }) {
             className="md:hidden fixed inset-x-0 bottom-0 top-[72px] z-[35] overflow-y-auto overscroll-contain bg-background outline-none"
           >
             <div className="container-wide flex flex-col py-4">
+              <SiteSearch variant="menu" onNavigate={() => setOpen(false)} />
               {items.map((item) => (
                 <Link
                   key={item.href}

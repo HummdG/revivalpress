@@ -24,6 +24,15 @@ function bump(tag: string, mode: RevalidateMode) {
   else revalidateTag(tag, "max");
 }
 
+/**
+ * The site search reads one corpus built from every journal, issue, article,
+ * book, editor and prize winner, so a change to any of them rebuilds it. The
+ * same mode: a deleted or unpublished item must leave search results too.
+ */
+function bumpSearch(mode: RevalidateMode) {
+  bump(tags.search(), mode);
+}
+
 export function afterSiteChange(mode: RevalidateMode = "soft") {
   bump(tags.site(), mode);
   revalidatePath("/");
@@ -31,6 +40,7 @@ export function afterSiteChange(mode: RevalidateMode = "soft") {
 }
 
 export function afterJournalChange(slug: string, mode: RevalidateMode = "soft") {
+  bumpSearch(mode);
   bump(tags.journals(), mode);
   bump(tags.journal(slug), mode);
   revalidatePath("/journals");
@@ -44,6 +54,7 @@ export function afterIssueChange(
   issueId: string,
   mode: RevalidateMode = "soft",
 ) {
+  bumpSearch(mode);
   bump(tags.issues(journalSlug), mode);
   bump(tags.issue(issueId), mode);
   revalidatePath("/journals/[code]/[issueSlug]", "page");
@@ -56,6 +67,7 @@ export function afterArticleChange(
   issueId: string,
   mode: RevalidateMode = "soft",
 ) {
+  bumpSearch(mode);
   bump(tags.articles(issueId), mode);
   bump(tags.issue(issueId), mode);
   revalidatePath("/journals/[code]/[issueSlug]", "page");
@@ -68,6 +80,7 @@ export function afterArticleChange(
 }
 
 export function afterBookChange(slug: string, mode: RevalidateMode = "soft") {
+  bumpSearch(mode);
   bump(tags.books(), mode);
   bump(tags.book(slug), mode);
   revalidatePath("/books");
@@ -80,17 +93,20 @@ export function afterEditorChange(
   journalSlug: string,
   mode: RevalidateMode = "soft",
 ) {
+  bumpSearch(mode);
   bump(tags.editors(journalSlug), mode);
   revalidatePath("/journals/[code]", "page");
 }
 
 export function afterFeaturedEditorChange(mode: RevalidateMode = "soft") {
+  bumpSearch(mode);
   bump(tags.featuredEditors(), mode);
   revalidatePath("/books");
   revalidatePath("/");
 }
 
 export function afterPrizeChange(mode: RevalidateMode = "soft") {
+  bumpSearch(mode);
   bump(tags.prize(), mode);
   revalidatePath("/prize");
   revalidatePath("/");

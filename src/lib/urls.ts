@@ -27,12 +27,14 @@ export const articlePath = (
   articleSlug: string,
 ) => `${issuePath(code, issueSlug)}/${articleSlug}`;
 
+export const bookPath = (slug: string) => `/books/${slug}`;
+
 /**
  * Words that carry no meaning in an address. Dropped wherever they fall, so
  * "Islamic Law and the Protection Against Enforced Disappearances" becomes
  * islamic-law-protection-against-enforced-disappearances.
  */
-const FILLER = new Set([
+export const FILLER: ReadonlySet<string> = new Set([
   "a", "an", "the", "and", "or", "of", "in", "on", "for", "to", "at", "by",
   "with", "from", "into", "under", "as", "its", "is", "are", "be", "via",
   "vs", "s", "toward", "towards", "between", "within", "through",

@@ -18,6 +18,7 @@ import { isStripeConfigured } from "@/lib/stripe";
 import { PRICES, formatPrice } from "@/lib/purchases";
 import { MobileAbstract } from "@/components/mobile-disclosure";
 import { BuyButton } from "@/components/billing/buy-button";
+import { ArticleRow } from "@/components/article-row";
 
 export async function generateStaticParams() {
   try {
@@ -173,57 +174,20 @@ export default async function IssuePage({
             <ol className="mt-10 divide-y divide-border border-t border-border">
               {articles.map((a, i) => (
                 <li key={a.id}>
-                  {/* The title's link is stretched over the whole row, so the
-                      abstract's button can sit above it: a button cannot
-                      nest inside an anchor. */}
-                  <div className="relative grid grid-cols-12 gap-x-6 gap-y-1 py-6 -mx-4 px-4 rounded-lg transition-colors hover:bg-surface-muted md:gap-6">
-                    <span
-                      className="col-span-1 text-sm text-muted-foreground tabular-nums pt-1"
-                      style={{ fontFamily: "var(--font-sans)" }}
-                    >
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <div className="col-span-11 md:col-span-8">
-                      <p
-                        className="text-lg md:text-xl leading-snug"
-                        style={{ fontFamily: "var(--font-display)" }}
-                      >
-                        <Link
-                          href={articlePath(journal.code, iSlug, a.slug)}
-                          className="after:absolute after:inset-0 after:rounded-lg"
-                        >
-                          {italicizeArabic(a.title)}
-                        </Link>
-                      </p>
-                      <p
-                        className="mt-1 text-sm text-muted-foreground"
-                        style={{ fontFamily: "var(--font-sans)" }}
-                      >
-                        {a.authors.join(", ")}
-                      </p>
-                      {a.abstract && (
-                        <MobileAbstract>
-                          {italicizeArabic(a.abstract)}
-                        </MobileAbstract>
-                      )}
-                    </div>
-                    <div
-                      className="col-span-11 col-start-2 flex items-start gap-3 md:col-span-3 md:col-start-auto md:justify-end text-xs"
-                      style={{ fontFamily: "var(--font-sans)" }}
-                    >
-                      {a.type !== "article" && (
-                        <span className="rounded-full border border-border px-2 py-0.5 text-muted-foreground">
-                          {a.type === "book-review" ? "Book review" : "Editorial"}
-                        </span>
-                      )}
-                      {a.accessLevel === "subscriber" && (
-                        <span className="inline-flex items-center gap-1 text-muted-foreground">
-                          <Lock className="h-3 w-3" />
-                          Subscribers
-                        </span>
-                      )}
-                    </div>
-                  </div>
+                  <ArticleRow
+                    number={String(i + 1).padStart(2, "0")}
+                    href={articlePath(journal.code, iSlug, a.slug)}
+                    title={italicizeArabic(a.title)}
+                    authors={a.authors.join(", ")}
+                    type={a.type}
+                    accessLevel={a.accessLevel}
+                  >
+                    {a.abstract && (
+                      <MobileAbstract>
+                        {italicizeArabic(a.abstract)}
+                      </MobileAbstract>
+                    )}
+                  </ArticleRow>
                   {stripeReady && a.hasPdf && a.accessLevel === "subscriber" && (
                     <div className="grid grid-cols-12 gap-6 pb-6">
                       <div className="col-span-11 col-start-2">

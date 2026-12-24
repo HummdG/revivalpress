@@ -11,6 +11,7 @@ function footerColumns(featuredBook: { slug: string } | undefined): FooterColumn
         { href: "/journals", label: "All journals" },
         { href: "/journals/ltims", label: "LTIMS" },
         { href: "/journals/iilga", label: "IILGA" },
+        { href: "/search", label: "Search articles" },
       ],
     },
     {

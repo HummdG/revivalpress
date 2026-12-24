@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { AccountButton } from "./account-button";
+import { SiteSearch } from "./site-search";
 
 const nav = [
   { href: "/journals", label: "Journals" },
@@ -44,6 +45,7 @@ export function SiteHeader() {
           className="hidden md:flex items-center gap-3"
           style={{ fontFamily: "var(--font-sans)" }}
         >
+          <SiteSearch variant="header" />
           <AccountButton />
         </div>
 
