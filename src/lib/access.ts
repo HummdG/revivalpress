@@ -4,6 +4,7 @@ import { userHasAccessTo } from "./subscriptions";
 import { getJournal } from "./content";
 import { hasPurchased, hasArticleAccessByPurchase } from "./purchases";
 import { isStaffRole } from "./roles";
+import { indexerForJournal } from "./indexers";
 
 export type AccessInput = {
   journalSlug: string;
@@ -16,7 +17,7 @@ export type AccessInput = {
 export type AccessResult = {
   allowed: boolean;
   /** Why they got in — drives what the UI offers next. */
-  via: "open" | "staff" | "subscription" | "purchase" | "none";
+  via: "open" | "staff" | "indexer" | "subscription" | "purchase" | "none";
 };
 
 /**
@@ -41,14 +42,20 @@ async function subscriptionGrants(
 }
 
 /**
- * Full access decision for an article. Three routes in:
- * the article is open, the reader subscribes to the journal, or the reader has
- * bought either the article itself or the issue containing it.
+ * Full access decision for an article. Routes in: the article is open, the
+ * request comes from a whitelisted indexing service (see indexers.ts), the
+ * reader is staff, subscribes to the journal, or has bought either the article
+ * itself or the issue containing it.
  */
 export async function checkArticleAccess(
   input: AccessInput,
 ): Promise<AccessResult> {
   if (input.accessLevel === "open") return { allowed: true, via: "open" };
+
+  // Checked before the session: indexing crawlers never sign in.
+  if (await indexerForJournal(input.journalSlug)) {
+    return { allowed: true, via: "indexer" };
+  }
 
   const session = await auth();
   const userId = session?.user?.id;
@@ -89,6 +96,10 @@ export async function checkIssuePdfAccess(
   journalSlug: string,
   issueId: string,
 ): Promise<AccessResult> {
+  if (await indexerForJournal(journalSlug)) {
+    return { allowed: true, via: "indexer" };
+  }
+
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return { allowed: false, via: "none" };

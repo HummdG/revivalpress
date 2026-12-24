@@ -1,7 +1,11 @@
 <!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
 <!-- END:nextjs-agent-rules -->
 
 # Project rules
@@ -61,6 +65,12 @@ the old site's separate Editor Login and its duplicated page tree.
 Staff status is a **read** bypass only. Anything that writes still calls
 `requireAdmin()` — `requireStaff()` must never guard a mutation.
 
+Indexing services (Elsevier/Scopus) get the same read bypass by IP address,
+per journal, from `src/lib/indexers.ts`. The client IP is trusted only on
+Vercel, which overwrites `x-real-ip` / `x-forwarded-for`; anywhere else those
+headers are client-controlled, so the check fails closed. Never use an
+indexer match for anything but reading.
+
 ## Passwords
 
 Hashes live in the `password` table, **never** on `user`: Auth.js loads that
@@ -108,3 +118,11 @@ will misread a PDF that departs from it.
 
 Issue PDFs must stay in the **private** bucket. Anything in the public bucket
 is readable by anyone with the URL, no subscription required.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
