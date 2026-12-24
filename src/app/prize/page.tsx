@@ -7,6 +7,7 @@ export async function generateMetadata() {
   return {
     title: meta.name,
     description: meta.description[0],
+    alternates: { canonical: "/prize" },
   };
 }
 

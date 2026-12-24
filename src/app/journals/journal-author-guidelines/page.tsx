@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Detailed Guidelines for Journal Contributors",
   description:
     "Peer review, research ethics, submission, proofs and copyright for authors contributing to Revival Press journals.",
+  alternates: { canonical: "/journals/journal-author-guidelines" },
 };
 
 /** Only web addresses and site paths become links; anything else stays text. */

@@ -28,6 +28,7 @@ export async function generateMetadata({
   return {
     title: book.title,
     description: book.overview.slice(0, 160),
+    alternates: { canonical: `/books/${book.slug}` },
   };
 }
 

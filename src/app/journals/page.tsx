@@ -14,6 +14,7 @@ export const metadata = {
   title: "Journals",
   description:
     "Revival Press publishes two peer-reviewed journals on Islamic law and global affairs: LTIMS and IILGA.",
+  alternates: { canonical: "/journals" },
 };
 
 export default async function JournalsPage() {

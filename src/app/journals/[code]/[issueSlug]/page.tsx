@@ -49,6 +49,7 @@ export async function generateMetadata({
   return {
     title: `${journal.shortCode} ${issueLabel(issue)} (${issue.year})`,
     description: `Contents of ${journal.title}, ${issueLabel(issue)}, ${issue.year}.`,
+    alternates: { canonical: issuePath(journal.code, issue.slug) },
   };
 }
 

@@ -9,6 +9,10 @@ import {
 } from "@/lib/content";
 import { journalPath } from "@/lib/urls";
 
+export const metadata = {
+  alternates: { canonical: "/" },
+};
+
 export default async function HomePage() {
   const [
     site,

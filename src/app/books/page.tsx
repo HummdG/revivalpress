@@ -8,6 +8,7 @@ export const metadata = {
   title: "Books",
   description:
     "Books published by Revival Press on Islamic legal scholarship, constitutional questions, and contemporary legal reform.",
+  alternates: { canonical: "/books" },
 };
 
 export default async function BooksPage() {

@@ -16,6 +16,7 @@ import { PRICES, SUBSCRIPTION_PRICE, formatPrice } from "@/lib/purchases";
 import { AccessGate } from "@/components/journal/access-gate";
 import { requireJournal } from "@/lib/journal-route";
 import { issuePath, articlePath } from "@/lib/urls";
+import { scholarMeta } from "@/lib/scholar";
 
 export const dynamic = "force-dynamic";
 
@@ -35,10 +36,13 @@ export async function generateMetadata({
     journal && issue
       ? await findArticleBySlug(issue.id, articleSlug)
       : undefined;
-  if (!article) return {};
+  if (!journal || !issue || !article) return {};
+  const path = articlePath(journal.code, issue.slug, article.slug);
   return {
     title: article.title,
     description: article.abstract ?? `${article.authors.join(", ")}.`,
+    alternates: { canonical: path },
+    other: scholarMeta(journal, issue, article, `${path}/download`),
   };
 }
 

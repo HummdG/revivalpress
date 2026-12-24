@@ -6,6 +6,7 @@ export const metadata = {
   title: "Author Information",
   description:
     "How to prepare and submit a manuscript to Revival Press: preparing your manuscript, peer review, exclusive submission, and response times.",
+  alternates: { canonical: "/author-info" },
 };
 
 export default async function AuthorInfoPage() {
