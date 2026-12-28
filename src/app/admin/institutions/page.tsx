@@ -1,8 +1,11 @@
 import { listInstitutions } from "@/lib/admin/queries";
 import {
+  addInstitutionAdministrator,
   addInstitutionDomain,
   endInstitutionTrial,
+  removeInstitutionAdministrator,
   removeInstitutionDomain,
+  sendInstitutionInstructions,
   setInstitutionPaidAccess,
 } from "@/lib/admin/actions/institutions";
 import {
@@ -16,8 +19,11 @@ import {
 import {
   formatDay,
   institutionState,
+  paymentSetUp,
   type InstitutionState,
 } from "@/lib/trials";
+import { formatWholePrice } from "@/lib/purchases";
+import type { Institution } from "@/lib/db/schema";
 
 export const metadata = { title: "Institutions" };
 
@@ -27,6 +33,7 @@ const STATE: Record<
 > = {
   paid: { label: "Paid", tone: "good" },
   trial: { label: "Free trial", tone: "good" },
+  overdue: { label: "Payment failed", tone: "warn" },
   starting: { label: "Not started", tone: "warn" },
   ended: { label: "Ended", tone: "neutral" },
 };
@@ -37,6 +44,17 @@ const TIER_OPTIONS = [
   { value: "iilga", label: "IILGA" },
 ];
 
+/** What the card subscription will do next, in a few words. */
+function cardPayment(i: Institution): string {
+  if (!paymentSetUp(i)) return "Not set up";
+  const price = `${formatWholePrice(i.pricePence)} a year`;
+  const date = i.currentPeriodEnd ? formatDay(i.currentPeriodEnd) : "";
+  if (i.status === "past_due") return `${price}, payment failed`;
+  return i.cancelAtPeriodEnd
+    ? `${price}, cancelled, ends ${date}`
+    : `${price}, next on ${date}`;
+}
+
 const SMALL_BUTTON =
   "rounded-md border border-border px-2.5 py-1 text-xs transition-colors hover:bg-surface-muted";
 
@@ -46,7 +64,7 @@ export default async function AdminInstitutionsPage() {
     <>
       <PageHeader
         title="Institutions"
-        description="Universities and libraries whose people read by signing in with a work email. During a trial they can read but not download. To extend a trial, change its end date in Stripe."
+        description="Universities and libraries whose people read by signing in with a work email. During a trial they can read but not download. Paying by card opens downloads by itself. To extend a trial, change its end date in Stripe."
       />
       {institutions.length === 0 && (
         <Card>
@@ -92,7 +110,7 @@ export default async function AdminInstitutionsPage() {
                 )}
               </div>
 
-              <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+              <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-5">
                 <Detail term="Contact">
                   {i.contactName}, {i.contactRole}
                   <br />
@@ -112,7 +130,8 @@ export default async function AdminInstitutionsPage() {
                 <Detail term="Trial ends">
                   {i.trialEndsAt ? formatDay(i.trialEndsAt) : "—"}
                 </Detail>
-                <Detail term="Paid until">
+                <Detail term="Card payment">{cardPayment(i)}</Detail>
+                <Detail term="Paid until (invoice)">
                   {i.paidUntil ? formatDay(i.paidUntil) : "—"}
                 </Detail>
                 <Detail term="Readers">
@@ -153,11 +172,59 @@ export default async function AdminInstitutionsPage() {
                     <SubmitButton>Add</SubmitButton>
                   </form>
                 </div>
+                <div>
+                  <h3 className="text-sm font-medium">Administrators</h3>
+                  <ul className="mt-3 space-y-2">
+                    {i.admins.map((email) => (
+                      <li key={email} className="flex items-center gap-3 text-sm">
+                        <span className="break-all">{email}</span>
+                        <form
+                          action={removeInstitutionAdministrator.bind(null, i.id, email)}
+                        >
+                          <button
+                            type="submit"
+                            className={SMALL_BUTTON}
+                            aria-label={`Remove ${email}`}
+                          >
+                            Remove
+                          </button>
+                        </form>
+                      </li>
+                    ))}
+                  </ul>
+                  <form
+                    action={addInstitutionAdministrator.bind(null, i.id)}
+                    className="mt-4 flex flex-wrap items-end gap-3"
+                  >
+                    <Field
+                      label="Add an administrator"
+                      name="email"
+                      type="email"
+                      placeholder={`name@${i.domains[0] ?? "soas.ac.uk"}`}
+                      required
+                    />
+                    <SubmitButton>Add</SubmitButton>
+                  </form>
+                  {state !== "starting" && (
+                    <form
+                      action={sendInstitutionInstructions.bind(null, i.id)}
+                      className="mt-4"
+                    >
+                      <SubmitButton>Email them the instructions</SubmitButton>
+                    </form>
+                  )}
+                </div>
                 <form
                   action={setInstitutionPaidAccess.bind(null, i.id)}
                   className="space-y-4"
                 >
-                  <h3 className="text-sm font-medium">Paid access</h3>
+                  <h3 className="text-sm font-medium">Paid by invoice</h3>
+                  {paymentSetUp(i) && (
+                    <p className="text-sm text-amber-800">
+                      They pay by card, so leave the date empty unless they have
+                      also paid an invoice.
+                    </p>
+                  )}
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field
                       label="Paid until"

@@ -152,12 +152,15 @@ stripe listen --forward-to http://localhost:3000/api/stripe/webhook
 
 - **Readers** get 7 days free per journal, once. Checkout takes a card and
   Stripe charges it when the trial ends.
-- **Institutions** sign up at `/institutions` and get 3 months free with no
-  card. Everyone with a confirmed address at the institution's domain can read.
-  Afterwards they contact us; record what was agreed at `/admin/institutions`.
+- **Institutions** sign up at `/institutions` with a card and get 3 months
+  free, then pay `INSTITUTION_PRICE_PENCE` a year. Everyone with a confirmed
+  address at the institution's domain can read. Whoever signs up manages it at
+  `/institutions/dashboard`. For one that pays by invoice instead, record the
+  date at `/admin/institutions`.
 
 Anyone on a trial reads on the site and cannot download. The Stripe key needs
-write access to Customers, Products and Subscriptions as well as Checkout.
+write access to Customers, Subscriptions and the customer portal as well as
+Checkout, and read access to payment methods.
 
 `/api/cron/trial-emails` sends the reminders. Vercel runs it daily (see
 `vercel.json`) and needs `CRON_SECRET` set. To run it by hand:

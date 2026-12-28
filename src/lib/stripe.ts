@@ -55,3 +55,7 @@ export async function ensureStripeCustomer(user: {
 
   return customer.id;
 }
+
+/** The thing asked about no longer exists in Stripe. */
+export const isStripeMissing = (err: unknown) =>
+  err instanceof Stripe.errors.StripeError && err.code === "resource_missing";

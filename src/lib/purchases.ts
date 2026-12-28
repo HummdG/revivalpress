@@ -28,6 +28,11 @@ export const SUBSCRIPTION_PRICE = Number(
   process.env.SUBSCRIPTION_PRICE_PENCE ?? 15000,
 );
 
+/** Yearly, for both journals and everyone at one institution. */
+export const INSTITUTION_PRICE = Number(
+  process.env.INSTITUTION_PRICE_PENCE ?? 300000,
+);
+
 export const CURRENCY = (process.env.PURCHASE_CURRENCY ?? "gbp").toLowerCase();
 
 export function priceFor(itemType: PurchaseItemType): number {
@@ -45,6 +50,11 @@ export function formatPrice(pence: number, currency = CURRENCY): string {
     style: "currency",
     currency: currency.toUpperCase(),
   }).format(pence / 100);
+}
+
+/** "£3,000" rather than "£3,000.00", for prices in whole pounds. */
+export function formatWholePrice(pence: number): string {
+  return formatPrice(pence).replace(/\.00$/, "");
 }
 
 /** Has this user bought this exact item? */

@@ -1,9 +1,6 @@
 import Link from "next/link";
-import {
-  INSTITUTIONS_CONTACT_EMAIL,
-  findInstitutionsForEmail,
-  getUserEmail,
-} from "@/lib/institutions";
+import { DASHBOARD, getManagedInstitution } from "@/lib/institution-admins";
+import { findInstitutionsForEmail, getUserEmail } from "@/lib/institutions";
 import { formatDay, institutionState } from "@/lib/trials";
 import { WorkEmailForm } from "./work-email-form";
 
@@ -19,17 +16,18 @@ export async function InstitutionPanel({ userId }: { userId: string }) {
   const { email, confirmed } = await getUserEmail(userId);
   const matches = email ? await findInstitutionsForEmail(email) : [];
   // The one that gives them the most, if several cover the address.
-  const rank = { paid: 0, trial: 1, starting: 2, ended: 3 };
+  const rank = { paid: 0, trial: 1, overdue: 2, starting: 3, ended: 4 };
   const [best] = matches
     .map((i) => ({ i, state: institutionState(i) }))
     .sort((a, b) => rank[a.state] - rank[b.state]);
   if (!email || !best) return null;
   const { i, state } = best;
-  const isContact = confirmed && i.contactUserId === userId;
+  const manages =
+    confirmed && (await getManagedInstitution())?.institution.id === i.id;
 
   // An unconfirmed account has not shown it belongs to anyone there.
   if (!confirmed) {
-    if (state !== "paid" && state !== "trial") return null;
+    if (state === "starting" || state === "ended") return null;
     return (
       <Panel title={`Read through ${i.name}`}>
         <p>
@@ -49,7 +47,7 @@ export async function InstitutionPanel({ userId }: { userId: string }) {
         <p>
           {i.stripeSubscriptionId ? (
             "The free trial is starting. This usually takes a few seconds."
-          ) : isContact ? (
+          ) : manages ? (
             <Link
               href="/institutions/start"
               className="text-foreground underline underline-offset-2"
@@ -68,34 +66,35 @@ export async function InstitutionPanel({ userId }: { userId: string }) {
           paid subscription.
         </p>
       )}
-      {state === "paid" && i.paidUntil && (
+      {state === "paid" && (
+        <p>You can read and download through your institution.</p>
+      )}
+      {state === "overdue" && (
         <p>
-          You can read and download through your institution until{" "}
-          {formatDay(i.paidUntil)}.
+          You can read every article on the site through your institution. PDF
+          downloads are paused.
         </p>
       )}
       {state === "ended" && (
         <p>
-          Your institution&apos;s access has ended. The price depends on the
-          institution, so contact us to agree one.
+          Your institution&apos;s access has ended.
+          {!manages && " Ask its administrator to subscribe."}
         </p>
       )}
-      {isContact && (state === "trial" || state === "paid") && (
-        <p className="mt-3">
-          Colleagues and students get in by signing in with their @{i.domain}{" "}
-          email address. You don&apos;t need to add them.
-        </p>
-      )}
-      {(state === "ended" || (isContact && state === "trial")) && (
-        <a
-          href={`mailto:${INSTITUTIONS_CONTACT_EMAIL}?subject=${encodeURIComponent(
-            `Revival Press subscription for ${i.name}`,
-          )}`}
-          className="mt-6 inline-flex h-11 items-center rounded-full border border-border-strong px-5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
-          style={{ fontFamily: "var(--font-sans)" }}
-        >
-          Contact us for a price
-        </a>
+      {manages && state !== "starting" && (
+        <>
+          <p className="mt-3">
+            You&apos;re an administrator. Your dashboard has payment, the
+            instructions, and a message to send to staff and students.
+          </p>
+          <Link
+            href={DASHBOARD}
+            className="mt-6 inline-flex h-11 items-center rounded-full border border-border-strong px-5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
+            style={{ fontFamily: "var(--font-sans)" }}
+          >
+            Open your dashboard
+          </Link>
+        </>
       )}
     </Panel>
   );

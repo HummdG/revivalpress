@@ -3,7 +3,11 @@ import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { emailHtml, emailText, type EmailContent } from "./layout";
 
-async function sendEmail(to: string, email: EmailContent, idempotencyKey: string) {
+export async function sendEmail(
+  to: string | string[],
+  email: EmailContent,
+  idempotencyKey: string,
+) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -14,6 +18,7 @@ async function sendEmail(to: string, email: EmailContent, idempotencyKey: string
     body: JSON.stringify({
       from: process.env.RESEND_FROM ?? "noreply@revivalpress.co.uk",
       to,
+      ...(email.replyTo ? { reply_to: email.replyTo } : {}),
       subject: email.subject,
       html: emailHtml(email),
       text: emailText(email),
@@ -46,7 +51,7 @@ export async function claimTrialEmail(
 export async function sendTrialEmailOnce(
   subscriptionId: string,
   kind: string,
-  to: string,
+  to: string | string[],
   email: EmailContent,
 ): Promise<boolean> {
   if (!(await claimTrialEmail(subscriptionId, kind))) return false;

@@ -64,6 +64,13 @@
       "when": 1798106240812,
       "tag": "0008_institutions",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798463261462,
+      "tag": "0009_institution_payment",
+      "breakpoints": true
     }
   ]
 }

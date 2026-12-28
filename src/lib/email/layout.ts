@@ -27,6 +27,10 @@ export type EmailContent = {
   heading: string;
   /** Plain text, one entry per paragraph. */
   body: string[];
+  /** A numbered list between the paragraphs and the button. */
+  steps?: { title: string; body: string }[];
+  /** Our sending address takes no replies, so say where they should go. */
+  replyTo?: string;
   button: { label: string; href: string };
   /** Small print under the button. */
   note?: string;
@@ -43,6 +47,14 @@ export function emailHtml(email: EmailContent): string {
         `<p style="margin:0 0 ${i === email.body.length - 1 ? 28 : 16}px;font-family:${SERIF};font-size:17px;line-height:1.6;color:#4a4338;">${escapeHtml(text)}</p>`,
     )
     .join("\n");
+  const steps = email.steps
+    ? `<ol style="margin:0 0 28px;padding-left:24px;font-family:${SERIF};font-size:17px;line-height:1.6;color:#4a4338;">${email.steps
+        .map(
+          (s) =>
+            `<li style="margin:0 0 12px;"><strong style="color:#1a1814;">${escapeHtml(s.title)}.</strong> ${escapeHtml(s.body)}</li>`,
+        )
+        .join("")}</ol>\n`
+    : "";
   const note = email.note
     ? `<p style="margin:28px 0 0;font-family:${SANS};font-size:13px;line-height:1.6;color:#6b6357;">${escapeHtml(email.note)}</p>\n`
     : "";
@@ -70,7 +82,7 @@ export function emailHtml(email: EmailContent): string {
 <p style="margin:0 0 14px;font-family:${SANS};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#6b6357;">${escapeHtml(email.eyebrow)}</p>
 <h1 style="margin:0 0 18px;font-family:${SERIF};font-size:30px;line-height:1.2;font-weight:normal;color:#1a1814;">${escapeHtml(email.heading)}</h1>
 ${paragraphs}
-<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+${steps}<table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td bgcolor="#1a1814" style="background:#1a1814;border-radius:24px;">
 <a href="${href}" style="display:inline-block;padding:14px 30px;font-family:${SANS};font-size:15px;font-weight:600;color:#faf7f2;text-decoration:none;">${escapeHtml(email.button.label)}</a>
 </td></tr></table>
@@ -92,6 +104,7 @@ export function emailText(email: EmailContent): string {
   return [
     email.heading,
     ...email.body.map((p) => p.replace("the button below", "this link")),
+    ...(email.steps ?? []).map((s, i) => `${i + 1}. ${s.title}. ${s.body}`),
     email.button.href,
     ...(email.note ? [email.note] : []),
     email.footer,

@@ -5,18 +5,25 @@ import { getJournals } from "@/lib/content";
 import { db, schema } from "@/lib/db/client";
 import { sendTrialEmailOnce } from "@/lib/email/send";
 import {
+  institutionPaymentEmail,
   institutionReminderEmail,
   readerReminderEmail,
 } from "@/lib/email/trials";
-import { sendInstitutionStartEmails } from "@/lib/institution-trial";
-import { INSTITUTIONS_CONTACT_EMAIL } from "@/lib/institutions";
+import {
+  institutionRecipients,
+  sendInstitutionStartEmails,
+} from "@/lib/institution-trial";
 import { SUBSCRIPTION_PRICE, formatPrice } from "@/lib/purchases";
-import { institutionReminderDue, readerReminderDue } from "@/lib/trials";
+import {
+  institutionPaymentNoticeDue,
+  institutionReminderDue,
+  readerReminderDue,
+} from "@/lib/trials";
 
 /**
- * Daily trial reminders, run by Vercel (see vercel.json). Stripe's own notice
- * comes only three days before a trial ends, too late for an institution that
- * has to agree a price.
+ * Daily reminders, run by Vercel (see vercel.json). Stripe's own notice comes
+ * only three days before a trial ends, too late for an institution that has to
+ * get a payment approved.
  *
  * Safe to run at any time and any number of times: each email is recorded.
  */
@@ -37,7 +44,7 @@ export async function GET(request: Request) {
     db
       .select()
       .from(schema.institutions)
-      .where(inArray(schema.institutions.status, ["trialing", "canceled"])),
+      .where(inArray(schema.institutions.status, ["trialing", "active", "past_due", "canceled"])),
     db
       .select({
         subscription: schema.subscriptions,
@@ -68,12 +75,23 @@ export async function GET(request: Request) {
     await attempt(() => sendInstitutionStartEmails(i));
     const kind = institutionReminderDue(i);
     if (kind) {
-      await attempt(() =>
+      await attempt(async () =>
         sendTrialEmailOnce(
           subscriptionId,
           kind,
-          i.contactEmail,
-          institutionReminderEmail(i, kind, INSTITUTIONS_CONTACT_EMAIL),
+          await institutionRecipients(i),
+          institutionReminderEmail(i, kind),
+        ),
+      );
+    }
+    const payment = institutionPaymentNoticeDue(i);
+    if (payment) {
+      await attempt(async () =>
+        sendTrialEmailOnce(
+          subscriptionId,
+          payment.key,
+          await institutionRecipients(i),
+          institutionPaymentEmail(i, payment.kind),
         ),
       );
     }

@@ -6,10 +6,15 @@ import { requireAdmin } from "@/lib/dal";
 import { db, schema } from "@/lib/db/client";
 import type { SubscriptionTier } from "@/lib/db/schema";
 import { str } from "@/lib/admin/form";
-import { claimTrialEmail } from "@/lib/email/send";
+import { claimTrialEmail, sendEmail } from "@/lib/email/send";
+import { institutionGuideEmail } from "@/lib/email/trials";
 import { isInstitutionDomain } from "@/lib/email-domains";
-import { isStripeMissing } from "@/lib/institution-trial";
-import { stripe } from "@/lib/stripe";
+import {
+  addInstitutionAdmin,
+  getInstitutionDomains,
+} from "@/lib/institution-admins";
+import { institutionRecipients } from "@/lib/institution-trial";
+import { isStripeMissing, stripe } from "@/lib/stripe";
 
 const PATH = "/admin/institutions";
 const TIERS: SubscriptionTier[] = ["all", "ltims", "iilga"];
@@ -70,6 +75,45 @@ export async function setInstitutionPaidAccess(id: string, formData: FormData) {
       updatedBy: session.email,
     })
     .where(eq(schema.institutions.id, id));
+  revalidatePath(PATH);
+}
+
+/** Emails the instructions to every administrator, as often as needed. */
+export async function sendInstitutionInstructions(id: string) {
+  await requireAdmin();
+  const institution = await getInstitution(id);
+  await sendEmail(
+    await institutionRecipients(institution),
+    institutionGuideEmail(institution, await getInstitutionDomains(id)),
+    // The same within a minute, so a double click sends one email.
+    `institution-guide-${id}-${Math.floor(Date.now() / 60_000)}`,
+  );
+  revalidatePath(PATH);
+}
+
+/** For when an institution's only administrator has left. */
+export async function addInstitutionAdministrator(id: string, formData: FormData) {
+  const session = await requireAdmin();
+  await getInstitution(id);
+  const problem = await addInstitutionAdmin(
+    id,
+    str(formData.get("email")) ?? "",
+    session.email,
+  );
+  if (problem) throw new Error(problem);
+  revalidatePath(PATH);
+}
+
+export async function removeInstitutionAdministrator(id: string, email: string) {
+  await requireAdmin();
+  await db
+    .delete(schema.institutionAdmins)
+    .where(
+      and(
+        eq(schema.institutionAdmins.institutionId, id),
+        eq(schema.institutionAdmins.email, email),
+      ),
+    );
   revalidatePath(PATH);
 }
 

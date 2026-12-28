@@ -190,7 +190,21 @@ export const institutions = pgTable("institution", {
   stripeSubscriptionId: text("stripeSubscriptionId").unique(),
   status: text("status").$type<InstitutionStatus>().notNull().default("pending"),
   trialEndsAt: timestamp("trialEndsAt", { mode: "date", withTimezone: true }),
-  /** Recorded by an admin once a price is agreed. Turns on downloads. */
+  /**
+   * What the Stripe subscription costs a year. 0 for the first trials, which
+   * took no card, so "above 0" means payment is set up.
+   */
+  pricePence: integer("pricePence").notNull().default(0),
+  currentPeriodStart: timestamp("currentPeriodStart", {
+    mode: "date",
+    withTimezone: true,
+  }),
+  currentPeriodEnd: timestamp("currentPeriodEnd", {
+    mode: "date",
+    withTimezone: true,
+  }),
+  cancelAtPeriodEnd: boolean("cancelAtPeriodEnd").notNull().default(false),
+  /** Set by an admin for institutions that pay by invoice instead of card. */
   paidUntil: timestamp("paidUntil", { mode: "date", withTimezone: true }),
   createdAt: timestamp("createdAt", { mode: "date", withTimezone: true })
     .notNull()
@@ -211,6 +225,29 @@ export const institutionDomains = pgTable(
       .references(() => institutions.id, { onDelete: "cascade" }),
   },
   (d) => [index("institution_domain_institution_idx").on(d.institutionId)],
+);
+
+/**
+ * Who may open an institution's dashboard. Held by email address, so someone
+ * can be added before they have an account; it only counts once they have
+ * confirmed that address (src/lib/institution-admins.ts).
+ */
+export const institutionAdmins = pgTable(
+  "institution_admin",
+  {
+    institutionId: uuid("institutionId")
+      .notNull()
+      .references(() => institutions.id, { onDelete: "cascade" }),
+    email: text("email").notNull(), // lowercase
+    addedBy: text("addedBy"),
+    createdAt: timestamp("createdAt", { mode: "date", withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (a) => [
+    primaryKey({ columns: [a.institutionId, a.email] }),
+    index("institution_admin_email_idx").on(a.email),
+  ],
 );
 
 /** Which trial emails have gone out, so none is ever sent twice. */

@@ -77,7 +77,7 @@ async function journalEntitlements(
     ),
     ...institutions.filter(covers).flatMap((i) => {
       const state = institutionState(i);
-      return state === "paid" || state === "trial"
+      return state === "paid" || state === "trial" || state === "overdue"
         ? [{ via: "institution" as const, canDownload: state === "paid" }]
         : [];
     }),

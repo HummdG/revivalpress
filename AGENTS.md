@@ -87,8 +87,20 @@ An institution's readers get in by the domain of their email address
 imported with a password and have never proved they own their inbox. The domain
 always comes from a confirmed address or an admin, never from a form.
 
-Trials are zero-price Stripe subscriptions with `metadata.kind = "institution"`.
-They start and end through the webhook. `paidUntil` is set by an admin.
+Each has a yearly Stripe subscription with `metadata.kind = "institution"`.
+Checkout takes a card, the first 3 months are free, then Stripe charges
+`INSTITUTION_PRICE_PENCE`. It starts, renews and ends through the webhook
+(`syncInstitution()`), which also makes sure there is never more than one. The
+first institutions began on a zero-price subscription without a card
+(`pricePence = 0`): they were promised no charge, so never move them to a paid
+one yourself. `paidUntil` is set by an admin, for those who pay by invoice.
+
+Institution administrators (`institution_admin`) are not a role. They manage
+one institution at `/institutions/dashboard` and get nothing in `/admin`. The
+page and each of its actions start with `openDashboard()` or
+`requireInstitutionAdmin()`, which want an emailed link used in the last 12
+hours. The instructions they are given live only in
+`src/lib/institution-guide.ts`.
 
 ## Passwords
 

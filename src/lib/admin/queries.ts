@@ -301,7 +301,7 @@ export async function listUsers() {
 
 /** Newest first, each with its domains and how many confirmed readers it has. */
 export async function listInstitutions() {
-  const [institutions, domains, readers] = await Promise.all([
+  const [institutions, domains, readers, admins] = await Promise.all([
     db
       .select()
       .from(schema.institutions)
@@ -314,6 +314,10 @@ export async function listInstitutions() {
       .select({ email: schema.users.email })
       .from(schema.users)
       .where(isNotNull(schema.users.emailVerified)),
+    db
+      .select()
+      .from(schema.institutionAdmins)
+      .orderBy(asc(schema.institutionAdmins.createdAt), asc(schema.institutionAdmins.email)),
   ]);
   const covering = readers.map((r) => coveringDomains(r.email ?? ""));
   return institutions.map((i) => {
@@ -323,6 +327,7 @@ export async function listInstitutions() {
     return {
       ...i,
       domains: own,
+      admins: admins.filter((a) => a.institutionId === i.id).map((a) => a.email),
       members: covering.filter((c) => c.some((d) => own.includes(d))).length,
     };
   });

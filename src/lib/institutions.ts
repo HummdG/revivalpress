@@ -1,10 +1,10 @@
 import "server-only";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, isNotNull } from "drizzle-orm";
 import { db, schema } from "./db/client";
 import type { Institution } from "./db/schema";
 import { coveringDomains } from "./email-domains";
 
-/** Where institutions are sent to agree a price, and where we hear of new ones. */
+/** Where institutions' replies and questions go, and where we hear of new ones. */
 export const INSTITUTIONS_CONTACT_EMAIL =
   process.env.INSTITUTIONS_CONTACT_EMAIL || "a.a.ghouri@outlook.com";
 
@@ -43,6 +43,17 @@ export async function getInstitutionsForUser(
 ): Promise<InstitutionMatch[]> {
   const { email, confirmed } = await getUserEmail(userId);
   return email && confirmed ? findInstitutionsForEmail(email) : [];
+}
+
+/** How many people with a confirmed address at these domains have signed in. */
+export async function countReaders(domains: string[]): Promise<number> {
+  const rows = await db
+    .select({ email: schema.users.email })
+    .from(schema.users)
+    .where(isNotNull(schema.users.emailVerified));
+  return rows.filter((r) =>
+    coveringDomains(r.email ?? "").some((d) => domains.includes(d)),
+  ).length;
 }
 
 export async function getUserEmail(userId: string) {
