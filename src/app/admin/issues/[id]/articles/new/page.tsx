@@ -44,6 +44,12 @@ export default async function NewArticlePage({
             required
             hint="Comma-separated."
           />
+          <TextArea
+            label="Institutions"
+            name="affiliations"
+            rows={3}
+            hint="One line per author, in the same order as the names, e.g. University of Sharjah, United Arab Emirates. Leave a line empty if an author has none."
+          />
           <TextArea label="Abstract" name="abstract" rows={6} />
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Pages" name="pages" placeholder="38–61" />

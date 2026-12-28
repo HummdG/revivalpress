@@ -54,6 +54,13 @@ export default async function EditArticlePage({
               hint="Comma-separated."
             />
             <TextArea
+              label="Institutions"
+              name="affiliations"
+              rows={Math.max(2, article.authors.length)}
+              defaultValue={article.affiliations.join("\n")}
+              hint="One line per author, in the same order as the names, e.g. University of Sharjah, United Arab Emirates. Leave a line empty if an author has none."
+            />
+            <TextArea
               label="Abstract"
               name="abstract"
               rows={8}

@@ -15,6 +15,7 @@ import { isStripeConfigured } from "@/lib/stripe";
 import { PRICES, SUBSCRIPTION_PRICE, formatPrice } from "@/lib/purchases";
 import { canTryJournal, getTriedTiers } from "@/lib/subscriptions";
 import { AccessGate } from "@/components/journal/access-gate";
+import { ArticleAuthors } from "@/components/journal/article-authors";
 import { requireJournal } from "@/lib/journal-route";
 import { issuePath, articlePath } from "@/lib/urls";
 import { scholarMeta } from "@/lib/scholar";
@@ -111,14 +112,12 @@ export default async function ArticlePage({
           >
             {article.title}
           </h1>
+          <ArticleAuthors
+            authors={article.authors}
+            affiliations={article.affiliations}
+          />
           <p
-            className="mt-5 text-base italic text-muted-foreground"
-            style={{ fontFamily: "var(--font-serif)" }}
-          >
-            {article.authors.join(", ")}
-          </p>
-          <p
-            className="mt-2 text-xs text-muted-foreground"
+            className="mt-4 text-xs text-muted-foreground"
             style={{ fontFamily: "var(--font-sans)" }}
           >
             {issue.year} · {journal.title} · {issueLabel(issue)}

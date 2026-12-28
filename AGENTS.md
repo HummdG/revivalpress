@@ -46,6 +46,10 @@ and editor order within a role all came from array position originally. A
 `SELECT` without `ORDER BY` looks fine in development and goes wrong in
 production after the first `UPDATE`.
 
+`article.affiliations` (each author's institution and country) is matched to
+`article.authors` by position. Keep blank entries: dropping one gives every
+later author the wrong institution.
+
 ## Two read paths
 
 - Public pages read `src/lib/content.ts` — cached, tagged.

@@ -284,6 +284,7 @@ function toArticle(a: typeof schema.articles.$inferSelect): Article {
     issueId: a.issueId,
     title: a.title,
     authors: a.authors,
+    affiliations: a.affiliations,
     abstract: undef(a.abstract),
     pages: undef(a.pages),
     doi: undef(a.doi),
@@ -303,7 +304,7 @@ export const getArticlesForIssue = (issueId: string): Promise<Article[]> =>
         .orderBy(asc(schema.articles.position));
       return rows.map(toArticle);
     },
-    ["articles", issueId],
+    ["articles", "v2", issueId],
     { tags: [tags.articles(issueId)], revalidate: CONTENT_REVALIDATE_SECONDS },
   )();
 
@@ -325,7 +326,7 @@ export const findArticleBySlug = (
         .limit(1);
       return row ? toArticle(row) : undefined;
     },
-    ["article", issueId, slug],
+    ["article", "v2", issueId, slug],
     { tags: [tags.articles(issueId)], revalidate: CONTENT_REVALIDATE_SECONDS },
   )();
 

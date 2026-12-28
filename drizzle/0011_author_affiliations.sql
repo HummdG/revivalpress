@@ -1,0 +1,1 @@
+ALTER TABLE "article" ADD COLUMN "affiliations" jsonb DEFAULT '[]'::jsonb NOT NULL;

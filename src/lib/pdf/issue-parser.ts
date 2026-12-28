@@ -1,5 +1,6 @@
 import { getDocumentProxy } from "unpdf";
 import type { ArticleType } from "@/lib/db/schema";
+import { authorNotes, namesCountry, proposeAffiliation } from "./affiliations";
 
 /**
  * Reads a complete journal issue PDF and works out where each article starts
@@ -17,6 +18,8 @@ export type ParsedArticle = {
   type: ArticleType;
   title: string;
   authors: string[];
+  /** Institution and country per author, in order; "" where unclear. */
+  affiliations: string[];
   abstract: string;
   /** Printed page numbers, e.g. "16-31". */
   pages: string;
@@ -270,10 +273,12 @@ const sameAuthors = (a: string[], b: string[]) =>
 export async function parseIssuePdf(data: Uint8Array): Promise<ParsedIssue> {
   const doc = await getDocumentProxy(data);
   const pages: Line[][] = [];
+  const notesOn = new Map<number, string[]>();
   for (let n = 1; n <= doc.numPages; n++) {
     const page = await doc.getPage(n);
     const { items } = await page.getTextContent();
     pages.push(toLines(items as Item[]));
+    if (readOpening(pages, n - 1)) notesOn.set(n, authorNotes(items as Item[]));
     page.cleanup();
   }
   const pageCount = doc.numPages;
@@ -380,6 +385,15 @@ export async function parseIssuePdf(data: Uint8Array): Promise<ParsedIssue> {
     const to = printedAt.get(endPage) ?? d.printedEnd;
     if (!d.title) notes.push("No title found.");
     if (!d.authors.length) notes.push("No authors found.");
+    const people = notesOn.get(d.page) ?? [];
+    // Matched by order, so only when there is one note for each author.
+    const affiliations =
+      people.length === d.authors.length ? people.map(proposeAffiliation) : [];
+    if (d.authors.length && (!affiliations.length || !affiliations.every(namesCountry))) {
+      notes.push(
+        "An author's institution or country is missing. Check the notes at the foot of the first page.",
+      );
+    }
     if (d.type === "article" && !d.abstract) {
       notes.push("No abstract found. Add one if the article has it.");
     }
@@ -387,6 +401,7 @@ export async function parseIssuePdf(data: Uint8Array): Promise<ParsedIssue> {
       type: d.type,
       title: d.title,
       authors: d.authors,
+      affiliations,
       abstract: d.abstract,
       pages: from && to ? `${from}-${to}` : "",
       startPage: d.page,

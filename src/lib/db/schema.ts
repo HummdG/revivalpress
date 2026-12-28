@@ -494,6 +494,9 @@ export const articles = pgTable(
     previousSlugs: jsonb("previousSlugs").$type<string[]>().notNull().default([]),
     title: text("title").notNull(),
     authors: jsonb("authors").$type<string[]>().notNull().default([]),
+    // Institution and country of each author, in the order of `authors`. ""
+    // where the article gives none; may be shorter than `authors`.
+    affiliations: jsonb("affiliations").$type<string[]>().notNull().default([]),
     abstract: text("abstract"),
     pages: text("pages"),
     doi: text("doi"),

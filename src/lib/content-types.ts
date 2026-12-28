@@ -62,6 +62,8 @@ export type Article = {
   issueId: string;
   title: string;
   authors: string[];
+  /** "University, Country" per author, same order; "" when not given. */
+  affiliations: string[];
   abstract?: string;
   pages?: string;
   doi?: string;

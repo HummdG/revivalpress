@@ -25,6 +25,8 @@ type DraftArticle = {
   type: ArticleType;
   title: string;
   authors: string;
+  /** One line per author, in the same order. */
+  affiliations: string;
   abstract: string;
   pages: string;
   accessLevel: AccessLevel;
@@ -196,6 +198,7 @@ export function IssueImport({
           type: a.type,
           title: a.title,
           authors: a.authors.join(", "),
+          affiliations: a.affiliations.join("\n"),
           abstract: a.abstract,
           pages: a.pages,
           accessLevel: "subscriber",
@@ -293,6 +296,7 @@ export function IssueImport({
           type: "article",
           title: "",
           authors: "",
+          affiliations: "",
           abstract: "",
           pages: "",
           accessLevel: "subscriber",
@@ -339,6 +343,7 @@ export function IssueImport({
                 .split(",")
                 .map((s) => s.trim())
                 .filter(Boolean),
+              affiliations: a.affiliations.trimEnd().split("\n"),
               abstract: a.abstract,
               pages: a.pages,
               accessLevel: a.accessLevel,
@@ -526,6 +531,19 @@ export function IssueImport({
                 value={a.authors}
                 onChange={(e) => setArticle(a.key, { authors: e.target.value })}
                 className={`${INPUT} h-9`}
+              />
+            </Labelled>
+            <Labelled
+              label="Institutions"
+              hint="One line per author, in the same order as the names. Leave a line empty if an author has none"
+            >
+              <textarea
+                rows={Math.max(2, a.authors.split(",").length)}
+                value={a.affiliations}
+                onChange={(e) =>
+                  setArticle(a.key, { affiliations: e.target.value })
+                }
+                className={`${INPUT} py-2`}
               />
             </Labelled>
             <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">

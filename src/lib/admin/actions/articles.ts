@@ -9,6 +9,7 @@ import { afterArticleChange } from "@/lib/admin/revalidate";
 import {
   str,
   num,
+  parseLines,
   parseList,
   slugifyTitle,
   uniqueSlug,
@@ -61,6 +62,7 @@ export async function createArticle(issueId: string, formData: FormData) {
     slug,
     title,
     authors: parseList(formData.get("authors")),
+    affiliations: parseLines(formData.get("affiliations")),
     abstract: str(formData.get("abstract")),
     pages: str(formData.get("pages")),
     doi: str(formData.get("doi")),
@@ -112,6 +114,7 @@ export async function updateArticle(id: string, formData: FormData) {
           ? [...current.previousSlugs, current.slug]
           : current.previousSlugs,
       authors: parseList(formData.get("authors")),
+      affiliations: parseLines(formData.get("affiliations")),
       abstract: str(formData.get("abstract")),
       pages: str(formData.get("pages")),
       doi: str(formData.get("doi")),
