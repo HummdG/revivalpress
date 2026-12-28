@@ -57,7 +57,9 @@ export async function GET(
     return NextResponse.redirect(
       new URL(
         `/account?subscribe=${journal.slug}&issue=${encodeURIComponent(issue.id)}${
-          access.allowed ? "&download=trial" : ""
+          access.allowed
+            ? `&download=${access.via === "reader" ? "reader" : "trial"}`
+            : ""
         }`,
         process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
       ),

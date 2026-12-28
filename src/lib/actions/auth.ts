@@ -53,7 +53,11 @@ export async function signInWithPassword(
   }
 
   const [row] = await db
-    .select({ id: schema.users.id, hash: schema.passwords.hash })
+    .select({
+      id: schema.users.id,
+      hash: schema.passwords.hash,
+      temporaryUntil: schema.passwords.temporaryUntil,
+    })
     .from(schema.users)
     .leftJoin(schema.passwords, eq(schema.passwords.userId, schema.users.id))
     .where(eq(schema.users.email, email))
@@ -61,8 +65,19 @@ export async function signInWithPassword(
   const correct = await verifyPassword(password, row?.hash);
   if (!row || !correct) return failed;
 
-  // Passwords imported from the old site are upgraded on first use.
-  if (row.hash && needsRehash(row.hash)) {
+  const oneTime = row.temporaryUntil !== null;
+  if (oneTime) {
+    // Only someone holding the right password is told this.
+    if (row.temporaryUntil! < new Date()) {
+      return {
+        error:
+          "That one-time password has expired. Choose \u201cForgot password?\u201d below to get a link instead.",
+        email,
+      };
+    }
+    if (!(await spendOneTimePassword(row.id, row.hash!))) return failed;
+  } else if (row.hash && needsRehash(row.hash)) {
+    // Passwords imported from the old site are upgraded on first use.
     await db
       .update(schema.passwords)
       .set({ hash: await hashPassword(password), updatedAt: new Date() })
@@ -87,7 +102,36 @@ export async function signInWithPassword(
     .from(schema.users)
     .where(eq(schema.users.id, row.id))
     .limit(1);
-  redirect(destinationFor(user?.role ?? "user", formData.get("next")));
+  redirect(
+    oneTime
+      ? withNext("/set-password", formData.get("next"))
+      : destinationFor(user?.role ?? "user", formData.get("next")),
+  );
+}
+
+/**
+ * Spends a one-time password. False if it was used in the meantime. It was
+ * only ever sent to their inbox, so using it proves the same as an emailed
+ * link, and is recorded the same way: that is what lets them choose their own.
+ */
+async function spendOneTimePassword(userId: string, hash: string) {
+  return db.transaction(async (tx) => {
+    const spent = await tx
+      .delete(schema.passwords)
+      .where(
+        and(
+          eq(schema.passwords.userId, userId),
+          eq(schema.passwords.hash, hash),
+        ),
+      )
+      .returning({ userId: schema.passwords.userId });
+    if (spent.length === 0) return false;
+    await tx
+      .update(schema.users)
+      .set({ emailVerified: new Date() })
+      .where(eq(schema.users.id, userId));
+    return true;
+  });
 }
 
 /** Rate limited in the signIn callback in src/lib/auth.ts. */
@@ -148,7 +192,7 @@ export async function setPassword(
       .values({ userId: session.userId, hash })
       .onConflictDoUpdate({
         target: schema.passwords.userId,
-        set: { hash, updatedAt: new Date() },
+        set: { hash, temporaryUntil: null, updatedAt: new Date() },
       });
     // Anyone else signed in as this person is signed out.
     await tx

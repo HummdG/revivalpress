@@ -15,15 +15,18 @@ export async function getPasswordStatus(userId: string) {
       email: schema.users.email,
       emailVerified: schema.users.emailVerified,
       hash: schema.passwords.hash,
+      temporaryUntil: schema.passwords.temporaryUntil,
     })
     .from(schema.users)
     .leftJoin(schema.passwords, eq(schema.passwords.userId, schema.users.id))
     .where(eq(schema.users.id, userId))
     .limit(1);
+  // A one-time password is not one they chose, so it doesn't count.
+  const hash = row?.temporaryUntil ? null : (row?.hash ?? null);
   return {
     email: row?.email ?? null,
-    hash: row?.hash ?? null,
-    hasPassword: Boolean(row?.hash),
+    hash,
+    hasPassword: hash !== null,
     usedLinkRecently:
       Date.now() - (row?.emailVerified?.getTime() ?? 0) < FRESH_MS,
   };

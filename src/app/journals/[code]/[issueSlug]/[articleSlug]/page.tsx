@@ -165,7 +165,9 @@ export default async function ArticlePage({
                   ? "Read the full article here, or keep it as a PDF."
                   : access.via === "institution"
                     ? "Your institution's free trial lets you read this article on the site. PDF downloads come with a paid subscription."
-                    : "Your free trial lets you read this article on the site. PDF downloads open when your paid subscription starts."}
+                    : access.via === "reader"
+                      ? "Your account lets you read this article on the site. It doesn't include PDF downloads."
+                      : "Your free trial lets you read this article on the site. PDF downloads open when your paid subscription starts."}
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 {article.hasPdf && (

@@ -75,7 +75,8 @@ indexer match for anything but reading.
 
 `checkArticleAccess()` returns `allowed` (may read on the site) and
 `canDownload` (may have the PDF). Anyone on a free trial, their own or their
-institution's, gets the first and not the second. Never send a PDF, or a signed
+institution's, and any reader added by an admin, gets the first and not the
+second. Never send a PDF, or a signed
 URL to one, without checking `canDownload`. The on-site reader
 (`.../<article>/read`) therefore sends pictures of the pages, drawn by
 `src/lib/pdf/pages.ts`, and never the file.
@@ -111,7 +112,9 @@ returns named fields only, because its result is readable at
 
 Setting a password always needs proof beyond being signed in: the current
 password, or an emailed link used in the last 15 minutes
-(`src/lib/password-status.ts`). Every `?next=` goes through `safeNext()`.
+(`src/lib/password-status.ts`), or the one-time password we emailed them, which
+is spent on use (`temporaryUntil`; the row is deleted). Never show a one-time
+password to the admin who caused it: only the inbox may have it. Every `?next=` goes through `safeNext()`.
 
 ## Payment: access is granted by the webhook, never the browser
 
@@ -128,6 +131,9 @@ Four independent grants exist and any one is sufficient: an active
 subscription covering the journal, a paid `purchase` row, a running
 `access_grant` (complimentary access), or an institution with access. Buying an issue includes its articles;
 buying an article does **not** include the issue.
+
+Readers added at `/admin/users` (`src/lib/readers.ts`) hold an `access_grant`
+with `canDownload = false`: both journals on the site, no PDFs.
 
 `access_grant` rows are created only by admin actions (`requireAdmin()`) and
 by `scripts/import-hound-members.ts`, which carried members over from the old

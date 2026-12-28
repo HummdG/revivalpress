@@ -27,6 +27,8 @@ export type EmailContent = {
   heading: string;
   /** Plain text, one entry per paragraph. */
   body: string[];
+  /** Things to copy exactly, such as a one-time password. */
+  details?: { label: string; value: string }[];
   /** A numbered list between the paragraphs and the button. */
   steps?: { title: string; body: string }[];
   /** Our sending address takes no replies, so say where they should go. */
@@ -55,6 +57,14 @@ export function emailHtml(email: EmailContent): string {
         )
         .join("")}</ol>\n`
     : "";
+  const details = email.details
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 28px;background:#faf7f2;border:1px solid #e5dfd3;">${email.details
+        .map(
+          (d) =>
+            `<tr><td style="padding:12px 18px;"><span style="display:block;font-family:${SANS};font-size:12px;color:#6b6357;">${escapeHtml(d.label)}</span><span style="font-family:Consolas,Menlo,monospace;font-size:18px;color:#1a1814;word-break:break-all;">${escapeHtml(d.value)}</span></td></tr>`,
+        )
+        .join("")}</table>\n`
+    : "";
   const note = email.note
     ? `<p style="margin:28px 0 0;font-family:${SANS};font-size:13px;line-height:1.6;color:#6b6357;">${escapeHtml(email.note)}</p>\n`
     : "";
@@ -82,7 +92,7 @@ export function emailHtml(email: EmailContent): string {
 <p style="margin:0 0 14px;font-family:${SANS};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#6b6357;">${escapeHtml(email.eyebrow)}</p>
 <h1 style="margin:0 0 18px;font-family:${SERIF};font-size:30px;line-height:1.2;font-weight:normal;color:#1a1814;">${escapeHtml(email.heading)}</h1>
 ${paragraphs}
-${steps}<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+${details}${steps}<table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td bgcolor="#1a1814" style="background:#1a1814;border-radius:24px;">
 <a href="${href}" style="display:inline-block;padding:14px 30px;font-family:${SANS};font-size:15px;font-weight:600;color:#faf7f2;text-decoration:none;">${escapeHtml(email.button.label)}</a>
 </td></tr></table>
@@ -104,6 +114,7 @@ export function emailText(email: EmailContent): string {
   return [
     email.heading,
     ...email.body.map((p) => p.replace("the button below", "this link")),
+    ...(email.details ?? []).map((d) => `${d.label}: ${d.value}`),
     ...(email.steps ?? []).map((s, i) => `${i + 1}. ${s.title}. ${s.body}`),
     email.button.href,
     ...(email.note ? [email.note] : []),

@@ -274,8 +274,11 @@ export async function listUsers() {
         email: schema.users.email,
         name: schema.users.name,
         role: schema.users.role,
+        /** Set while they have yet to use the one-time password we sent. */
+        invitedUntil: schema.passwords.temporaryUntil,
       })
       .from(schema.users)
+      .leftJoin(schema.passwords, eq(schema.passwords.userId, schema.users.id))
       .orderBy(asc(schema.users.email))
       .limit(1000),
     db
@@ -283,6 +286,7 @@ export async function listUsers() {
         id: schema.accessGrants.id,
         userId: schema.accessGrants.userId,
         tier: schema.accessGrants.tier,
+        canDownload: schema.accessGrants.canDownload,
         source: schema.accessGrants.source,
       })
       .from(schema.accessGrants)

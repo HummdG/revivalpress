@@ -22,7 +22,7 @@ export type AccessInput = {
 export type AccessResult = {
   /** May read it on the site. */
   allowed: boolean;
-  /** May also have the PDF file. False for anyone who is only on a trial. */
+  /** May also have the PDF file. False on a trial, and for added readers. */
   canDownload: boolean;
   /** Why they got in — drives what the UI offers next. */
   via: "open" | "staff" | "indexer" | Entitlement["via"] | "none";
@@ -67,9 +67,6 @@ async function journalEntitlements(
     getInstitutionsForUser(userId),
   ]);
   return [
-    ...grants
-      .filter(covers)
-      .map(() => ({ via: "subscription" as const, canDownload: true })),
     ...subs.filter(covers).map((s) =>
       s.status === "trialing"
         ? { via: "trial" as const, canDownload: false }
@@ -81,6 +78,11 @@ async function journalEntitlements(
         ? [{ via: "institution" as const, canDownload: state === "paid" }]
         : [];
     }),
+    ...grants.filter(covers).map((g) =>
+      g.canDownload
+        ? { via: "subscription" as const, canDownload: true }
+        : { via: "reader" as const, canDownload: false },
+    ),
   ];
 }
 

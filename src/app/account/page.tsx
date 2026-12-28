@@ -82,7 +82,8 @@ export default async function AccountPage({
 
   const owned = user?.id ? await listOwnedItems(user.id) : [];
 
-  const access = [...subscriptions, ...grants];
+  // Someone who may only read can still subscribe, to get the PDFs.
+  const access = [...subscriptions, ...grants.filter((g) => g.canDownload)];
   const hasAll = access.some((s) => s.tier === "all");
   const hasTier = (t: SubscriptionTier) =>
     hasAll || access.some((s) => s.tier === t);
@@ -210,15 +211,18 @@ export default async function AccountPage({
               </div>
             )}
 
-            {sp.download === "trial" && (
+            {(sp.download === "trial" || sp.download === "reader") && (
               <div
                 className="mt-8 flex items-start gap-3 rounded-xl border border-border bg-surface-muted p-5"
                 style={{ fontFamily: "var(--font-sans)" }}
               >
                 <AlertCircle className="h-5 w-5 shrink-0 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
-                  A free trial lets you read articles on the site. PDF
-                  downloads open with a paid subscription.
+                  {sp.download === "reader"
+                    ? "Your account"
+                    : "A free trial"}{" "}
+                  lets you read articles on the site. PDF downloads come with a
+                  paid subscription.
                 </p>
               </div>
             )}
@@ -305,7 +309,9 @@ export default async function AccountPage({
                         className="mt-1 text-xs text-muted-foreground"
                         style={{ fontFamily: "var(--font-sans)" }}
                       >
-                        Every issue and article
+                        {g.canDownload
+                          ? "Every issue and article"
+                          : "Read every article online, without PDF downloads"}
                         {g.endsAt
                           ? `, until ${g.endsAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`
                           : ""}

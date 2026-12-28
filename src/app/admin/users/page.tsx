@@ -1,5 +1,6 @@
 import { listUsers } from "@/lib/admin/queries";
 import { endAccess, grantAccess, setUserRole } from "@/lib/admin/actions/users";
+import { AddReaderForm } from "@/components/admin/add-reader-form";
 import { FilterBar, filterHref } from "@/components/admin/journal-filter";
 import { ROLE_ORDER, ROLE_LABEL, ROLE_DESCRIPTION } from "@/lib/roles";
 import { PageHeader, DataTable, Badge, Card } from "@/components/admin/ui";
@@ -9,6 +10,7 @@ export const metadata = { title: "Users" };
 const ACCESS_FILTERS = {
   all: "All",
   ltims: "LTIMS access",
+  reading: "Reading only",
   imported: "From old site",
   none: "No access",
 } as const;
@@ -27,6 +29,7 @@ export default async function AdminUsersPage({
   const matches = (u: (typeof users)[number], f: AccessFilter) =>
     f === "all" ||
     (f === "ltims" && u.grants.some((g) => g.tier === "ltims" || g.tier === "all")) ||
+    (f === "reading" && u.grants.some((g) => !g.canDownload)) ||
     (f === "imported" && u.grants.some((g) => g.source === "hound-import")) ||
     (f === "none" && u.grants.length === 0);
   const searched = users.filter(
@@ -57,6 +60,16 @@ export default async function AdminUsersPage({
             </div>
           ))}
         </dl>
+      </Card>
+
+      <Card className="mb-6">
+        <h2 className="text-sm font-medium">Add a reader</h2>
+        <p className="mt-1 mb-4 max-w-2xl text-sm text-muted-foreground">
+          They can read every article in both journals on the site, but not
+          download PDFs. We email them a one-time password and ask them to
+          choose their own.
+        </p>
+        <AddReaderForm />
       </Card>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -111,8 +124,26 @@ export default async function AdminUsersPage({
                   <Badge key={g.id} tone="good">
                     {g.tier === "all" ? "Both journals" : g.tier.toUpperCase()}
                     {g.source === "hound-import" ? " · old site" : ""}
+                    {g.canDownload ? "" : " · reading only"}
                   </Badge>
                 ))}
+                {u.invitedUntil && (
+                  <Badge tone="warn">
+                    {u.invitedUntil > new Date()
+                      ? "Hasn't signed in yet"
+                      : "One-time password expired"}
+                  </Badge>
+                )}
+                {u.grants.some((g) => g.tier === "all") && (
+                  <form action={endAccess.bind(null, u.id, "all")}>
+                    <button
+                      type="submit"
+                      className="rounded-md border border-border px-2.5 py-1 text-xs transition-colors hover:bg-surface-muted"
+                    >
+                      End access
+                    </button>
+                  </form>
+                )}
                 {u.grants.some((g) => g.tier === "ltims") ? (
                   <form action={endAccess.bind(null, u.id, "ltims")}>
                     <button

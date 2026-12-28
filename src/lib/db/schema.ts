@@ -99,6 +99,14 @@ export const passwords = pgTable("password", {
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   hash: text("hash").notNull(),
+  /**
+   * Set only on a one-time password we generated and emailed to a reader an
+   * admin added. It works once, until this date; the row is deleted when used.
+   */
+  temporaryUntil: timestamp("temporaryUntil", {
+    mode: "date",
+    withTimezone: true,
+  }),
   updatedAt: timestamp("updatedAt", { mode: "date", withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -286,6 +294,8 @@ export const accessGrants = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     tier: text("tier").$type<SubscriptionTier>().notNull(),
+    /** False for readers added in /admin: they read on the site, no PDFs. */
+    canDownload: boolean("canDownload").notNull().default(true),
     /** "hound-import" for the migration, "admin" for grants made in /admin. */
     source: text("source").notNull(),
     note: text("note"),

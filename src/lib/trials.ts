@@ -31,7 +31,7 @@ export function institutionTrialEnd(from: Date): Date {
 }
 
 export type Entitlement = {
-  via: "subscription" | "trial" | "institution" | "purchase";
+  via: "subscription" | "trial" | "institution" | "purchase" | "reader";
   canDownload: boolean;
 };
 

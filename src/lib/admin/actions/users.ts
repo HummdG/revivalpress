@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { eq, and, ne, isNull, gt, or } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/dal";
+import { addReaderAccount } from "@/lib/readers";
 import { isRole } from "@/lib/roles";
 import type { SubscriptionTier, UserRole } from "@/lib/db/schema";
 
@@ -52,6 +53,26 @@ export async function setUserRole(userId: string, role: UserRole) {
     .where(eq(schema.users.id, userId));
 
   revalidatePath("/admin/users");
+}
+
+export type AddReaderState = { error?: string; done?: string };
+
+/**
+ * Lets someone read both journals on the site, without PDFs, and emails them
+ * how to sign in. Adding someone again before they have chosen a password
+ * sends them a new one-time password.
+ */
+export async function addReader(
+  _state: AddReaderState,
+  formData: FormData,
+): Promise<AddReaderState> {
+  const session = await requireAdmin();
+  const result = await addReaderAccount(
+    String(formData.get("email") ?? ""),
+    session.email,
+  );
+  revalidatePath("/admin/users");
+  return result;
 }
 
 const TIERS: SubscriptionTier[] = ["ltims", "iilga", "all"];
