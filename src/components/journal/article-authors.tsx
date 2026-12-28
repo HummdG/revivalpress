@@ -19,10 +19,10 @@ export function ArticleAuthors({
     );
   }
   return (
-    <ul className="mt-5 space-y-1.5 text-base text-muted-foreground" style={font}>
+    <ul className="mt-5 space-y-1.5 text-base italic text-foreground" style={font}>
       {authors.map((author, i) => (
         <li key={i}>
-          <span className="italic text-foreground">{author}</span>
+          {author}
           {affiliations[i] ? `, ${affiliations[i]}` : null}
         </li>
       ))}
